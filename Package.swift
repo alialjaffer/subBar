@@ -40,6 +40,7 @@ let package = Package(
     targets: platformTargets + [
         .target(name: "SubbarCore", dependencies: coreDependencies),
         .executableTarget(name: "StatusLineHelper", dependencies: ["SubbarCore"]),
+        .executableTarget(name: "CheckSheet", dependencies: ["SubbarCore"]),
         .testTarget(name: "SubbarCoreTests", dependencies: ["SubbarCore"]),
     ]
 )
