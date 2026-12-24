@@ -86,8 +86,8 @@ final class StyleTests: XCTestCase {
         let classes = [
             "window.subbar-window", ".backdrop-none", ".backdrop-gradient", ".backdrop-wash",
             ".backdrop-picture", ".side-panel", ".card", ".card-edge-1", ".card-edge-2",
-            ".title-42", ".title-16", ".title-15", ".title-14", ".text-13", ".text-13-semibold",
-            ".text-11-5-medium", ".text-10-5", ".text-9", ".figure-14", ".figure-13",
+            ".title-42", ".title-33-6", ".title-16", ".title-15", ".title-14", ".text-13-5", ".text-13", ".text-13-semibold",
+            ".text-11-5-medium", ".text-10-5", ".text-9", ".text-7", ".figure-14", ".figure-13",
             ".figure-10-5-regular", ".secondary", ".muted", ".on-accent", ".button-primary",
             ".button-secondary", ".button-pill", ".button-icon", ".button-danger", ".segmented",
             ".segmented button.selected", "entry:focus", "switch:checked", "scale > trough",
@@ -102,7 +102,7 @@ final class StyleTests: XCTestCase {
         }
         XCTAssertTrue(css.contains("\"Fraunces\", serif"))
         XCTAssertTrue(css.contains("font-variation-settings: \"wght\""))
-        XCTAssertTrue(css.contains("url(\"/tmp/Subbar Picture.png\")"))
+        XCTAssertTrue(css.contains("url(\"file:///tmp/Subbar%20Picture.png\")"))
         XCTAssertTrue(css.contains("radial-gradient"))
         XCTAssertTrue(css.contains("linear-gradient(to bottom right"))
         XCTAssertFalse(css.contains("--"))
