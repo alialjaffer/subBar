@@ -10,6 +10,7 @@ enum PreviewCases {
         ("fields", FieldsPreview.build),
         ("messages", MessagesPreview.build),
         ("rows", RowsPreview.build),
+        ("overview", OverviewPreview.build),
     ]
 
     static var names: [String] { builders.map(\.name) }
