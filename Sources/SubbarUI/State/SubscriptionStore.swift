@@ -24,6 +24,7 @@ public final class SubscriptionStore {
         Set(subscriptions.compactMap(\.appID))
     }
 
+    private var hasUnreadFile = false
     private let repository: any SubscriptionRepository
     private let secrets: any SecretStore
 
@@ -33,14 +34,15 @@ public final class SubscriptionStore {
         do {
             subscriptions = try repository.load()
         } catch {
+            hasUnreadFile = !(error is UnreadableFileError)
             errorMessage = error.localizedDescription
         }
     }
 
-    func save(_ subscription: Subscription, apiKey: String? = nil) {
+    func save(_ subscription: Subscription, apiKey: String? = nil, editedFrom original: Subscription? = nil) {
         var updated = subscriptions
         if let index = updated.firstIndex(where: { $0.id == subscription.id }) {
-            updated[index] = subscription
+            updated[index] = original.map { subscription.rebased(from: $0, onto: updated[index]) } ?? subscription
         } else {
             updated.append(subscription)
         }
@@ -118,6 +120,10 @@ public final class SubscriptionStore {
 
     @discardableResult
     private func commit(_ updated: [Subscription]) -> Bool {
+        guard !hasUnreadFile else {
+            readAgain()
+            return false
+        }
         do {
             try repository.save(updated)
             subscriptions = updated
@@ -126,6 +132,17 @@ public final class SubscriptionStore {
         } catch {
             errorMessage = "Your change was not saved. \(error.localizedDescription)"
             return false
+        }
+    }
+
+    private func readAgain() {
+        do {
+            subscriptions = try repository.load()
+            hasUnreadFile = false
+            errorMessage = "Your subscriptions could be read again. Make your last change once more."
+        } catch {
+            hasUnreadFile = !(error is UnreadableFileError)
+            errorMessage = "Your change was not saved, because your subscriptions cannot be read. \(error.localizedDescription)"
         }
     }
 }

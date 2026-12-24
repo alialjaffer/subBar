@@ -23,5 +23,6 @@ let package = Package(
         .executableTarget(name: "StatusLineHelper", dependencies: ["SubbarCore"]),
         .executableTarget(name: "MakeIcon"),
         .testTarget(name: "SubbarCoreTests", dependencies: ["SubbarCore"]),
+        .testTarget(name: "SubbarUITests", dependencies: ["SubbarUI"]),
     ]
 )

@@ -32,12 +32,17 @@ public final class CurrencyModel {
     var format: MoneyFormat { MoneyFormat(main: main) }
 
     func keepFresh(for currencies: Set<String>) async {
+        var failures = 0
         while !Task.isCancelled {
-            detected = HomeCurrency.detect()
+            let home = HomeCurrency.detect()
+            if home != detected { detected = home }
+            var pause = Self.checkInterval
             if currencies.contains(where: { $0 != main }) {
                 rates = await cache.rates()
+                failures = rates?.isFresh(at: .now) == true ? 0 : failures + 1
+                if failures > 0 { pause = RetryPolicy.background.delay(after: failures) }
             }
-            try? await Task.sleep(for: Self.checkInterval)
+            try? await Task.sleep(for: pause)
         }
     }
 }

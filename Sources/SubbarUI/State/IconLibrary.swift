@@ -17,12 +17,7 @@ public final class IconLibrary {
 
     let catalog: any AppCatalog
     private let cache: IconCache
-    @ObservationIgnored private var tinted: [TintedIcon: NSImage] = [:]
-
-    private struct TintedIcon: Hashable {
-        let id: Int
-        let tint: IconTint
-    }
+    @ObservationIgnored private var tinted = TintedIcons()
 
     public init(catalog: any AppCatalog, cache: IconCache) {
         self.catalog = catalog
@@ -31,11 +26,7 @@ public final class IconLibrary {
 
     func image(for id: Int, tint: IconTint?) -> NSImage? {
         guard let image = images[id], let tint else { return images[id] }
-        let key = TintedIcon(id: id, tint: tint)
-        if let ready = tinted[key] { return ready }
-        let result = tint.apply(to: image) ?? image
-        tinted[key] = result
-        return result
+        return tinted.image(for: id, tint: tint) { tint.apply(to: image) ?? image }
     }
 
     func loadPopular() async {
@@ -43,15 +34,18 @@ public final class IconLibrary {
         popular = Self.popularApps.compactMap { id in listings.first { $0.id == id } }
     }
 
-    func sync(with ids: Set<Int>) async {
+    func sync(with ids: Set<Int>) async -> Bool {
         images = images.filter { ids.contains($0.key) }
         await cache.removeAll(except: ids)
         add(await cache.stored(ids.subtracting(images.keys)))
-        guard let downloaded = try? await cache.download(ids.subtracting(images.keys)) else { return }
+        guard let downloaded = try? await cache.download(ids.subtracting(images.keys)) else { return false }
         add(downloaded)
+        return ids.isSubset(of: images.keys)
     }
 
     private func add(_ icons: [Int: Data]) {
+        guard !icons.isEmpty else { return }
+        tinted = TintedIcons()
         images.merge(icons.compactMapValues(NSImage.init(data:))) { _, new in new }
     }
 }

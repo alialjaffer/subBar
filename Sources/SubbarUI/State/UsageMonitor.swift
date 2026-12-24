@@ -14,9 +14,12 @@ public final class UsageMonitor {
 
     private static let refreshInterval = Duration.seconds(300)
     private static let minimumGap: TimeInterval = 30
+    private static let concurrentReads = 4
 
     private let source: (UsageAccount) -> any UsageSource
-    private var lastRefresh: [UsageAccount: Date] = [:]
+    @ObservationIgnored private var lastRefresh: [UsageAccount: Date] = [:]
+    @ObservationIgnored private var newestRequest: [UsageAccount: Int] = [:]
+    @ObservationIgnored private var requestCount = 0
 
     public init(source: @escaping (UsageAccount) -> any UsageSource) {
         self.source = source
@@ -24,8 +27,10 @@ public final class UsageMonitor {
 
     func keepFresh(_ accounts: Set<UsageAccount>) async {
         readings = readings.filter { accounts.contains($0.key) }
+        newestRequest = newestRequest.filter { accounts.contains($0.key) }
+        lastRefresh = lastRefresh.filter { accounts.contains($0.key) }
         while !accounts.isEmpty, !Task.isCancelled {
-            await refresh(accounts)
+            await Task { await refresh(accounts) }.value
             try? await Task.sleep(for: Self.refreshInterval)
         }
     }
@@ -35,16 +40,24 @@ public final class UsageMonitor {
         let due = accounts.filter {
             force || now.timeIntervalSince(lastRefresh[$0] ?? .distantPast) >= Self.minimumGap
         }
-        await withTaskGroup(of: (UsageAccount, Reading).self) { group in
-            for account in due {
-                let source = source(account)
-                lastRefresh[account] = now
-                group.addTask { (account, await Self.read(source)) }
-            }
-            for await (account, reading) in group {
-                readings[account] = reading
-            }
+        let requests = due.map { account in
+            requestCount += 1
+            newestRequest[account] = requestCount
+            lastRefresh[account] = now
+            return Request(account: account, number: requestCount, source: source(account))
         }
+        await requests.forEachResult(limit: Self.concurrentReads) { request in
+            (request, await Self.read(request.source))
+        } handle: { request, reading in
+            guard newestRequest[request.account] == request.number else { return }
+            readings[request.account] = reading
+        }
+    }
+
+    private struct Request: Sendable {
+        let account: UsageAccount
+        let number: Int
+        let source: any UsageSource
     }
 
     private nonisolated static func read(_ source: any UsageSource) async -> Reading {

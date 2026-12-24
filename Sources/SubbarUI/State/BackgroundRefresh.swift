@@ -1,42 +1,49 @@
 import Foundation
 import Observation
+import SubbarCore
 
 @MainActor
 public final class BackgroundRefresh {
     private let store: SubscriptionStore
-    private let icons: IconLibrary
-    private let usage: UsageMonitor
     private let currency: CurrencyModel
-    private var tasks: [Task<Void, Never>] = []
-    private var categorizedApps: Set<Int> = []
+    private let limits: RestartingTask<Set<UsageAccount>>
+    private let rates: RestartingTask<Set<String>>
+    private let images: RestartingTask<Set<Int>>
+    private let categories: RestartingTask<Set<Int>>
 
     public init(store: SubscriptionStore, icons: IconLibrary, usage: UsageMonitor, currency: CurrencyModel) {
         self.store = store
-        self.icons = icons
-        self.usage = usage
         self.currency = currency
+        limits = RestartingTask { await usage.keepFresh($0) }
+        rates = RestartingTask { await currency.keepFresh(for: $0) }
+        images = RestartingTask { ids in
+            await RetryPolicy.background.run { await icons.sync(with: ids) }
+        }
+        var looked: Set<Int> = []
+        categories = RestartingTask { ids in
+            let new = ids.subtracting(looked)
+            guard !new.isEmpty else { return }
+            await RetryPolicy.background.run {
+                guard let listings = try? await icons.catalog.listings(for: new), !Task.isCancelled else { return false }
+                looked.formUnion(new)
+                store.fillCategories(from: listings)
+                return true
+            }
+        }
     }
 
     public func start() {
-        tasks.forEach { $0.cancel() }
         let inputs = withObservationTracking {
-            (accounts: store.usageAccounts, currencies: store.currencies.union([currency.main]), apps: store.appIDs)
+            (
+                accounts: store.usageAccounts, currencies: store.currencies.union([currency.main]),
+                apps: store.appIDs, uncategorized: store.uncategorizedApps
+            )
         } onChange: { [weak self] in
             Task { @MainActor in self?.start() }
         }
-        tasks = [
-            Task { [usage] in await usage.keepFresh(inputs.accounts) },
-            Task { [currency] in await currency.keepFresh(for: inputs.currencies) },
-            Task { [icons] in await icons.sync(with: inputs.apps) },
-            Task { [weak self] in await self?.fillCategories() },
-        ]
-    }
-
-    private func fillCategories() async {
-        let apps = store.uncategorizedApps
-        guard !apps.isEmpty, apps != categorizedApps else { return }
-        guard let listings = try? await icons.catalog.listings(for: apps), !Task.isCancelled else { return }
-        categorizedApps = apps
-        store.fillCategories(from: listings)
+        limits.run(with: inputs.accounts)
+        rates.run(with: inputs.currencies)
+        images.run(with: inputs.apps)
+        categories.run(with: inputs.uncategorized)
     }
 }

@@ -27,18 +27,21 @@ package struct IconTint: Hashable, Sendable {
     }
 
     private func recolor(_ pixels: UnsafeMutableBufferPointer<UInt8>, width: Int, height: Int) {
-        let brightness = (0..<width * height).map { index in
-            0.299 * Double(pixels[index * 4]) + 0.587 * Double(pixels[index * 4 + 1])
-                + 0.114 * Double(pixels[index * 4 + 2])
+        let brightness = (0..<width * height).map { index -> UInt8 in
+            let red = 299 * Int(pixels[index * 4])
+            let green = 587 * Int(pixels[index * 4 + 1])
+            let blue = 114 * Int(pixels[index * 4 + 2])
+            return UInt8((red + green + blue) / 1000)
         }
-        let sorted = brightness.sorted()
-        let low = sorted[sorted.count / 50], high = sorted[sorted.count - 1 - sorted.count / 50]
+        let (low, high) = darkestAndLightest(brightness)
         let range = max(high - low, 1)
-        let edge = edgeBrightness(brightness, width: width, height: height)
-        let isLight = (edge - low) / range > 0.5
+        let isLight = (edgeBrightness(brightness, width: width, height: height) - low) / range > 0.5
+        let amounts = (0...255).map { value -> Double in
+            let level = min(max((Double(value) - low) / range, 0), 1)
+            return pow(isLight ? 1 - level : level, 0.6)
+        }
         for (index, value) in brightness.enumerated() {
-            let level = min(max((value - low) / range, 0), 1)
-            let amount = pow(isLight ? 1 - level : level, 0.6)
+            let amount = amounts[Int(value)]
             let alpha = Double(pixels[index * 4 + 3]) / 255
             pixels[index * 4] = mix(shadow.red, highlight.red, amount, alpha)
             pixels[index * 4 + 1] = mix(shadow.green, highlight.green, amount, alpha)
@@ -46,12 +49,27 @@ package struct IconTint: Hashable, Sendable {
         }
     }
 
-    private func edgeBrightness(_ brightness: [Double], width: Int, height: Int) -> Double {
+    private func darkestAndLightest(_ brightness: [UInt8]) -> (Double, Double) {
+        var counts = [Int](repeating: 0, count: 256)
+        for value in brightness { counts[Int(value)] += 1 }
+        let ignored = brightness.count / 50
+        func edge(_ values: some Sequence<Int>) -> Double {
+            var passed = 0
+            for value in values {
+                passed += counts[value]
+                if passed > ignored { return Double(value) }
+            }
+            return 0
+        }
+        return (edge(0...255), edge((0...255).reversed()))
+    }
+
+    private func edgeBrightness(_ brightness: [UInt8], width: Int, height: Int) -> Double {
         let insetX = width / 12, insetY = height / 12
         let samples = [
             (width / 2, insetY), (width / 2, height - 1 - insetY), (insetX, height / 2), (width - 1 - insetX, height / 2),
         ]
-        let values = samples.map { brightness[$0.1 * width + $0.0] }.sorted()
+        let values = samples.map { Double(brightness[$0.1 * width + $0.0]) }.sorted()
         return (values[1] + values[2]) / 2
     }
 
