@@ -320,7 +320,7 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?) {
             connectClosure(UnsafeMutableRawPointer(controller), "key-pressed") { returnValue, params in
                 guard let params else { return }
                 let keyval = gtkkit_param_uint(params, 1)
-                let state = gtkkit_param_uint(params, 3)
+                let state = gtkkit_param_flags(params, 3)
                 if bindings.handle(keyval: keyval, state: state) {
                     if let returnValue {
                         gtkkit_return_boolean(returnValue, 1)

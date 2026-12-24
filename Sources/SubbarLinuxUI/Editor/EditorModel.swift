@@ -1,0 +1,143 @@
+import Foundation
+import Observation
+import SubbarCore
+import SubbarState
+
+@MainActor
+@Observable
+final class EditorModel {
+    @ObservationIgnored private(set) var draft: SubscriptionDraft
+    private(set) var revision = 0
+    private(set) var shape: EditorShape
+    private(set) var iconQuery = ""
+    let context: AppContext
+    let isNew: Bool
+    let savedProvider: UsageProvider?
+    let nameSearch = AppSearch()
+    let iconSearch = AppSearch()
+    @ObservationIgnored private var nameTask: Task<Void, Never>?
+    @ObservationIgnored private var iconTask: Task<Void, Never>?
+
+    init(subscription: Subscription?, day: CalendarDay, mainCurrency: String, context: AppContext) {
+        let draft = SubscriptionDraft(subscription, day: day, mainCurrency: mainCurrency)
+        self.draft = draft
+        self.context = context
+        isNew = subscription == nil
+        savedProvider = subscription?.usage
+        shape = EditorShape(
+            showsDetails: subscription?.usage != nil, usage: draft.usage, category: draft.category,
+            appID: draft.appID, hasEndDate: draft.hasEndDate)
+    }
+
+    var suggestions: [AppListing] {
+        nameSearch.results.isEmpty ? context.icons.popular : nameSearch.results
+    }
+
+    var isChanged: Bool {
+        read { $0.isChanged }
+    }
+
+    func read<Value>(_ value: (SubscriptionDraft) -> Value) -> Value {
+        _ = revision
+        return value(draft)
+    }
+
+    func edit(_ change: (inout SubscriptionDraft) -> Void) {
+        change(&draft)
+        revision += 1
+        update {
+            $0.usage = draft.usage
+            $0.category = draft.category
+            $0.appID = draft.appID
+            $0.hasEndDate = draft.hasEndDate
+        }
+    }
+
+    func update(_ change: (inout EditorShape) -> Void) {
+        var next = shape
+        change(&next)
+        if next != shape { shape = next }
+    }
+
+    func changeName(_ name: String) {
+        edit {
+            $0.name = name
+            $0.suggestUsage()
+        }
+        startNameSearch(for: name)
+    }
+
+    func pick(_ listing: AppListing) {
+        edit {
+            $0.name = listing.brandName
+            $0.suggestUsage()
+            $0.choose(listing)
+        }
+        startNameSearch(for: listing.brandName)
+    }
+
+    func changeIconQuery(_ query: String) {
+        iconQuery = query
+        iconTask?.cancel()
+        iconTask = Task { [weak self] in
+            guard let self else { return }
+            await self.iconSearch.update(for: query, in: self.context.icons.catalog)
+            guard !Task.isCancelled else { return }
+            await self.refreshIcons()
+        }
+    }
+
+    func chooseListing(_ listing: AppListing?) {
+        edit { $0.choose(listing) }
+    }
+
+    func chooseUsage(_ provider: UsageProvider?) {
+        edit { $0.choose(provider) }
+    }
+
+    func chooseCategory(_ category: SubscriptionCategory) {
+        edit { $0.choose(category) }
+    }
+
+    func toggle(_ drawer: EditorDrawer) {
+        update { $0.openDrawer = $0.openDrawer == drawer ? nil : drawer }
+    }
+
+    func closeDrawers() {
+        update { $0.openDrawer = nil }
+    }
+
+    func toggleDetails() {
+        update { $0.showsDetails.toggle() }
+    }
+
+    var followsTheme: Bool {
+        UserDefaults.standard.bool(forKey: PreferenceKey.iconsFollowTheme)
+    }
+
+    var firstWeekday: Int {
+        UserDefaults.standard.object(forKey: PreferenceKey.firstWeekday) as? Int ?? PreferenceDefault.firstWeekday
+    }
+
+    func image(for appID: Int) -> PixelIcon? {
+        context.icons.image(for: appID, tint: followsTheme ? context.iconTint : nil)
+    }
+
+    private func startNameSearch(for name: String) {
+        nameTask?.cancel()
+        nameTask = Task { [weak self] in
+            guard let self else { return }
+            await self.nameSearch.update(for: name, in: self.context.icons.catalog)
+            guard !Task.isCancelled else { return }
+            self.edit { $0.suggest(from: self.nameSearch.results) }
+            await self.refreshIcons()
+        }
+    }
+
+    private func refreshIcons() async {
+        var ids = context.store.appIDs.union(iconSearch.results.map(\.id))
+        ids.formUnion(suggestions.map(\.id))
+        if let appID = draft.appID { ids.insert(appID) }
+        _ = await context.icons.sync(with: ids)
+    }
+}
