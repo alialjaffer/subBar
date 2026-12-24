@@ -2,34 +2,38 @@ import Foundation
 import SubbarCore
 
 extension CalendarDay {
-    var longLabel: String {
+    package var longLabel: String {
         date(timeZone: .gmt).formatted(
             .gregorian.weekday(.wide).month(.abbreviated).day())
     }
 }
 
 extension CalendarDay {
-    var mediumLabel: String {
+    package var shortLabel: String {
+        date(timeZone: .gmt).formatted(.gregorian.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
+    package var mediumLabel: String {
         date(timeZone: .gmt).formatted(.gregorian.month(.abbreviated).day().year())
     }
 }
 
 extension CalendarMonth {
-    var name: String {
+    package var name: String {
         firstDay.date(timeZone: .gmt).formatted(.gregorian.month(.wide))
     }
 }
 
 extension BillingCycle {
-    var label: String { rawValue.capitalized }
+    package var label: String { rawValue.capitalized }
 }
 
 extension ChargeOrder {
-    var label: String { "By \(rawValue)" }
+    package var label: String { "By \(rawValue)" }
 }
 
 extension UsageMeter.Window {
-    var label: String {
+    package var label: String {
         switch self {
         case .fiveHour: "5-hour"
         case .daily: "Daily"
@@ -40,13 +44,13 @@ extension UsageMeter.Window {
     }
 }
 
-enum WeekdayLabels {
-    static func short(startingOn firstWeekday: Int) -> [String] {
+package enum WeekdayLabels {
+    package static func short(startingOn firstWeekday: Int) -> [String] {
         let symbols = localizedCalendar.shortStandaloneWeekdaySymbols
         return (0..<7).map { symbols[(firstWeekday - 1 + $0) % 7] }
     }
 
-    static func full(_ weekday: Int) -> String {
+    package static func full(_ weekday: Int) -> String {
         localizedCalendar.standaloneWeekdaySymbols[weekday - 1]
     }
 

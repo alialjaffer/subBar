@@ -9,7 +9,7 @@ public final class CurrencyModel {
     var chosen: String? {
         didSet { defaults.set(chosen, forKey: PreferenceKey.currency) }
     }
-    private var rates: ExchangeRates?
+    private(set) var rates: ExchangeRates?
 
     private static let checkInterval = Duration.seconds(60 * 60)
 

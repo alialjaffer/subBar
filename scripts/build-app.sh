@@ -7,20 +7,28 @@ identity="${SIGN_IDENTITY:--}"
 app=build/Subbar.app
 
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers" "$app/Contents/Resources"
+widget="$app/Contents/PlugIns/SubbarWidget.appex"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers" "$app/Contents/Resources" "$widget/Contents/MacOS"
 
 folders=()
 for arch in "${archs[@]}"; do
     target=(--configuration release --triple "$arch-apple-macosx14.0")
-    ./scripts/swiftpm.sh build "${target[@]}" --product Subbar
-    ./scripts/swiftpm.sh build "${target[@]}" --product subbar-statusline
+    for product in Subbar SubbarWidget subbar-statusline; do
+        ./scripts/swiftpm.sh build "${target[@]}" --product "$product"
+    done
     folders+=("$(./scripts/swiftpm.sh build "${target[@]}" --show-bin-path)")
 done
 lipo -create "${folders[@]/%//Subbar}" -output "$app/Contents/MacOS/Subbar"
 lipo -create "${folders[@]/%//subbar-statusline}" -output "$app/Contents/Helpers/subbar-statusline"
-strip -Sx "$app/Contents/MacOS/Subbar" "$app/Contents/Helpers/subbar-statusline"
+lipo -create "${folders[@]/%//SubbarWidget}" -output "$widget/Contents/MacOS/SubbarWidget"
+strip -Sx "$app/Contents/MacOS/Subbar" "$app/Contents/Helpers/subbar-statusline" "$widget/Contents/MacOS/SubbarWidget"
 
 cp Resources/Info.plist "$app/Contents/Info.plist"
+cp Resources/Widget-Info.plist "$widget/Contents/Info.plist"
+for key in CFBundleShortVersionString CFBundleVersion; do
+    value="$(/usr/libexec/PlistBuddy -c "Print $key" Resources/Info.plist)"
+    /usr/libexec/PlistBuddy -c "Set $key $value" "$widget/Contents/Info.plist"
+done
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 cp -R Resources/Themes "$app/Contents/Resources/Themes"
 
@@ -29,6 +37,7 @@ if [[ "$identity" != "-" ]]; then
     options+=(--timestamp)
 fi
 codesign "${options[@]}" --identifier com.subbar.app.statusline "$app/Contents/Helpers/subbar-statusline"
+codesign "${options[@]}" --entitlements Resources/Widget.entitlements "$widget"
 codesign "${options[@]}" "$app"
 codesign --verify --strict --deep "$app"
 echo "Built $app ($(lipo -archs "$app/Contents/MacOS/Subbar"))"

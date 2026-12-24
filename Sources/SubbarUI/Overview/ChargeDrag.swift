@@ -1,5 +1,6 @@
 import CoreTransferable
 import SubbarCore
+import SubbarDesign
 import SwiftUI
 import UniformTypeIdentifiers
 

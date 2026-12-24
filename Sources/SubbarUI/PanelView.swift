@@ -48,12 +48,9 @@ public struct PanelView: View {
         .environment(icons)
         .environment(usage)
         .environment(currency)
-        .task(id: currencies) { await currency.keepFresh(for: currencies) }
-        .task(id: accounts) { await usage.keepFresh(accounts) }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
-            Task { await usage.refresh(accounts) }
+            Task { await usage.refresh(store.usageAccounts) }
         }
-        .task(id: appIDs) { await icons.sync(with: appIDs) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .receive(on: DispatchQueue.main)
@@ -62,21 +59,9 @@ public struct PanelView: View {
         }
     }
 
-    private var accounts: Set<UsageAccount> {
-        Set(store.trackedSubscriptions.compactMap(\.usageAccount))
-    }
-
-    private var currencies: Set<String> {
-        Set(store.subscriptions.map(\.currency) + [currency.main])
-    }
-
     private var height: CGFloat? {
         if screen == .overview, !showsUpcoming { return nil }
         return Layout.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
-    }
-
-    private var appIDs: Set<Int> {
-        Set(store.subscriptions.compactMap(\.appID))
     }
 
     @ViewBuilder

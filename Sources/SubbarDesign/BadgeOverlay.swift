@@ -1,12 +1,17 @@
 import SwiftUI
 
-struct BadgeOverlay: ViewModifier {
-    let text: String?
-    let iconSize: CGFloat
+package struct BadgeOverlay: ViewModifier {
+    private let text: String?
+    private let iconSize: CGFloat
 
     @Environment(\.palette) private var palette
 
-    func body(content: Content) -> some View {
+    package init(text: String?, iconSize: CGFloat) {
+        self.text = text
+        self.iconSize = iconSize
+    }
+
+    package func body(content: Content) -> some View {
         content.overlay(alignment: .topTrailing) {
             if let text, !text.isEmpty {
                 Text(text)

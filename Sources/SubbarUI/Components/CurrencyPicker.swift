@@ -1,4 +1,5 @@
 import SubbarCore
+import SubbarDesign
 import SwiftUI
 
 struct CurrencyPicker<Selection: Hashable, Leading: View>: View {

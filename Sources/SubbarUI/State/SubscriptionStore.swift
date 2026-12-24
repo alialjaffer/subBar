@@ -12,6 +12,18 @@ public final class SubscriptionStore {
         subscriptions.filter { $0.usage != nil }
     }
 
+    var usageAccounts: Set<UsageAccount> {
+        Set(subscriptions.compactMap(\.usageAccount))
+    }
+
+    var currencies: Set<String> {
+        Set(subscriptions.map(\.currency))
+    }
+
+    var appIDs: Set<Int> {
+        Set(subscriptions.compactMap(\.appID))
+    }
+
     private let repository: any SubscriptionRepository
     private let secrets: any SecretStore
 

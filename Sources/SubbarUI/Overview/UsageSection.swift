@@ -1,4 +1,5 @@
 import SubbarCore
+import SubbarDesign
 import SwiftUI
 
 struct UsageSection: View {
@@ -10,6 +11,7 @@ struct UsageSection: View {
     let onEdit: (Subscription) -> Void
 
     @Environment(UsageMonitor.self) private var usage
+    @Environment(CurrencyModel.self) private var currency
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -59,7 +61,7 @@ struct UsageSection: View {
         switch subscription.usageAccount.flatMap({ usage.readings[$0] }) {
         case .report(let report):
             if let balance = report.balance {
-                BalanceView(balance: balance)
+                BalanceView(balance: balance, format: currency.format)
             }
             ForEach(report.meters, id: \.self) { MeterView(meter: $0) }
         case .problem(let message):
@@ -69,69 +71,6 @@ struct UsageSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         case nil:
             ProgressView().controlSize(.small).frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
-private struct BalanceView: View {
-    let balance: UsageReport.Balance
-
-    @Environment(CurrencyModel.self) private var currency
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Balance").font(.system(size: 10.5)).foregroundStyle(palette.secondaryText)
-            Text(currency.format.string(balance.amount, in: balance.currency))
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(balance.amount <= 0 ? palette.critical : palette.text)
-                .monospacedDigit()
-        }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct MeterView: View {
-    let meter: UsageMeter
-
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 0) {
-                Text(meter.window.label).foregroundStyle(palette.secondaryText)
-                Spacer(minLength: 2)
-                Text(meter.remainingPercent / 100, format: .percent.precision(.fractionLength(0)))
-                    .fontWeight(.semibold)
-                    .foregroundStyle(meter.remainingPercent <= 10 ? palette.critical : palette.text)
-                    .monospacedDigit()
-            }
-            .font(.system(size: 10.5))
-            GeometryReader { proxy in
-                Capsule().fill(palette.control)
-                Capsule().fill(tint).frame(width: proxy.size.width * meter.remainingPercent / 100)
-            }
-            .frame(height: 5)
-            Text(resetCaption).font(.system(size: 9)).foregroundStyle(palette.mutedText)
-        }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity)
-        .help(meter.resetsAt.map { "Resets \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "")
-    }
-
-    private var resetCaption: String {
-        guard let resetsAt = meter.resetsAt else { return " " }
-        let timeLeft = Duration.seconds(max(60, resetsAt.timeIntervalSinceNow)).formatted(
-            .units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 1))
-        return "Resets in \(timeLeft)"
-    }
-
-    private var tint: Color {
-        switch meter.remainingPercent {
-        case ...10: palette.critical
-        case ...30: palette.warning
-        default: palette.good
         }
     }
 }

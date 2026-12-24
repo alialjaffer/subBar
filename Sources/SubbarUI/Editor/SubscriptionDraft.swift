@@ -1,5 +1,6 @@
 import Foundation
 import SubbarCore
+import SubbarDesign
 
 struct SubscriptionDraft {
     var name: String

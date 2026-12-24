@@ -1,23 +1,23 @@
 import SubbarCore
 import SwiftUI
 
-struct Palette {
-    let background: Color
-    let card: Color
-    let cardEdge: Color
-    let border: Color
-    let control: Color
-    let badge: Color
-    let text: Color
-    let secondaryText: Color
-    let mutedText: Color
-    let accent: Color
-    let accentText: Color
-    let good: Color
-    let warning: Color
-    let critical: Color
+package struct Palette {
+    package let background: Color
+    package let card: Color
+    package let cardEdge: Color
+    package let border: Color
+    package let control: Color
+    package let badge: Color
+    package let text: Color
+    package let secondaryText: Color
+    package let mutedText: Color
+    package let accent: Color
+    package let accentText: Color
+    package let good: Color
+    package let warning: Color
+    package let critical: Color
 
-    static let system = Palette(
+    package static let system = Palette(
         background: Color(nsColor: .windowBackgroundColor), card: Color(nsColor: .controlBackgroundColor),
         cardEdge: Color(nsColor: .underPageBackgroundColor), border: Color(nsColor: .separatorColor),
         control: Color(nsColor: .quaternarySystemFill), badge: Color(nsColor: .windowBackgroundColor),
@@ -27,7 +27,7 @@ struct Palette {
 }
 
 extension Palette {
-    init(_ colors: ThemeColors) {
+    package init(_ colors: ThemeColors) {
         self.init(
             background: Color(colors.background), card: Color(colors.card), cardEdge: Color(colors.cardEdge),
             border: Color(colors.border), control: Color(colors.control), badge: Color(colors.badge),
@@ -50,8 +50,17 @@ private struct PaletteKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    var palette: Palette {
+    package var palette: Palette {
         get { self[PaletteKey.self] }
         set { self[PaletteKey.self] = newValue }
+    }
+}
+
+extension Color {
+    package init(hex: UInt32) {
+        self.init(
+            red: Double(hex >> 16 & 0xFF) / 255,
+            green: Double(hex >> 8 & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255)
     }
 }

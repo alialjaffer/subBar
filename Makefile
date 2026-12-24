@@ -1,4 +1,4 @@
-.PHONY: app test run install icon release clean
+.PHONY: app test run install icon uninstall clean
 
 app:
 	./scripts/build-app.sh
@@ -18,8 +18,9 @@ install: app
 icon:
 	./scripts/make-icon.sh
 
-release:
-	./scripts/release.sh
+uninstall:
+	pkill -x Subbar || true
+	rm -rf /Applications/Subbar.app
 
 clean:
 	rm -rf .build build

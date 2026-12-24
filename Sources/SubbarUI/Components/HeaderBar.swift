@@ -1,3 +1,4 @@
+import SubbarDesign
 import SwiftUI
 
 struct HeaderBar<Leading: View, Trailing: View>: View {

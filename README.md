@@ -46,22 +46,26 @@ Subbar has no account and no analytics. Subscriptions are stored in `~/Library/A
 
 When you add a subscription, the name you type goes to the App Store search. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
 
-## Build it
+## Install it
 
-You need the Xcode Command Line Tools. Run `make install` to build the app and put it in `/Applications`, and `make test` to run the tests.
+Subbar has no download. You build it on your own Mac, which takes about a minute and avoids the warnings that macOS shows for apps from unknown developers.
+
+1. Install the Xcode Command Line Tools with `xcode-select --install`.
+2. Clone this repository.
+3. Run `make install` in it.
+
+The app goes to `/Applications` and opens. To update it, pull the latest version and run `make install` again. To remove it, run `make uninstall`.
+
+If you use a coding agent, you can ask it to install Subbar. [AGENTS.md](AGENTS.md) tells it what to run and what to leave alone.
+
+## Widgets
+
+Right-click the desktop, choose **Edit Widgets**, and search for Subbar. One widget shows what is due this month, and at the large size it shows the calendar. The other shows what is left of your AI plans.
+
+## Work on it
+
+Run `make test` for the tests. The repository has skills for [adding an AI provider](.claude/skills/add-ai-provider/SKILL.md) and for [working with themes](.claude/skills/work-with-themes/SKILL.md).
 
 `scripts/swiftpm.sh` wraps SwiftPM because updates to the Command Line Tools can leave two faults behind. One is an old `module.modulemap` that defines `SwiftBridging` twice. The other is a set of old private interfaces that do not match the SwiftPM library. The script hides both from the compiler and does not change system files.
-
-If you use Claude Code, the repository has skills for [adding an AI provider](.claude/skills/add-ai-provider/SKILL.md) and for [working with themes](.claude/skills/work-with-themes/SKILL.md).
-
-## Release it
-
-You need a membership in the Apple Developer Program and a **Developer ID Application** certificate in your keychain.
-
-1. Save your notarization login with `xcrun notarytool store-credentials subbar`.
-2. Set the version in `Resources/Info.plist`.
-3. Run `SIGN_IDENTITY="Developer ID Application: NAME (TEAM)" NOTARY_PROFILE=subbar make release`.
-
-The signed disk image is in the `build` folder.
 
 App icons belong to their owners.

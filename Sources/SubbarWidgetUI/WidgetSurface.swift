@@ -1,0 +1,44 @@
+import SubbarCore
+import SubbarDesign
+import SwiftUI
+import WidgetKit
+
+struct WidgetSurface<Content: View>: View {
+    let entry: SubbarEntry
+    @ViewBuilder let content: (WidgetSnapshot) -> Content
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Group {
+            if let snapshot = entry.snapshot, !snapshot.subscriptions.isEmpty {
+                content(snapshot)
+            } else {
+                Text("Add a subscription in Subbar")
+                    .font(.system(size: 12))
+                    .foregroundStyle(palette.secondaryText)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(palette.text)
+        .environment(\.palette, palette)
+        .containerBackground(palette.background, for: .widget)
+    }
+
+    private var palette: Palette {
+        guard let snapshot = entry.snapshot else { return .system }
+        return Palette(colorScheme == .dark ? snapshot.dark : snapshot.light)
+    }
+}
+
+struct WidgetIcon: View {
+    let subscription: Subscription
+    let entry: SubbarEntry
+    let size: CGFloat
+
+    var body: some View {
+        IconTile(name: subscription.name, image: entry.image(for: subscription), size: size)
+            .modifier(BadgeOverlay(text: subscription.badge, iconSize: size))
+    }
+}

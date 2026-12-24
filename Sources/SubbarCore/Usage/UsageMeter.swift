@@ -1,7 +1,7 @@
 import Foundation
 
-public struct UsageMeter: Hashable, Sendable {
-    public enum Window: Int, Sendable {
+public struct UsageMeter: Hashable, Codable, Sendable {
+    public enum Window: Int, Codable, Sendable {
         case fiveHour, daily, weekly, monthly, total
 
         init?(minutes: Int) {
@@ -39,8 +39,8 @@ public struct UsageMeter: Hashable, Sendable {
     }
 }
 
-public struct UsageReport: Equatable, Sendable {
-    public struct Balance: Equatable, Sendable {
+public struct UsageReport: Equatable, Codable, Sendable {
+    public struct Balance: Equatable, Codable, Sendable {
         public let amount: Decimal
         public let currency: String
 
