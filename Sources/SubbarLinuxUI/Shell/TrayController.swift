@@ -20,7 +20,7 @@ package final class TrayController {
         ])
         icon = TrayIcon(
             id: "com.subbar.app",
-            title: "Subbar",
+            title: "subBar",
             iconName: IconName.tray.resourceName,
             iconThemePath: iconFolder.path,
             menu: menu,

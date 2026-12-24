@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Subbar
+Name=subBar
 Comment=Subscriptions on a calendar
 Exec=@EXEC@
 Icon=com.subbar.app

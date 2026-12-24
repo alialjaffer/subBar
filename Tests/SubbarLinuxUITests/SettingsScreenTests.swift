@@ -16,7 +16,6 @@ final class SettingsScreenTests: XCTestCase {
             let preferences = SettingsPreferences(defaults: makeSettingsDefaults("defaults"))
             XCTAssertEqual(preferences.firstWeekday, 2)
             XCTAssertFalse(preferences.showsUpcoming)
-            XCTAssertFalse(preferences.iconsFollowTheme)
         }
     }
 
@@ -26,10 +25,8 @@ final class SettingsScreenTests: XCTestCase {
             let preferences = SettingsPreferences(defaults: defaults)
             preferences.firstWeekday = 7
             preferences.showsUpcoming = true
-            preferences.iconsFollowTheme = true
             XCTAssertEqual(defaults.integer(forKey: PreferenceKey.firstWeekday), 7)
             XCTAssertTrue(defaults.bool(forKey: PreferenceKey.showsUpcoming))
-            XCTAssertTrue(defaults.bool(forKey: PreferenceKey.iconsFollowTheme))
         }
     }
 

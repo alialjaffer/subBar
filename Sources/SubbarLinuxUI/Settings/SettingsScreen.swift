@@ -45,12 +45,6 @@ public final class SettingsScreen: Box {
             preferences.showsUpcoming = $0
         }
 
-        let themed = SettingsSwitchRow(
-            label: "Subscription icons follow theme", isOn: preferences.iconsFollowTheme
-        ) {
-            preferences.iconsFollowTheme = $0
-        }
-
         let login = SettingsSwitchRow(label: "Open at login", isOn: state.launchesAtLogin) { enabled in
             do {
                 try launchAtLogin.set(enabled)
@@ -81,13 +75,12 @@ public final class SettingsScreen: Box {
             upcoming,
             login,
             loginError,
-            themed,
             csv,
             SettingsUpdateSection(updates: updates, version: version, showsWhenAvailable: false),
         ])
         .margin(14)
 
-        let quit = Button("Quit Subbar", onClick: onQuit)
+        let quit = Button("Quit subBar", onClick: onQuit)
             .buttonRole(.secondary)
             .align(horizontal: .center)
             .margin(14)

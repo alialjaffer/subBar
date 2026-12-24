@@ -3,7 +3,7 @@ package enum TrayCommand: CaseIterable {
 
     package var title: String {
         switch self {
-        case .open: "Open Subbar"
+        case .open: "Open subBar"
         case .addSubscription: "Add subscription"
         case .quit: "Quit"
         }

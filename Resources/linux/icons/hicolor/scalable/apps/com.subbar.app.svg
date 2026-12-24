@@ -1,45 +1,84 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <clipPath id="plate"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
-    <filter id="plateShadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000000" flood-opacity="0.28"/>
-    </filter>
-    <filter id="pageShadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity="0.24"/>
-    </filter>
-    <radialGradient id="wash1" cx="900" cy="124" r="700" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#F4ACB7"/><stop offset="0.45" stop-color="#F4ACB7" stop-opacity="0.45"/><stop offset="1" stop-color="#F4ACB7" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="wash2" cx="120" cy="304" r="620" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFD9C4"/><stop offset="0.45" stop-color="#FFD9C4" stop-opacity="0.45"/><stop offset="1" stop-color="#FFD9C4" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="wash3" cx="880" cy="864" r="620" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#BFD3C8"/><stop offset="0.45" stop-color="#BFD3C8" stop-opacity="0.45"/><stop offset="1" stop-color="#BFD3C8" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="wash4" cx="140" cy="904" r="600" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#C9B6E0"/><stop offset="0.45" stop-color="#C9B6E0" stop-opacity="0.45"/><stop offset="1" stop-color="#C9B6E0" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="186" fill="#FFF9F2" filter="url(#plateShadow)"/>
-  <g clip-path="url(#plate)">
-    <rect x="100" y="100" width="824" height="824" fill="#FFF9F2"/>
-    <rect x="100" y="100" width="824" height="824" fill="url(#wash1)"/>
-    <rect x="100" y="100" width="824" height="824" fill="url(#wash2)"/>
-    <rect x="100" y="100" width="824" height="824" fill="url(#wash3)"/>
-    <rect x="100" y="100" width="824" height="824" fill="url(#wash4)"/>
-  </g>
-  <rect x="262" y="302" width="500" height="470" rx="92" fill="#FFFDFA" filter="url(#pageShadow)"/>
-  <rect x="376" y="248" width="32" height="100" rx="16" fill="#3B3144"/>
-  <rect x="616" y="248" width="32" height="100" rx="16" fill="#3B3144"/>
-  <g>
-    <rect x="334" y="400" width="96" height="84" rx="30" fill="#EEE6E3"/>
-    <rect x="464" y="400" width="96" height="84" rx="30" fill="#F4ACB7"/>
-    <rect x="594" y="400" width="96" height="84" rx="30" fill="#EEE6E3"/>
-    <rect x="334" y="512" width="96" height="84" rx="30" fill="#EEE6E3"/>
-    <rect x="464" y="512" width="96" height="84" rx="30" fill="#EEE6E3"/>
-    <rect x="594" y="512" width="96" height="84" rx="30" fill="#7FA88F"/>
-    <rect x="334" y="624" width="96" height="84" rx="30" fill="#9F86C0"/>
-    <rect x="464" y="624" width="96" height="84" rx="30" fill="#EEE6E3"/>
-    <rect x="594" y="624" width="96" height="84" rx="30" fill="#EEE6E3"/>
-  </g>
+<defs>
+<radialGradient id="wa" gradientUnits="userSpaceOnUse" cx="900" cy="124" r="700">
+<stop offset="0" stop-color="#F4ACB7"/>
+<stop offset=".5" stop-color="#F4ACB7" stop-opacity=".45"/>
+<stop offset="1" stop-color="#F4ACB7" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wb" gradientUnits="userSpaceOnUse" cx="120" cy="304" r="620">
+<stop offset="0" stop-color="#FFD9C4"/>
+<stop offset=".5" stop-color="#FFD9C4" stop-opacity=".45"/>
+<stop offset="1" stop-color="#FFD9C4" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wc" gradientUnits="userSpaceOnUse" cx="880" cy="864" r="620">
+<stop offset="0" stop-color="#BFD3C8"/>
+<stop offset=".5" stop-color="#BFD3C8" stop-opacity=".45"/>
+<stop offset="1" stop-color="#BFD3C8" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wd" gradientUnits="userSpaceOnUse" cx="140" cy="904" r="600">
+<stop offset="0" stop-color="#C9B6E0"/>
+<stop offset=".5" stop-color="#C9B6E0" stop-opacity=".45"/>
+<stop offset="1" stop-color="#C9B6E0" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="plate">
+<rect x="100" y="100" width="824" height="824" rx="186"/>
+</clipPath>
+</defs>
+<rect x="100" y="112" width="824" height="824" rx="186" fill="#3B3144" opacity=".16"/>
+<g clip-path="url(#plate)">
+<rect x="100" y="100" width="824" height="824" fill="#FFF9F2"/>
+<rect x="100" y="100" width="824" height="824" fill="url(#wa)"/>
+<rect x="100" y="100" width="824" height="824" fill="url(#wb)"/>
+<rect x="100" y="100" width="824" height="824" fill="url(#wc)"/>
+<rect x="100" y="100" width="824" height="824" fill="url(#wd)"/>
+<path d="M100 742q103 -44 206 0t206 0t206 0t206 0v190H100z" fill="#C9B6E0" opacity=".55"/>
+</g>
+<g transform="translate(140 206) scale(1.72)">
+<path d="M214 150V44a14 14 0 0 1 14 -14h22" fill="none" stroke="#3B3144" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="244" y="13" width="21" height="34" rx="9" fill="#3B3144"/>
+<rect x="255" y="20" width="9" height="20" rx="4.5" fill="#F2CC8F"/>
+<rect x="168" y="104" width="104" height="80" rx="26" fill="#9F86C0" />
+<g transform="translate(40 234) scale(1)">
+<rect x="-4" y="-9" width="30" height="18" rx="9" fill="#3B3144"/>
+<ellipse cx="-6" cy="-25" rx="11" ry="25" fill="#9F86C0"/>
+<ellipse cx="-6" cy="25" rx="11" ry="25" fill="#C9B6E0"/>
+<circle cx="-6" cy="0" r="10" fill="#3B3144"/>
+</g>
+<clipPath id="h22">
+<rect x="50" y="150" width="350" height="158" rx="76"/>
+</clipPath>
+<g clip-path="url(#h22)">
+<rect x="50" y="150" width="350" height="158" fill="#F4ACB7"/>
+<path d="M50 279.56q87.5 20.54 175 0t175 0v158h-350z" fill="#E88F9F"/>
+<rect x="107" y="164.22" width="119.00000000000001" height="11.06" rx="5.53" fill="#FFCAD4"/>
+</g>
+<rect x="92" y="184" width="40" height="37" rx="13" fill="#FFFDFA" />
+<rect x="92" y="230" width="40" height="37" rx="13" fill="#7FA88F" />
+<path d="M103.18 248.92l6.3 6.3l11.34 -12.6" fill="none" stroke="#FFFDFA" stroke-width="5.04" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="186" cy="226" r="43" fill="#3B3144"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(0 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(22.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(45 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(67.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(90 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(112.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#6E6379" transform="rotate(135 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(157.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(180 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(202.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(225 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(247.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(270 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(292.5 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(315 186 226)"/>
+<rect x="183.85" y="187.3" width="4.3" height="10.32" rx="2.15" fill="#F2CC8F" transform="rotate(337.5 186 226)"/>
+<path d="M186 207.94Q188.8896 223.1104 204.06 226Q188.8896 228.8896 186 244.06Q183.1104 228.8896 167.94 226Q183.1104 223.1104 186 207.94Z" fill="#FFFDFA"/>
+<circle cx="302" cy="226" r="56" fill="#3B3144"/>
+<circle cx="302" cy="226" r="45.919999999999995" fill="#FFFDFA"/>
+<circle cx="286.88" cy="219.28" r="5.88" fill="#3B3144"/>
+<circle cx="320.48" cy="219.28" r="5.88" fill="#3B3144"/>
+<path d="M290.8 234.96q12.88 17.92 25.76 0" fill="none" stroke="#3B3144" stroke-width="6.16" stroke-linecap="round"/>
+<circle cx="275.12" cy="233.84" r="6.16" fill="#F4ACB7"/>
+<circle cx="332.24" cy="233.84" r="6.16" fill="#F4ACB7"/>
+</g>
 </svg>

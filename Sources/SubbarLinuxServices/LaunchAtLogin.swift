@@ -56,7 +56,7 @@ public struct LaunchAtLogin: Sendable {
         """
         [Desktop Entry]
         Type=Application
-        Name=Subbar
+        Name=subBar
         Comment=Subscriptions on a calendar
         Exec=\(Self.quote(executable.path)) \(Self.backgroundFlag)
         Icon=com.subbar.app

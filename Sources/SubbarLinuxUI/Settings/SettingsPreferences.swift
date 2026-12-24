@@ -14,9 +14,4 @@ struct SettingsPreferences {
         get { defaults.object(forKey: PreferenceKey.showsUpcoming) as? Bool ?? PreferenceDefault.showsUpcoming }
         nonmutating set { defaults.set(newValue, forKey: PreferenceKey.showsUpcoming) }
     }
-
-    var iconsFollowTheme: Bool {
-        get { defaults.bool(forKey: PreferenceKey.iconsFollowTheme) }
-        nonmutating set { defaults.set(newValue, forKey: PreferenceKey.iconsFollowTheme) }
-    }
 }

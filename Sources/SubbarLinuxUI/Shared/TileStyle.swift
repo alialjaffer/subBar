@@ -1,3 +1,5 @@
+import Foundation
+import SubbarCore
 import SubbarLinuxStyle
 
 public enum TileStyle {
@@ -11,12 +13,21 @@ public enum TileStyle {
         String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
     }
 
+    public static func cornerPercent(for roundness: Double) -> String {
+        let clamped = min(max(roundness, ThemeStyle.iconRoundnessRange.lowerBound), ThemeStyle.iconRoundnessRange.upperBound)
+        var text = String(format: "%.2f", clamped * 100)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return "\(text.isEmpty ? "0" : text)%"
+    }
+
     public static func rules(for palette: LinuxPalette) -> String {
         var lines = colors.enumerated().map { index, color in
             ".tile-color-\(index) { background-color: \(color); color: #FFFFFF; }"
         }
         lines.append(".tile-themed { background-color: \(palette.control.text); color: \(palette.accent.text); }")
-        lines.append(".icon-tile { border-radius: 7px; }")
+        lines.append(".icon-tile { border-radius: \(cornerPercent(for: palette.style.iconRoundness)); }")
+        lines.append(".icon-tile-round { border-radius: 50%; }")
         return lines.joined(separator: "\n")
     }
 }

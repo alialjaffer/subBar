@@ -12,7 +12,7 @@ public struct SubscriptionTransfer {
     }
 
     public func exportFile() async {
-        guard let file = await Dialogs.saveFile(name: "Subbar subscriptions.csv") else { return }
+        guard let file = await Dialogs.saveFile(name: "subBar subscriptions.csv") else { return }
         do {
             try transfer.exportData().write(to: file, options: .atomic)
         } catch {
@@ -28,7 +28,7 @@ public struct SubscriptionTransfer {
         do {
             let sheet = try transfer.read(Data(contentsOf: file))
             guard transfer.hasAnythingToImport(sheet) else {
-                await explain("Nothing to import", "Everything in this file is already in Subbar.")
+                await explain("Nothing to import", "Everything in this file is already in subBar.")
                 return
             }
             if let chosen = await confirm(sheet) { transfer.apply(chosen) }
