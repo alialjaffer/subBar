@@ -6,7 +6,7 @@ Subbar is a macOS menu bar app that puts your subscriptions on a calendar and sh
 
 Click the calendar icon in the menu bar, and click **+** to add a subscription. Subbar finds the icon in the App Store when you type a name. If you want the icon of a different app, open **More details** and search for it there.
 
-Click any icon or row to edit a subscription, or click an empty day to add one there. You can drag an icon to another day to change its billing date, and Subbar asks you to confirm before it moves anything. A tick marks the days that have passed. The list button at the top shows every plan you have and what the next 12 months will cost.
+Click any icon or row to edit a subscription, or click an empty day to add one there. You can drag an icon to another day to change its billing date, and Subbar asks you to confirm before it moves anything. A tick marks the days that have passed. Swipe left or right with two fingers to change the month, and swipe right to go back from any other screen. The list button at the top shows every plan you have and what the next 12 months will cost.
 
 Two subscriptions to the same app can look identical on the calendar. Give each one a label of up to three characters under **More details**, and the label appears on its icon. If a plan stops on a known date, as instalments do, turn on **End date?** and pick the last day.
 

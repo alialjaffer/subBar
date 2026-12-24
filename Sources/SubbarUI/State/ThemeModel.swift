@@ -24,9 +24,12 @@ public final class ThemeModel {
 
     private var previewed: Theme?
     var draft: ThemeDraft?
+    private var originalDraft: ThemeDraft?
     var editedAppearance = Theme.Appearance.light
 
     var current: Theme? { draft?.theme ?? previewed ?? selected }
+
+    var hasUnsavedEdits: Bool { draft != nil && draft != originalDraft }
 
     var forcedAppearance: Theme.Appearance? { draft == nil ? nil : editedAppearance }
 
@@ -51,6 +54,7 @@ public final class ThemeModel {
         errorMessage = nil
         editedAppearance = theme.onlyAppearance ?? appearance
         draft = ThemeDraft(editing: theme)
+        originalDraft = draft
     }
 
     func cancelEditing() {

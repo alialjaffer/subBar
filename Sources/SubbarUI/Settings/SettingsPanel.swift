@@ -1,31 +1,33 @@
 import SubbarDesign
 import SwiftUI
 
-struct SettingsView: View {
+struct SettingsPanel: View {
+    static let width: CGFloat = 212
+
     let onClose: () -> Void
 
     @Environment(CurrencyModel.self) private var currency
     @Environment(\.palette) private var palette
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
-    @AppStorage(PreferenceKey.iconsFollowTheme) private var iconsFollowTheme = false
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
     @State private var showsCurrencies = false
 
     var body: some View {
         VStack(spacing: 0) {
-            HeaderBar(title: "Settings") {
-                IconButton(label: "Back", systemImage: "chevron.left", action: onClose)
-            } trailing: {
-                EmptyView()
+            HStack {
+                Text("Settings").themedTitle(size: 15)
+                Spacer()
+                IconButton(label: "Close settings", systemImage: "xmark", action: onClose)
             }
-            VStack(alignment: .leading, spacing: 18) {
+            .padding([.horizontal, .top], 14)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
                 LabeledContent("Main currency") { currencyField }
                 LabeledContent("Week starts on") {
-                    SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.full($0)) }, selection: $firstWeekday)
+                    SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.abbreviated($0)) }, selection: $firstWeekday)
                 }
-                ToggleRow(label: "Subscription icons follow theme", isOn: $iconsFollowTheme)
                 ToggleRow(label: "Show upcoming", isOn: $showsUpcoming)
                 ToggleRow(label: "Open at login", isOn: launchBinding)
                 if let loginError {
@@ -33,16 +35,17 @@ struct SettingsView: View {
                 }
             }
             .labeledContentStyle(StackedFieldStyle())
-            .padding(Metrics.margin)
-            Spacer()
+            .padding(14)
+            }
+            .scrollIndicators(.never)
             Button("Quit Subbar") { NSApplication.shared.terminate(nil) }.buttonStyle(SecondaryButtonStyle())
             Text("Version \(version)")
                 .themedText(size: 11)
                 .foregroundStyle(palette.secondaryText)
-                .padding(Metrics.margin)
+                .padding(14)
         }
+        .frame(width: Self.width)
         .animation(Motion.quick, value: showsCurrencies)
-        .onExitCommand(perform: onClose)
     }
 
     private var currencyField: some View {

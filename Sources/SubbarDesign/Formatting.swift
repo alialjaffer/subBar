@@ -66,8 +66,8 @@ package enum WeekdayLabels {
         return (0..<7).map { symbols[(firstWeekday - 1 + $0) % 7] }
     }
 
-    package static func full(_ weekday: Int) -> String {
-        localizedCalendar.standaloneWeekdaySymbols[weekday - 1]
+    package static func abbreviated(_ weekday: Int) -> String {
+        localizedCalendar.shortStandaloneWeekdaySymbols[weekday - 1]
     }
 
     private static var localizedCalendar: Calendar {

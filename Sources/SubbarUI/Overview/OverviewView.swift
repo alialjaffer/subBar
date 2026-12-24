@@ -6,7 +6,7 @@ struct OverviewView: View {
     let store: SubscriptionStore
     let model: OverviewModel
     let navigate: (PanelView.Screen) -> Void
-    let onToggleThemes: () -> Void
+    let onToggle: (PanelView.SidePanel) -> Void
 
     @Environment(CurrencyModel.self) private var currency
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
@@ -18,10 +18,10 @@ struct OverviewView: View {
         VStack(spacing: 0) {
             HeaderBar {
                 IconButton(label: "Add subscription", systemImage: "plus") { navigate(.adding(model.today)) }
-                IconButton(label: "Themes", systemImage: "paintpalette", action: onToggleThemes)
+                IconButton(label: "Themes", systemImage: "paintpalette", action: { onToggle(.themes) })
             } trailing: {
                 IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
-                IconButton(label: "Settings", systemImage: "gearshape") { navigate(.settings) }
+                IconButton(label: "Settings", systemImage: "gearshape") { onToggle(.settings) }
             }
             MonthTotal(month: model.month, total: charges.total(using: currency.converter))
                 .padding(.top, 16)

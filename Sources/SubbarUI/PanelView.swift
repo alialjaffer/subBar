@@ -7,12 +7,16 @@ public struct PanelView: View {
         case adding(CalendarDay)
         case editor(Subscription)
         case all
-        case settings
+    }
+
+    enum SidePanel {
+        case themes, settings
     }
 
     @State private var overview: OverviewModel
     @State private var screen = Screen.overview
-    @State private var showsThemes: Bool
+    @State private var sidePanel: SidePanel?
+    @State private var hasUnsavedSubscription = false
     @State private var overviewHeight: CGFloat = 0
     private let store: SubscriptionStore
     private let icons: IconLibrary
@@ -26,15 +30,13 @@ public struct PanelView: View {
         usage: UsageMonitor,
         currency: CurrencyModel,
         themes: ThemeModel,
-        today: CalendarDay = CalendarDay(.now),
-        showsThemes: Bool = false
+        today: CalendarDay = CalendarDay(.now)
     ) {
         self.store = store
         self.icons = icons
         self.usage = usage
         self.currency = currency
         self.themes = themes
-        _showsThemes = State(initialValue: showsThemes)
         _overview = State(initialValue: OverviewModel(today: today))
     }
 
@@ -51,16 +53,19 @@ public struct PanelView: View {
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
             if screen == .overview { overviewHeight = height }
         }
-        .padding(.leading, sidebarWidth)
-        .overlay(alignment: .leading) {
-            if showsThemes {
-                sidebar.transition(.move(edge: .leading))
+        .overlay {
+            if closesOnOutsideClick {
+                Color.clear.contentShape(.rect).onTapGesture(perform: closeSidePanel)
             }
         }
+        .padding(sidePanel == .settings ? .trailing : .leading, sidePanelWidth)
+        .overlay(alignment: sidePanel == .settings ? .trailing : .leading) { sidePanelContent }
+        .onSwipe(perform: swiped)
+        .onExitCommand { if closesOnOutsideClick { closeSidePanel() } }
         .modifier(ThemedSurface(theme: themes.current, appearance: themes.forcedAppearance))
         .environment(themes)
         .animation(Motion.quick, value: screen)
-        .animation(Motion.quick, value: sidebarWidth)
+        .animation(Motion.quick, value: sidePanelWidth)
         .animation(.easeOut(duration: 0.15), value: themes.current?.id)
         .environment(icons)
         .environment(usage)
@@ -80,20 +85,63 @@ public struct PanelView: View {
         Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
     }
 
-    private var sidebarWidth: CGFloat {
-        guard showsThemes else { return 0 }
-        return themes.draft == nil ? ThemeSidebar.width : ThemeEditor.width
+    private var sidePanelWidth: CGFloat {
+        switch sidePanel {
+        case nil: 0
+        case .settings: SettingsPanel.width
+        case .themes: themes.draft == nil ? ThemeSidebar.width : ThemeEditor.width
+        }
     }
 
-    private var sidebar: some View {
-        Group {
-            if let draft = themes.draft {
-                ThemeEditor(model: themes, draft: Binding { themes.draft ?? draft } set: { themes.draft = $0 })
-            } else {
-                ThemeSidebar { showsThemes = false }
+    @ViewBuilder
+    private var sidePanelContent: some View {
+        switch sidePanel {
+        case nil: EmptyView()
+        case .settings:
+            SettingsPanel(onClose: closeSidePanel)
+                .background { SidePanelBackground(edge: .leading) }
+                .transition(.move(edge: .trailing))
+        case .themes:
+            Group {
+                if let draft = themes.draft {
+                    ThemeEditor(model: themes, draft: Binding { themes.draft ?? draft } set: { themes.draft = $0 })
+                } else {
+                    ThemeSidebar(onClose: closeSidePanel)
+                }
             }
+            .background { SidePanelBackground(edge: .trailing) }
+            .transition(.move(edge: .leading))
         }
-        .background { SidebarBackground() }
+    }
+
+    private var closesOnOutsideClick: Bool {
+        sidePanel != nil && !themes.hasUnsavedEdits
+    }
+
+    private func closeSidePanel() {
+        themes.cancelEditing()
+        sidePanel = nil
+    }
+
+    private func toggle(_ panel: SidePanel) {
+        let isOpen = sidePanel == panel
+        closeSidePanel()
+        if !isOpen { sidePanel = panel }
+    }
+
+    private func swiped(_ direction: SwipeTracker.Direction) {
+        switch (sidePanel, screen) {
+        case (.themes, _):
+            if direction == .left, closesOnOutsideClick { closeSidePanel() }
+        case (.settings, _):
+            if direction == .right { closeSidePanel() }
+        case (nil, .overview):
+            overview.show(overview.month.adding(months: direction == .left ? 1 : -1))
+        case (nil, .all):
+            if direction == .right { screen = .overview }
+        case (nil, .adding), (nil, .editor):
+            if direction == .right, !hasUnsavedSubscription { screen = .overview }
+        }
     }
 
     @ViewBuilder
@@ -102,7 +150,7 @@ public struct PanelView: View {
         case .overview:
             OverviewView(
                 store: store, model: overview, navigate: { screen = $0 },
-                onToggleThemes: { showsThemes.toggle() })
+                onToggle: toggle)
                 .transition(.opacity)
         case .adding(let day):
             editor(for: nil, on: day)
@@ -116,9 +164,6 @@ public struct PanelView: View {
                 onAdd: { screen = .adding(overview.today) },
                 onClose: { screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
-        case .settings:
-            SettingsView { screen = .overview }
-                .transition(.move(edge: .trailing).combined(with: .opacity))
         }
     }
 
@@ -127,6 +172,7 @@ public struct PanelView: View {
             subscription: subscription,
             day: day,
             mainCurrency: currency.main,
+            onChange: { hasUnsavedSubscription = $0 },
             onSave: { saved, apiKey in
                 store.save(saved, apiKey: apiKey)
                 screen = .overview
@@ -140,10 +186,12 @@ public struct PanelView: View {
     }
 }
 
-private struct SidebarBackground: View {
+private struct SidePanelBackground: View {
+    let edge: Alignment
+
     @Environment(\.palette) private var palette
 
     var body: some View {
-        palette.card.overlay(alignment: .trailing) { palette.border.frame(width: 1) }
+        palette.card.overlay(alignment: edge) { palette.border.frame(width: 1) }
     }
 }

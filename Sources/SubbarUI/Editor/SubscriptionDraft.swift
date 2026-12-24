@@ -21,11 +21,13 @@ struct SubscriptionDraft {
     private(set) var listing: AppListing?
     private(set) var usage: UsageProvider?
 
+    private let original: Subscription?
     private let id: UUID
     private var hasChosenIcon: Bool
     private var hasChosenUsage: Bool
 
     init(_ subscription: Subscription?, day: CalendarDay, mainCurrency: String) {
+        original = subscription
         id = subscription?.id ?? UUID()
         name = subscription?.name ?? ""
         badge = subscription?.badge ?? ""
@@ -54,6 +56,11 @@ struct SubscriptionDraft {
             cycle: cycle, firstCharge: CalendarDay(firstCharge),
             endDate: hasEndDate ? CalendarDay(endDate) : nil, appID: appID, usage: usage,
             toolLocation: usageAccount?.location)
+    }
+
+    var isChanged: Bool {
+        guard let original else { return !name.isEmpty || price != nil }
+        return subscription != original || newAPIKey != nil
     }
 
     var newAPIKey: String? { apiKey.trimmed.nilIfEmpty }

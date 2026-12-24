@@ -6,6 +6,7 @@ struct EditorView: View {
     private enum Drawer { case currency, firstCharge, endDate }
 
     let subscription: Subscription?
+    let onChange: (Bool) -> Void
     let onSave: (Subscription, String?) -> Void
     let onDelete: (Subscription.ID) -> Void
     let onClose: () -> Void
@@ -24,11 +25,13 @@ struct EditorView: View {
         subscription: Subscription?,
         day: CalendarDay,
         mainCurrency: String,
+        onChange: @escaping (Bool) -> Void = { _ in },
         onSave: @escaping (Subscription, String?) -> Void,
         onDelete: @escaping (Subscription.ID) -> Void,
         onClose: @escaping () -> Void
     ) {
         self.subscription = subscription
+        self.onChange = onChange
         self.onSave = onSave
         self.onDelete = onDelete
         self.onClose = onClose
@@ -71,6 +74,7 @@ struct EditorView: View {
             draft.suggest(from: search.results)
         }
         .task { await icons.loadPopular() }
+        .onChange(of: draft.isChanged, initial: true) { onChange(draft.isChanged) }
         .onChange(of: draft.name) { draft.suggestUsage() }
         .onAppear { isNameFocused = subscription == nil }
         .onExitCommand(perform: onClose)
