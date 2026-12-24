@@ -5,6 +5,9 @@ import PackageDescription
 let products: [Product] = [
     .executable(name: "subbar-statusline", targets: ["StatusLineHelper"]),
     .library(name: "SubbarTray", targets: ["SubbarTray"]),
+    .library(name: "GtkKit", targets: ["GtkKit"]),
+    .executable(name: "GtkGallery", targets: ["GtkGallery"]),
+    .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
 ]
 let coreDependencies: [Target.Dependency] = ["CLibSecret"]
 let platformTargets: [Target] = [
@@ -22,6 +25,12 @@ let platformTargets: [Target] = [
     .testTarget(
         name: "SubbarLinuxStyleTests", dependencies: ["SubbarLinuxStyle", "SubbarCore"],
         exclude: ["csscheck.py", "render_sample.py"]),
+    .systemLibrary(
+        name: "CGtk", pkgConfig: "gtk4",
+        providers: [.apt(["libgtk-4-dev"]), .yum(["gtk4-devel"])]),
+    .target(name: "GtkKit", dependencies: ["CGtk"]),
+    .executableTarget(name: "GtkGallery", dependencies: ["GtkKit"]),
+    .testTarget(name: "GtkKitTests", dependencies: ["GtkKit"])
 ]
 #else
 let products: [Product] = [
