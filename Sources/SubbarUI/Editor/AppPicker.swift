@@ -24,7 +24,7 @@ struct AppPicker: View {
             }
             .padding(.horizontal, Layout.margin)
             if search.results.isEmpty {
-                Text(search.hasFailed ? "The App Store could not be reached" : "Type a name to find an icon")
+                Text(search.hasFailed ? "The App Store could not be reached" : "")
                     .font(.system(size: 12))
                     .foregroundStyle(palette.mutedText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

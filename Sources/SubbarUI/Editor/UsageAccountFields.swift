@@ -15,14 +15,19 @@ struct UsageAccountFields: View {
             LabeledContent("API key") {
                 SecureField("API key", text: $apiKey, prompt: Text(isNew ? "Paste your key" : "Saved. Paste to replace."))
             }
-            note(account.provider.profile.explanation)
+            profileNote
         case .tool(let name):
             locationField(label: "\(name) location")
-            if account.locationExists { note(account.provider.profile.explanation) }
+            if account.locationExists { profileNote }
         case .folder:
             locationField(label: "Tool folder")
             if account.locationExists { ClaudeConnectionRow(location: account.location) }
         }
+    }
+
+    @ViewBuilder
+    private var profileNote: some View {
+        if let text = account.provider.profile.note { note(text) }
     }
 
     @ViewBuilder

@@ -1,83 +1,67 @@
 # Subbar
 
-A macOS menu bar app that shows your subscriptions on a calendar. It needs macOS 14 or later.
+Subbar is a macOS menu bar app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 14 or later.
 
-## Use
+## Use Subbar
 
-1. Click the calendar icon in the menu bar.
-2. Click **+** to add a subscription.
-3. Click an icon in the calendar, or a row in any list, to edit a subscription.
-4. Drag an icon or a row to another day to change its billing date. Subbar asks you to confirm.
+Click the calendar icon in the menu bar, and click **+** to add a subscription. Subbar finds the icon in the App Store when you type a name. If you want the icon of a different app, search for it below the form.
 
-The list button shows every subscription, including those with no charge this month. To see the next charges under the calendar, turn on **Show upcoming** in **Settings**.
+Click any icon or row to edit a subscription. You can drag an icon to another day to change its billing date, and Subbar asks you to confirm before it moves anything. The list button at the top shows every subscription you have, even if nothing is due this month.
 
-- **Label:** add up to 3 characters to tell apart two subscriptions to the same app.
-- **Icon:** search for another app if you want to use its icon.
-- **End date:** set one for a plan that stops, such as instalments.
-- **Currency:** each subscription has its own currency. Totals use your main currency.
+Two subscriptions to the same app can look identical on the calendar. Give each one a label of up to three characters, and the label appears on its icon. If a plan stops on a known date, as instalments do, tick **End date?** and pick the last day.
 
-Subbar picks your main currency from the time zone of your Mac. You can change it in **Settings**.
-
-## Themes
-
-Choose a theme in **Settings**. Subbar comes with its own theme and five others: Catppuccin, Dracula, Gruvbox, Nord, and Solarized. Their colors come from those projects, which use the MIT license.
-
-A theme is a JSON file. To make one, copy a file from `Resources/Themes`, change the name and the hex codes, and click **Add theme…** in **Settings**. A theme can have a `light` section, a `dark` section, or both. Right-click a theme that you added to remove it.
+Prices can be in any currency. Subbar converts them and shows totals in your main currency, which it picks from the time zone of your Mac until you choose another one in **Settings**.
 
 ## AI limits
 
-Set **AI limits** on a subscription to show how much of each limit remains.
+Pick a service under **AI limits** in a subscription, and the panel shows how much of each limit remains.
 
-| Service | Limits | What Subbar needs |
+| Service | What you see | What it needs |
 | --- | --- | --- |
-| ChatGPT | 5-hour, weekly, monthly, as your plan allows | The Codex CLI (`codex`), signed in |
-| Claude | 5-hour, weekly | Claude Code. Click **Connect** in the subscription. |
-| Cursor | The limit of your plan | The Grok Build CLI (`grok`), signed in. Cursor is now Grok Build. |
-| DeepSeek API | Balance | An API key |
-| Gemini | 5-hour, weekly | The Antigravity CLI (`agy`), signed in |
-| Grok | The limit of your plan | The Grok Build CLI (`grok`), signed in |
-| Muse | 5-hour, weekly | The Muse CLI (`muse`) 1.4.13 or later, signed in |
-| OpenCode Go | 5-hour, weekly, monthly | OpenCode, signed in |
-| OpenRouter | Balance, key limit | An API key. The balance needs a management key or an admin key. |
+| ChatGPT | The limits of your plan | Codex CLI, signed in |
+| Claude | 5-hour and weekly limits | Claude Code, connected from the subscription |
+| Cursor | The limit of your plan | Grok Build CLI, signed in |
+| DeepSeek API | Balance | API key |
+| Gemini | 5-hour and weekly limits | Antigravity CLI, signed in |
+| Grok | The limit of your plan | Grok Build CLI, signed in |
+| Muse | 5-hour and weekly limits | Muse CLI 1.4.13 or later, signed in |
+| OpenCode Go | 5-hour, weekly and monthly limits | OpenCode, signed in |
+| OpenRouter | Balance and key limit | API key. Only a management or admin key can read the balance. |
 
-ChatGPT, Cursor, DeepSeek, Grok, Muse, and OpenRouter follow the published formats, but nobody has tested them with a real account yet. Please report what you see.
+Claude, Gemini and OpenCode Go have been checked against real accounts. The other six follow the published formats but have not been tried with a real account yet, so please open an issue if the numbers look wrong.
 
-Each service has a default location, such as `~/.claude`. Change it in the subscription if your tool is somewhere else.
+Subbar looks for each tool in the usual place. If yours is somewhere else, enter its location in the subscription.
 
-**Connect** adds a `statusLine` entry to the `settings.json` file of Claude Code. It saves a copy of the file first, as `settings.json.before-subbar`. It does not replace a status line that you already have. Claude limits update only while you use Claude Code.
+To connect Claude, Subbar adds a `statusLine` entry to the `settings.json` file of Claude Code. It first saves a copy as `settings.json.before-subbar`, and it leaves the file alone if you already have a status line. The numbers change only while you use Claude Code.
+
+## Themes
+
+Subbar has its own theme and five others, which use the colors of [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Solarized](https://github.com/altercation/solarized).
+
+A theme is a JSON file of hex codes. To make one, copy a file from `Resources/Themes`, change its name and colors, and click **Add theme…** in **Settings**. It can have a `light` section or a `dark` section, or both. Right-click a theme that you added to remove it.
 
 ## Privacy
 
-Subbar has no account and no analytics. Your data stays in `~/Library/Application Support/Subbar`. API keys stay in your keychain. Subbar contacts these services:
+Subbar has no account and no analytics. Subscriptions are stored in `~/Library/Application Support/Subbar`, and API keys are stored in your keychain.
 
-| Service | Sent | When |
-| --- | --- | --- |
-| Apple App Store search | The name that you type | When you add or edit a subscription |
-| Frankfurter | Nothing about you | Once a day, if you use more than one currency |
-| OpenCode, DeepSeek, OpenRouter | Your key for that service | When you track its limits |
+When you add a subscription, the name you type goes to the App Store search. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
 
-## Develop
+## Build it
 
-| Command | Result |
-| --- | --- |
-| `make test` | Runs the tests |
-| `make install` | Builds the app and installs it in `/Applications` |
-| `make icon` | Draws the app icon again |
-| `make release` | Builds, signs, and notarizes the disk image |
+You need the Xcode Command Line Tools. Run `make install` to build the app and put it in `/Applications`, and `make test` to run the tests.
 
-`scripts/swiftpm.sh` runs SwiftPM. It works around two faults that a Command Line Tools update can leave behind, without changing system files:
+`scripts/swiftpm.sh` wraps SwiftPM because updates to the Command Line Tools can leave two faults behind. One is an old `module.modulemap` that defines `SwiftBridging` twice. The other is a set of old private interfaces that do not match the SwiftPM library. The script hides both from the compiler and does not change system files.
 
-- A stale `module.modulemap` that defines `SwiftBridging` twice.
-- Stale private interfaces that do not match the SwiftPM manifest library.
+If you use Claude Code, the repository has skills for [adding an AI provider](.claude/skills/add-ai-provider/SKILL.md) and for [working with themes](.claude/skills/work-with-themes/SKILL.md).
 
-## Release
+## Release it
 
-You need an Apple Developer Program membership.
+You need a membership in the Apple Developer Program and a **Developer ID Application** certificate in your keychain.
 
-1. Install a **Developer ID Application** certificate in your keychain.
-2. Save your notarization login: `xcrun notarytool store-credentials subbar`.
-3. Set the version in `Resources/Info.plist`.
-4. Run `SIGN_IDENTITY="Developer ID Application: NAME (TEAM)" NOTARY_PROFILE=subbar make release`.
-5. Publish the disk image from the `build` folder.
+1. Save your notarization login with `xcrun notarytool store-credentials subbar`.
+2. Set the version in `Resources/Info.plist`.
+3. Run `SIGN_IDENTITY="Developer ID Application: NAME (TEAM)" NOTARY_PROFILE=subbar make release`.
 
-App icons in the app belong to their owners.
+The signed disk image is in the `build` folder.
+
+App icons belong to their owners.

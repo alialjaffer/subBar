@@ -29,8 +29,8 @@ struct ClaudeConnectionRow: View {
 
     private var status: String {
         switch connection {
-        case .connected: "Connected. Limits update while you use Claude Code."
-        case .disconnected: "Adds a status line to Claude Code that shares its limits with Subbar."
+        case .connected: "Updates while you use Claude Code."
+        case .disconnected: "Connecting adds a status line to Claude Code."
         case .otherStatusLine:
             ClaudeCodeInstall.ConnectionError.otherStatusLine.localizedDescription
         case .unreadableSettings:

@@ -15,9 +15,9 @@ public enum UsageError: LocalizedError, Equatable {
         case .toolOutdated(let provider): "Update \(provider.profile.service) to see these limits"
         case .notSignedIn(let provider): "Check your sign-in in \(provider.profile.service)"
         case .noAllowance(let provider): "\(provider.profile.service) reports no limits for this plan"
-        case .keyMissing(let provider): "Click here to add your \(provider.profile.service) API key"
+        case .keyMissing(let provider): "Add your \(provider.profile.service) API key"
         case .keyRejected(let provider): "Your \(provider.profile.service) key has expired or is not valid"
-        case .notConnected: "Click here to connect Claude Code"
+        case .notConnected: "Connect Claude Code"
         case .noRecentData: "Use Claude Code to update these limits"
         case .unavailable: "Limits are not available right now"
         }

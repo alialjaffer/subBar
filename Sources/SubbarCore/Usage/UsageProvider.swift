@@ -24,6 +24,6 @@ public struct ProviderProfile: Sendable {
     public let appID: Int?
     public let searchTerm: String?
     public let access: Access
-    public let explanation: String
+    public let note: String?
     let source: @Sendable (UsageAccount, any SecretStore) -> any UsageSource
 }

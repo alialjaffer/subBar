@@ -44,8 +44,9 @@ struct OverviewView: View {
                         .padding(.top, tracked.isEmpty ? 26 : 12)
                 }
                 if store.hasExamples {
-                    ExamplesNotice { store.removeExamples() }
-                        .padding(.top, showsUpcoming ? 0 : 22)
+                    Button("Remove examples") { store.removeExamples() }
+                        .buttonStyle(PillButtonStyle())
+                        .padding(.vertical, 14)
                 }
             }
         }
@@ -94,25 +95,6 @@ private struct MonthTotal: View {
         let due = "Due in \(month.name)"
         guard total.unconvertedCount > 0 else { return due }
         return "\(due), without \(total.unconvertedCount) in other currencies"
-    }
-}
-
-private struct ExamplesNotice: View {
-    let onRemove: () -> Void
-
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        HStack {
-            Text("Includes example subscriptions")
-                .font(.system(size: 11))
-                .foregroundStyle(palette.secondaryText)
-            Spacer()
-            Button("Remove examples", action: onRemove).buttonStyle(PillButtonStyle())
-        }
-        .padding(.horizontal, Layout.margin)
-        .padding(.vertical, 10)
-        .overlay(alignment: .top) { palette.border.frame(height: 1) }
     }
 }
 

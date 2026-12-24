@@ -45,10 +45,7 @@ struct SettingsView: View {
             Button("Quit Subbar") { NSApplication.shared.terminate(nil) }
                 .controlSize(.large)
                 .padding(.top, 12)
-            VStack(spacing: 2) {
-                Text("Subbar \(version)")
-                Link("Exchange rates from Frankfurter", destination: URL(string: "https://frankfurter.dev")!)
-            }
+            Text("Version \(version)")
             .font(.system(size: 11))
             .foregroundStyle(palette.secondaryText)
             .padding(Layout.margin)

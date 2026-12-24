@@ -33,7 +33,7 @@ Write down for each limit: the window, the unit (percent used, percent left, or 
 | `keywords` | Lowercase whole words that select this provider from a subscription name |
 | `appID`, `searchTerm` | The official App Store app. Check the seller at `https://itunes.apple.com/search?entity=software&term=NAME`. Use `nil` if there is no official app. |
 | `access` | `.tool("name")`, `.folder("path")`, or `.apiKey` |
-| `explanation` | One sentence: what Subbar reads and where it sends anything |
+| `note` | `nil`, unless the user needs a fact to decide, such as where their API key goes. Do not describe how Subbar works. |
 | `source` | Creates the source |
 
 ## 3. Write the source
