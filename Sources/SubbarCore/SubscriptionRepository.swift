@@ -33,7 +33,9 @@ public struct JSONFileRepository: SubscriptionRepository {
         let decoder = JSONDecoder()
         decoder.userInfo[.fallbackCurrency] = fallbackCurrency
         do {
-            return try decoder.decode([Subscription].self, from: data)
+            let subscriptions = try decoder.decode([Subscription].self, from: data)
+            if try encoded(subscriptions) != data { try save(subscriptions) }
+            return subscriptions
         } catch is DecodingError {
             let backup = file.deletingLastPathComponent()
                 .appending(path: "subscriptions-unreadable-\(UUID().uuidString.prefix(8)).json")
@@ -45,8 +47,12 @@ public struct JSONFileRepository: SubscriptionRepository {
     public func save(_ subscriptions: [Subscription]) throws {
         try FileManager.default.createDirectory(
             at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try encoded(subscriptions).write(to: file, options: .atomic)
+    }
+
+    private func encoded(_ subscriptions: [Subscription]) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(subscriptions).write(to: file, options: .atomic)
+        return try encoder.encode(subscriptions)
     }
 }

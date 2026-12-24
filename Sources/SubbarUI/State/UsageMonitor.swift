@@ -6,7 +6,7 @@ import SubbarCore
 @Observable
 public final class UsageMonitor {
     enum Reading: Equatable {
-        case meters([UsageMeter])
+        case report(UsageReport)
         case problem(String)
     }
 
@@ -18,7 +18,7 @@ public final class UsageMonitor {
     private let source: (UsageAccount) -> any UsageSource
     private var lastRefresh: [UsageAccount: Date] = [:]
 
-    public init(source: @escaping (UsageAccount) -> any UsageSource = \.source) {
+    public init(source: @escaping (UsageAccount) -> any UsageSource) {
         self.source = source
     }
 
@@ -49,7 +49,7 @@ public final class UsageMonitor {
 
     private nonisolated static func read(_ source: any UsageSource) async -> Reading {
         do {
-            return .meters(try await source.meters())
+            return .report(try await source.report())
         } catch {
             return .problem(((error as? UsageError) ?? .unavailable).localizedDescription)
         }

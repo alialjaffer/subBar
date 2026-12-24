@@ -13,9 +13,11 @@ public final class SubscriptionStore {
     }
 
     private let repository: any SubscriptionRepository
+    private let secrets: any SecretStore
 
-    public init(repository: any SubscriptionRepository) {
+    public init(repository: any SubscriptionRepository, secrets: any SecretStore) {
         self.repository = repository
+        self.secrets = secrets
         do {
             subscriptions = try repository.load()
         } catch {
@@ -23,18 +25,24 @@ public final class SubscriptionStore {
         }
     }
 
-    func save(_ subscription: Subscription) {
+    func save(_ subscription: Subscription, apiKey: String? = nil) {
         var updated = subscriptions
         if let index = updated.firstIndex(where: { $0.id == subscription.id }) {
             updated[index] = subscription
         } else {
             updated.append(subscription)
         }
-        commit(updated)
+        guard commit(updated) else { return }
+        if subscription.usageAccount?.keyID == nil {
+            updateSecret { try secrets.delete(subscription.id) }
+        } else if let apiKey {
+            updateSecret { try secrets.save(apiKey, for: subscription.id) }
+        }
     }
 
     func delete(_ id: Subscription.ID) {
-        commit(subscriptions.filter { $0.id != id })
+        guard commit(subscriptions.filter { $0.id != id }) else { return }
+        updateSecret { try secrets.delete(id) }
     }
 
     public func addExamples(in month: CalendarMonth) {
@@ -49,13 +57,24 @@ public final class SubscriptionStore {
         commit(subscriptions.filter { !$0.isExample })
     }
 
-    private func commit(_ updated: [Subscription]) {
+    private func updateSecret(_ change: () throws -> Void) {
+        do {
+            try change()
+        } catch {
+            errorMessage = "The keychain could not be updated. \(error.localizedDescription)"
+        }
+    }
+
+    @discardableResult
+    private func commit(_ updated: [Subscription]) -> Bool {
         do {
             try repository.save(updated)
             subscriptions = updated
             errorMessage = nil
+            return true
         } catch {
             errorMessage = "Your change was not saved. \(error.localizedDescription)"
+            return false
         }
     }
 }

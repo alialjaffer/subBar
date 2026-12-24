@@ -9,12 +9,12 @@ public struct ClaudeCodeUsage: UsageSource {
         self.now = now
     }
 
-    public func meters() async throws -> [UsageMeter] {
+    public func report() async throws -> UsageReport {
         guard let limits = install.limits() else {
             throw install.connection == .connected ? UsageError.noRecentData : UsageError.notConnected
         }
-        let meters = limits.meters.filter { $0.resetsAt > now() }
+        let meters = limits.meters.filter { ($0.resetsAt ?? .distantPast) > now() }
         guard !meters.isEmpty else { throw UsageError.noRecentData }
-        return meters
+        return UsageReport(meters: meters)
     }
 }

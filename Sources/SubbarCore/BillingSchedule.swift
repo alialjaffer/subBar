@@ -18,8 +18,19 @@ public enum ChargeOrder: String, CaseIterable, Sendable {
 
 extension Subscription {
     func chargeDays(in month: CalendarMonth) -> [CalendarDay] {
-        guard let interval = cycle.monthInterval else { return weeklyChargeDays(in: month) }
-        return monthlyChargeDays(in: month, interval: interval)
+        let days = cycle.monthInterval.map { monthlyChargeDays(in: month, interval: $0) }
+            ?? weeklyChargeDays(in: month)
+        guard let endDate else { return days }
+        return days.filter { $0 <= endDate }
+    }
+
+    var lastCharge: CalendarDay? {
+        guard let endDate, endDate >= firstCharge else { return nil }
+        var month = endDate.calendarMonth
+        while month > firstCharge.calendarMonth, chargeDays(in: month).isEmpty {
+            month = month.adding(months: -1)
+        }
+        return chargeDays(in: month).last
     }
 
     private func weeklyChargeDays(in month: CalendarMonth) -> [CalendarDay] {

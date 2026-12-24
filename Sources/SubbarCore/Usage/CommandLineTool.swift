@@ -6,8 +6,14 @@ struct CommandLineTool: Sendable {
         let output: Data
     }
 
+    enum Reply {
+        case wait
+        case send([Data])
+        case finish
+    }
+
     static let standardFolders = [
-        "/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin", "~/.opencode/bin", "~/.bun/bin",
+        "/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin",
     ]
     private static let timeLimit: TimeInterval = 45
 
@@ -28,34 +34,93 @@ struct CommandLineTool: Sendable {
     }
 
     func run(_ arguments: [String], environment: [String: String] = [:]) async throws -> Result {
-        try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .utility).async {
-                continuation.resume(with: Swift.Result { try runBlocking(arguments, environment) })
+        try await inBackground {
+            let output = Pipe()
+            let process = makeProcess(arguments, environment, input: FileHandle.nullDevice, output: output)
+            return try withTimeLimit(on: process) {
+                let data = output.fileHandleForReading.readDataToEndOfFile()
+                process.waitUntilExit()
+                return Result(status: process.terminationStatus, output: data)
             }
         }
     }
 
-    private func runBlocking(_ arguments: [String], _ environment: [String: String]) throws -> Result {
+    func hasCommand(_ name: String, environment: [String: String] = [:]) async throws -> Bool {
+        let help = try await run(["--help"], environment: environment)
+        return String(decoding: help.output, as: UTF8.self)
+            .split(whereSeparator: \.isNewline)
+            .contains { line in
+                line.first?.isWhitespace == true && line.split(whereSeparator: \.isWhitespace).first == name[...]
+            }
+    }
+
+    func converse(
+        _ arguments: [String], opening: [Data], onLine: @escaping @Sendable (Data) -> Reply
+    ) async throws {
+        try await inBackground {
+            let input = Pipe()
+            let output = Pipe()
+            let writer = input.fileHandleForWriting
+            _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
+            let process = makeProcess(arguments, [:], input: input, output: output)
+            try withTimeLimit(on: process) {
+                defer {
+                    try? writer.close()
+                    process.terminate()
+                    process.waitUntilExit()
+                }
+                func send(_ messages: [Data]) throws {
+                    for message in messages { try writer.write(contentsOf: message + Data("\n".utf8)) }
+                }
+                try send(opening)
+                var buffer = Data()
+                while case let chunk = output.fileHandleForReading.availableData, !chunk.isEmpty {
+                    buffer.append(chunk)
+                    while let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {
+                        let line = Data(buffer[..<end])
+                        buffer = Data(buffer[buffer.index(after: end)...])
+                        switch onLine(line) {
+                        case .wait: continue
+                        case .send(let messages): try send(messages)
+                        case .finish: return
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func inBackground<Value: Sendable>(_ work: @escaping @Sendable () throws -> Value) async throws -> Value {
+        try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global(qos: .utility).async {
+                continuation.resume(with: Swift.Result(catching: work))
+            }
+        }
+    }
+
+    private func withTimeLimit<Value>(on process: Process, _ work: () throws -> Value) throws -> Value {
+        try process.run()
+        let pid = process.processIdentifier
+        let timeout = DispatchWorkItem { kill(pid, SIGTERM) }
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.timeLimit, execute: timeout)
+        defer { timeout.cancel() }
+        return try work()
+    }
+
+    private func makeProcess(
+        _ arguments: [String], _ environment: [String: String], input: Any, output: Pipe
+    ) -> Process {
         let process = Process()
-        let output = Pipe()
         process.executableURL = URL(filePath: executable)
         process.arguments = arguments
         process.currentDirectoryURL = FileManager.default.temporaryDirectory
         process.environment = ProcessInfo.processInfo.environment
-            .merging(["PATH": searchPath]) { _, new in new }
-            .merging(environment) { _, new in new }
-        process.standardInput = FileHandle.nullDevice
+            .merging(["PATH": searchPath]) { $1 }
+            .merging(environment) { $1 }
+        process.standardInput = input
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
-        try process.run()
-
-        let pid = process.processIdentifier
-        let timeout = DispatchWorkItem { kill(pid, SIGTERM) }
-        DispatchQueue.global().asyncAfter(deadline: .now() + Self.timeLimit, execute: timeout)
-        let data = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        timeout.cancel()
-        return Result(status: process.terminationStatus, output: data)
+        return process
     }
 
     private var searchPath: String {

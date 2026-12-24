@@ -3,7 +3,7 @@ import SwiftUI
 
 struct EditorView: View {
     let subscription: Subscription?
-    let onSave: (Subscription) -> Void
+    let onSave: (Subscription, String?) -> Void
     let onDelete: (Subscription.ID) -> Void
     let onClose: () -> Void
 
@@ -18,7 +18,7 @@ struct EditorView: View {
         subscription: Subscription?,
         today: CalendarDay,
         mainCurrency: String,
-        onSave: @escaping (Subscription) -> Void,
+        onSave: @escaping (Subscription, String?) -> Void,
         onDelete: @escaping (Subscription.ID) -> Void,
         onClose: @escaping () -> Void
     ) {
@@ -92,18 +92,31 @@ struct EditorView: View {
             }
             LabeledContent("First charge") {
                 DatePicker("First charge", selection: $draft.firstCharge, displayedComponents: .date)
-                    .environment(\.calendar, Calendar(identifier: .gregorian))
+            }
+            LabeledContent("End date?") {
+                HStack {
+                    Toggle("End date", isOn: $draft.hasEndDate).toggleStyle(.checkbox)
+                    if draft.hasEndDate {
+                        DatePicker(
+                            "End date", selection: $draft.endDate, in: draft.firstCharge...,
+                            displayedComponents: .date)
+                    }
+                }
+                .frame(height: 22)
             }
             LabeledContent("AI limits") {
                 Picker("AI limits", selection: usageBinding) {
                     Text("None").tag(UsageProvider?.none)
-                    ForEach(UsageProvider.allCases, id: \.self) { Text($0.label).tag(Optional($0)) }
+                    ForEach(UsageProvider.allCases, id: \.self) { Text($0.profile.label).tag(Optional($0)) }
                 }
             }
             if let account = draft.usageAccount {
-                UsageAccountFields(account: account, location: $draft.toolLocation)
+                UsageAccountFields(
+                    account: account, isNew: account.provider != subscription?.usage,
+                    location: $draft.toolLocation, apiKey: $draft.apiKey)
             }
         }
+        .environment(\.calendar, Calendar(identifier: .gregorian))
         .labeledContentStyle(FieldRowStyle())
         .textFieldStyle(.roundedBorder)
         .padding(.horizontal, Theme.margin)
@@ -124,7 +137,7 @@ struct EditorView: View {
             }
             Spacer()
             Button("Save") {
-                if let result = draft.subscription { onSave(result) }
+                if let result = draft.subscription { onSave(result, draft.newAPIKey) }
             }
             .buttonStyle(PrimaryButtonStyle())
             .keyboardShortcut(.defaultAction)

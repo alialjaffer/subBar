@@ -1,75 +1,64 @@
 import Foundation
 
-public enum UsageProvider: String, Codable, CaseIterable, Sendable {
-    case claude, gemini, openCodeGo
-
-    public var appID: Int {
-        switch self {
-        case .claude: 6_473_753_684
-        case .gemini: 6_477_489_729
-        case .openCodeGo: 6_788_226_734
-        }
-    }
-
-    public var searchTerm: String {
-        switch self {
-        case .claude: "Claude by Anthropic"
-        case .gemini: "Google Gemini"
-        case .openCodeGo: "OpenCode"
-        }
-    }
-
-    public static func matching(_ name: String) -> UsageProvider? {
-        let name = name.lowercased()
-        if name.contains("claude") { return .claude }
-        if ["gemini", "antigravity", "google ai"].contains(where: name.contains) { return .gemini }
-        if name.contains("opencode") { return .openCodeGo }
-        return nil
-    }
-}
-
 public struct UsageMeter: Hashable, Sendable {
-    public enum Window: CaseIterable, Sendable {
-        case fiveHour, weekly, monthly
+    public enum Window: Int, Sendable {
+        case fiveHour, daily, weekly, monthly, total
+
+        init?(minutes: Int) {
+            switch minutes {
+            case 300: self = .fiveHour
+            case 1440: self = .daily
+            case 10080: self = .weekly
+            case 40320...44640: self = .monthly
+            default: return nil
+            }
+        }
+
+        init?(period: String) {
+            switch period {
+            case "daily": self = .daily
+            case "weekly": self = .weekly
+            case "monthly": self = .monthly
+            default: return nil
+            }
+        }
     }
 
     public let window: Window
     public let percent: Double
-    public let resetsAt: Date
+    public let resetsAt: Date?
 
     public var remainingPercent: Double {
         min(max(100 - percent, 0), 100)
     }
 
-    public init(window: Window, percent: Double, resetsAt: Date) {
+    public init(window: Window, percent: Double, resetsAt: Date?) {
         self.window = window
         self.percent = percent
         self.resetsAt = resetsAt
     }
 }
 
-public protocol UsageSource: Sendable {
-    func meters() async throws -> [UsageMeter]
-}
+public struct UsageReport: Equatable, Sendable {
+    public struct Balance: Equatable, Sendable {
+        public let amount: Decimal
+        public let currency: String
 
-public enum UsageError: LocalizedError, Equatable {
-    case notSignedIn(UsageProvider)
-    case toolMissing(UsageProvider)
-    case keyRejected, notSubscribed, notConnected, noRecentData, unavailable
-
-    public var errorDescription: String? {
-        switch self {
-        case .notSignedIn(.gemini): "Open agy in Terminal and check your sign-in"
-        case .notSignedIn(.openCodeGo): "Sign in to OpenCode Go in OpenCode"
-        case .notSignedIn(.claude): "Sign in to Claude Code"
-        case .toolMissing(.gemini): "The Antigravity CLI was not found"
-        case .toolMissing(.openCodeGo): "OpenCode was not found"
-        case .toolMissing(.claude): "Claude Code was not found"
-        case .keyRejected: "Your OpenCode Go key has expired or is not valid"
-        case .notSubscribed: "This OpenCode key has no Go subscription"
-        case .notConnected: "Click here to connect Claude Code"
-        case .noRecentData: "Use Claude Code to update these limits"
-        case .unavailable: "Limits are not available right now"
+        public init(amount: Decimal, currency: String) {
+            self.amount = amount
+            self.currency = currency
         }
     }
+
+    public let meters: [UsageMeter]
+    public let balance: Balance?
+
+    public init(meters: [UsageMeter], balance: Balance? = nil) {
+        self.meters = meters.sorted { $0.window.rawValue < $1.window.rawValue }
+        self.balance = balance
+    }
+}
+
+public protocol UsageSource: Sendable {
+    func report() async throws -> UsageReport
 }

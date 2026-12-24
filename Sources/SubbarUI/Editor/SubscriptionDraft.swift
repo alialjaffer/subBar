@@ -9,8 +9,13 @@ struct SubscriptionDraft {
     var price: Decimal?
     var currency: String
     var cycle: BillingCycle
-    var firstCharge: Date
+    var firstCharge: Date {
+        didSet { endDate = max(endDate, firstCharge) }
+    }
+    var hasEndDate: Bool
+    var endDate: Date
     var toolLocation: String
+    var apiKey = ""
     private(set) var appID: Int?
     private(set) var listing: AppListing?
     private(set) var usage: UsageProvider?
@@ -26,7 +31,10 @@ struct SubscriptionDraft {
         price = subscription?.price
         currency = subscription?.currency ?? mainCurrency
         cycle = subscription?.cycle ?? .monthly
-        firstCharge = (subscription?.firstCharge ?? today).date()
+        let first = subscription?.firstCharge ?? today
+        firstCharge = first.date()
+        hasEndDate = subscription?.endDate != nil
+        endDate = (subscription?.endDate ?? first).date()
         toolLocation = subscription?.toolLocation ?? ""
         appID = subscription?.appID
         usage = subscription?.usage
@@ -35,16 +43,19 @@ struct SubscriptionDraft {
     }
 
     var usageAccount: UsageAccount? {
-        usage.map { UsageAccount(provider: $0, location: toolLocation.trimmed.nilIfEmpty) }
+        usage.map { UsageAccount(provider: $0, location: toolLocation.trimmed.nilIfEmpty, subscriptionID: id) }
     }
 
     var subscription: Subscription? {
         guard let name = name.trimmed.nilIfEmpty, let price, price >= 0 else { return nil }
         return Subscription(
             id: id, name: name, badge: badge.trimmed.nilIfEmpty, price: price, currency: currency,
-            cycle: cycle, firstCharge: CalendarDay(firstCharge), appID: appID, usage: usage,
+            cycle: cycle, firstCharge: CalendarDay(firstCharge),
+            endDate: hasEndDate ? CalendarDay(endDate) : nil, appID: appID, usage: usage,
             toolLocation: usageAccount?.location)
     }
+
+    var newAPIKey: String? { apiKey.trimmed.nilIfEmpty }
 
     mutating func choose(_ listing: AppListing?) {
         hasChosenIcon = true
@@ -56,7 +67,7 @@ struct SubscriptionDraft {
         guard !hasChosenIcon else { return }
         let provider = UsageProvider.matching(name)
         setIcon(results.first { listing in
-            provider.map { $0.appID == listing.id } ?? listing.isExactMatch(for: name)
+            provider.map { $0.profile.appID == listing.id } ?? listing.isExactMatch(for: name)
         })
     }
 
@@ -74,6 +85,7 @@ struct SubscriptionDraft {
         guard usage != self.usage else { return }
         self.usage = usage
         toolLocation = ""
+        apiKey = ""
     }
 
     private mutating func setIcon(_ listing: AppListing?) {

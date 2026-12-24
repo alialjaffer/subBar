@@ -40,6 +40,20 @@ import Testing
         }
     }
 
+    @Test(arguments: [BillingCycle.weekly, .monthly])
+    func moveKeepsTheNumberOfInstalments(cycle: BillingCycle) {
+        let item = Subscription(
+            name: "BNPL", price: 1, currency: "USD", cycle: cycle,
+            firstCharge: day(2027, 1, 10), endDate: day(2027, 4, 10))
+        func count(_ item: Subscription) -> Int {
+            (0..<12).reduce(0) { $0 + item.chargeDays(in: CalendarMonth(year: 2026, month: 10).adding(months: $1)).count }
+        }
+        for to in [day(2027, 1, 3), day(2027, 1, 25), day(2027, 2, 2)] {
+            let moved = ChargeMove(subscription: item, from: day(2027, 1, 10), to: to)?.result
+            #expect(moved.map(count) == count(item))
+        }
+    }
+
     @Test func refusesTheSameDayAndDaysWithoutACharge() {
         #expect(move(.monthly, first: day(2027, 1, 5), from: day(2027, 1, 5), to: day(2027, 1, 5)) == nil)
         #expect(move(.monthly, first: day(2027, 1, 5), from: day(2027, 1, 6), to: day(2027, 1, 7)) == nil)

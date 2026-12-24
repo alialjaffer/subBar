@@ -18,7 +18,7 @@ final class AppSearch {
         }
         do {
             try await Task.sleep(for: Self.typingPause)
-            let found = try await catalog.search(UsageProvider.matching(term)?.searchTerm ?? term)
+            let found = try await catalog.search(UsageProvider.matching(term)?.profile.searchTerm ?? term)
             try Task.checkCancellation()
             results = found
             hasFailed = false

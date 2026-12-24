@@ -28,38 +28,14 @@ extension ChargeOrder {
     var label: String { "By \(rawValue)" }
 }
 
-extension UsageProvider {
-    var label: String {
-        switch self {
-        case .claude: "Claude"
-        case .gemini: "Gemini (Antigravity)"
-        case .openCodeGo: "OpenCode Go"
-        }
-    }
-
-    var locationLabel: String {
-        switch self {
-        case .claude: "Claude folder"
-        case .gemini: "agy location"
-        case .openCodeGo: "Tool location"
-        }
-    }
-
-    var explanation: String {
-        switch self {
-        case .claude: "Reads the 5-hour and weekly limits that Claude Code reports."
-        case .gemini: "Asks the Antigravity CLI for your 5-hour and weekly Gemini limits. It reports no monthly limit."
-        case .openCodeGo: "Uses your OpenCode Go key from OpenCode to ask opencode.ai for your limits."
-        }
-    }
-}
-
 extension UsageMeter.Window {
     var label: String {
         switch self {
         case .fiveHour: "5-hour"
+        case .daily: "Daily"
         case .weekly: "Weekly"
         case .monthly: "Monthly"
+        case .total: "Limit"
         }
     }
 }

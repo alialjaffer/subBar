@@ -13,6 +13,7 @@ The list button shows every subscription, including those with no charge this mo
 
 - **Label:** add up to 3 characters to tell apart two subscriptions to the same app.
 - **Icon:** search for another app if you want to use its icon.
+- **End date:** set one for a plan that stops, such as instalments.
 - **Currency:** each subscription has its own currency. Totals use your main currency.
 
 Subbar picks your main currency from the time zone of your Mac. You can change it in **Settings**.
@@ -23,9 +24,17 @@ Set **AI limits** on a subscription to show how much of each limit remains.
 
 | Service | Limits | What Subbar needs |
 | --- | --- | --- |
+| ChatGPT | 5-hour, weekly, monthly, as your plan allows | The Codex CLI (`codex`), signed in |
 | Claude | 5-hour, weekly | Claude Code. Click **Connect** in the subscription. |
+| Cursor | The limit of your plan | The Grok Build CLI (`grok`), signed in. Cursor is now Grok Build. |
+| DeepSeek API | Balance | An API key |
 | Gemini | 5-hour, weekly | The Antigravity CLI (`agy`), signed in |
+| Grok | The limit of your plan | The Grok Build CLI (`grok`), signed in |
+| Muse | 5-hour, weekly | The Muse CLI (`muse`) 1.4.13 or later, signed in |
 | OpenCode Go | 5-hour, weekly, monthly | OpenCode, signed in |
+| OpenRouter | Balance, key limit | An API key. The balance needs a management key or an admin key. |
+
+ChatGPT, Cursor, DeepSeek, Grok, Muse, and OpenRouter follow the published formats, but nobody has tested them with a real account yet. Please report what you see.
 
 Each service has a default location, such as `~/.claude`. Change it in the subscription if your tool is somewhere else.
 
@@ -33,13 +42,13 @@ Each service has a default location, such as `~/.claude`. Change it in the subsc
 
 ## Privacy
 
-Subbar has no account and no analytics. Your data stays in `~/Library/Application Support/Subbar`. Subbar contacts these services:
+Subbar has no account and no analytics. Your data stays in `~/Library/Application Support/Subbar`. API keys stay in your keychain. Subbar contacts these services:
 
 | Service | Sent | When |
 | --- | --- | --- |
 | Apple App Store search | The name that you type | When you add or edit a subscription |
 | Frankfurter | Nothing about you | Once a day, if you use more than one currency |
-| OpenCode | Your OpenCode Go key | When you track OpenCode Go limits |
+| OpenCode, DeepSeek, OpenRouter | Your key for that service | When you track its limits |
 
 ## Develop
 

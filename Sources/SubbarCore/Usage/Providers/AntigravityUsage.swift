@@ -1,22 +1,16 @@
 import Foundation
 
-public struct AntigravityUsage: UsageSource {
-    static let toolName = "agy"
+struct AntigravityUsage: UsageSource {
+    let account: UsageAccount
 
-    private let location: String
-
-    public init(location: String? = nil) {
-        self.location = location ?? CommandLineTool.defaultPath(of: Self.toolName)
+    func report() async throws -> UsageReport {
+        let result = try await account.tool().run(
+            ["usage", "--json"], environment: ["AGY_CLI_DISABLE_AUTO_UPDATE": "true"])
+        guard result.status == 0 else { throw UsageError.notSignedIn(.gemini) }
+        return try Self.report(from: result.output)
     }
 
-    public func meters() async throws -> [UsageMeter] {
-        guard let tool = CommandLineTool(at: location) else { throw UsageError.toolMissing(.gemini) }
-        let report = try await tool.run(["usage", "--json"], environment: ["AGY_CLI_DISABLE_AUTO_UPDATE": "true"])
-        guard report.status == 0 else { throw UsageError.notSignedIn(.gemini) }
-        return try Self.meters(from: report.output)
-    }
-
-    static func meters(from data: Data) throws -> [UsageMeter] {
+    static func report(from data: Data) throws -> UsageReport {
         let buckets = try JSONDecoder().decode(Report.self, from: data).command.data.groups.flatMap(\.buckets)
         let meters = try buckets.compactMap { bucket -> UsageMeter? in
             guard bucket.id.hasPrefix("gemini-"), bucket.disabled != true,
@@ -27,7 +21,7 @@ public struct AntigravityUsage: UsageSource {
                 window: window, percent: (1 - remaining) * 100, resetsAt: try Date(isoTimestamp: reset))
         }
         guard !meters.isEmpty else { throw UsageError.unavailable }
-        return meters
+        return UsageReport(meters: meters)
     }
 
     private struct Report: Decodable {
@@ -39,12 +33,7 @@ public struct AntigravityUsage: UsageSource {
             let reset_time: String?
 
             var meterWindow: UsageMeter.Window? {
-                switch window {
-                case "5h": .fiveHour
-                case "weekly": .weekly
-                case "monthly": .monthly
-                default: nil
-                }
+                window == "5h" ? .fiveHour : UsageMeter.Window(period: window)
             }
         }
         struct Group: Decodable { let buckets: [Bucket] }

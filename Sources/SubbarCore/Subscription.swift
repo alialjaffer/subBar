@@ -23,6 +23,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     public var currency: String
     public var cycle: BillingCycle
     public var firstCharge: CalendarDay
+    public var endDate: CalendarDay?
     public var appID: Int?
     public var usage: UsageProvider?
     public var toolLocation: String?
@@ -35,6 +36,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         currency: String,
         cycle: BillingCycle,
         firstCharge: CalendarDay,
+        endDate: CalendarDay? = nil,
         appID: Int? = nil,
         usage: UsageProvider? = nil,
         toolLocation: String? = nil
@@ -46,6 +48,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         self.currency = currency
         self.cycle = cycle
         self.firstCharge = firstCharge
+        self.endDate = endDate
         self.appID = appID
         self.usage = usage
         self.toolLocation = toolLocation
@@ -61,13 +64,14 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
             ?? decoder.userInfo[.fallbackCurrency] as? String ?? "USD"
         cycle = try values.decode(BillingCycle.self, forKey: .cycle)
         firstCharge = try values.decode(CalendarDay.self, forKey: .firstCharge)
+        endDate = try values.decodeIfPresent(CalendarDay.self, forKey: .endDate)
         appID = try values.decodeIfPresent(Int.self, forKey: .appID)
         usage = try values.decodeIfPresent(UsageProvider.self, forKey: .usage)
         toolLocation = try values.decodeIfPresent(String.self, forKey: .toolLocation)
     }
 
     public var usageAccount: UsageAccount? {
-        usage.map { UsageAccount(provider: $0, location: toolLocation) }
+        usage.map { UsageAccount(provider: $0, location: toolLocation, subscriptionID: id) }
     }
 }
 

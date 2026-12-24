@@ -48,6 +48,16 @@ private func day(_ year: Int, _ month: Int, _ day: Int) -> CalendarDay {
         #expect(yearly.chargeDays(in: CalendarMonth(year: 2027, month: 3)).isEmpty)
     }
 
+    @Test func nothingIsChargedAfterTheEndDate() {
+        var item = subscription(.monthly, from: day(2026, 12, 15))
+        item.endDate = day(2027, 3, 1)
+        #expect(item.lastCharge == day(2027, 2, 15))
+        #expect(item.chargeDays(in: CalendarMonth(year: 2027, month: 2)) == [day(2027, 2, 15)])
+        #expect(item.chargeDays(in: CalendarMonth(year: 2027, month: 3)).isEmpty)
+        item.endDate = day(2027, 3, 15)
+        #expect(item.lastCharge == day(2027, 3, 15))
+    }
+
     @Test func totalAndOrdering() {
         let items = [
             subscription(.monthly, from: day(2027, 1, 20), name: "B", price: Decimal(string: "0.10")!),
@@ -111,6 +121,7 @@ private func day(_ year: Int, _ month: Int, _ day: Int) -> CalendarDay {
         try Data(json.utf8).write(to: file)
         let loaded = try JSONFileRepository(file: file, fallbackCurrency: "SAR").load()
         #expect(loaded.map(\.currency) == ["SAR"])
+        #expect(try JSONFileRepository(file: file, fallbackCurrency: "EUR").load().map(\.currency) == ["SAR"])
     }
 
     @Test func keepsAnUnreadableFile() throws {

@@ -1,49 +1,27 @@
 import Foundation
 
-public struct OpenCodeGoUsage: UsageSource {
+struct OpenCodeGoUsage: UsageSource {
     private static let endpoint = URL(string: "https://opencode.ai/inference/go/v1/usage")!
 
-    static let toolName = "opencode"
+    let account: UsageAccount
 
-    private let location: String
-    private let session: URLSession
-
-    public init(location: String? = nil, session: URLSession = URLSession(configuration: .ephemeral)) {
-        self.location = location ?? CommandLineTool.defaultPath(of: Self.toolName)
-        self.session = session
-    }
-
-    public func meters() async throws -> [UsageMeter] {
-        guard let tool = CommandLineTool(at: location) else {
-            throw UsageError.toolMissing(.openCodeGo)
-        }
-        let export = try await tool.run(["auth", "export", "opencode-go"])
+    func report() async throws -> UsageReport {
+        let export = try await account.tool().run(["auth", "export", "opencode-go"])
         guard export.status == 0 else { throw UsageError.notSignedIn(.openCodeGo) }
         return try await firstAccepted(of: Self.keys(from: export.output))
     }
 
-    func firstAccepted(of keys: [String]) async throws -> [UsageMeter] {
+    func firstAccepted(of keys: [String]) async throws -> UsageReport {
         var rejection = UsageError.notSignedIn(.openCodeGo)
         for key in keys {
             do {
-                return try await meters(using: key)
+                let request = APIRequest(provider: .openCodeGo, key: key)
+                return try Self.report(from: await request.get(Self.endpoint))
             } catch let error as UsageError where error != .unavailable {
                 rejection = error
             }
         }
         throw rejection
-    }
-
-    private func meters(using key: String) async throws -> [UsageMeter] {
-        var request = URLRequest(url: Self.endpoint)
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await session.data(for: request)
-        switch (response as? HTTPURLResponse)?.statusCode {
-        case 200: return try Self.meters(from: data)
-        case 401: throw UsageError.keyRejected
-        case 403: throw UsageError.notSubscribed
-        default: throw UsageError.unavailable
-        }
     }
 
     static func keys(from export: Data) throws -> [String] {
@@ -53,9 +31,9 @@ public struct OpenCodeGoUsage: UsageSource {
         return (active + inactive).compactMap(\.value.key)
     }
 
-    static func meters(from data: Data) throws -> [UsageMeter] {
+    static func report(from data: Data) throws -> UsageReport {
         let usage = try JSONDecoder().decode(Response.self, from: data).usage
-        return try [
+        let meters = try [
             (UsageMeter.Window.fiveHour, usage.rolling),
             (.weekly, usage.weekly),
             (.monthly, usage.monthly),
@@ -63,6 +41,7 @@ public struct OpenCodeGoUsage: UsageSource {
             UsageMeter(
                 window: window, percent: meter.percent, resetsAt: try Date(isoTimestamp: meter.resetsAt))
         }
+        return UsageReport(meters: meters)
     }
 
     private struct Credential: Decodable {

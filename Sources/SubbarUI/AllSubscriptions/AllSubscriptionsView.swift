@@ -36,6 +36,9 @@ struct AllSubscriptionsView: View {
     }
 
     private func detail(for subscription: Subscription) -> String {
-        "\(subscription.cycle.label), since \(subscription.firstCharge.mediumLabel)"
+        guard let endDate = subscription.endDate else {
+            return "\(subscription.cycle.label), since \(subscription.firstCharge.mediumLabel)"
+        }
+        return "\(subscription.cycle.label), until \(endDate.mediumLabel)"
     }
 }

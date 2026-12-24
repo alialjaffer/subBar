@@ -1,0 +1,29 @@
+import Foundation
+
+public enum UsageProvider: String, Codable, CaseIterable, Sendable {
+    case chatGPT, claude, cursor, deepSeek, gemini, grok, muse, openCodeGo, openRouter
+
+    public static func matching(_ name: String) -> UsageProvider? {
+        let words = " " + name.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ") + " "
+        return allCases.first { provider in
+            provider.profile.keywords.contains { words.contains(" \($0) ") }
+        }
+    }
+}
+
+public struct ProviderProfile: Sendable {
+    public enum Access: Equatable, Sendable {
+        case tool(String)
+        case folder(String)
+        case apiKey
+    }
+
+    public let label: String
+    public let service: String
+    public let keywords: [String]
+    public let appID: Int?
+    public let searchTerm: String?
+    public let access: Access
+    public let explanation: String
+    let source: @Sendable (UsageAccount, any SecretStore) -> any UsageSource
+}

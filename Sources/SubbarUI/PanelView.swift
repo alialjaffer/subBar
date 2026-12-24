@@ -66,9 +66,7 @@ public struct PanelView: View {
     }
 
     private var height: CGFloat {
-        let rows = min(store.trackedSubscriptions.count, Theme.extraUsageRows)
-        guard rows > 0 else { return Theme.panelSize.height }
-        return Theme.panelSize.height + UsageSection.headerHeight + CGFloat(rows) * UsageSection.rowHeight
+        Theme.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
     }
 
     private var appIDs: Set<Int> {
@@ -86,8 +84,8 @@ public struct PanelView: View {
                 subscription: subscription,
                 today: overview.today,
                 mainCurrency: currency.main,
-                onSave: { saved in
-                    store.save(saved)
+                onSave: { saved, apiKey in
+                    store.save(saved, apiKey: apiKey)
                     screen = .overview
                     if let account = saved.usageAccount {
                         Task { await usage.refresh([account], force: true) }

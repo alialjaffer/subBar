@@ -15,7 +15,14 @@ public struct ChargeMove: Equatable, Sendable {
     public var result: Subscription {
         var moved = subscription
         moved.firstCharge = newFirstCharge
+        moved.endDate = subscription.lastCharge.map(shifted)
         return moved
+    }
+
+    private func shifted(_ day: CalendarDay) -> CalendarDay {
+        guard subscription.cycle.monthInterval != nil else { return day.adding(days: from.days(until: to)) }
+        let month = day.calendarMonth.adding(months: from.calendarMonth.months(until: to.calendarMonth))
+        return CalendarDay(year: month.year, month: month.month, day: min(to.day, month.dayCount))
     }
 
     private var newFirstCharge: CalendarDay {

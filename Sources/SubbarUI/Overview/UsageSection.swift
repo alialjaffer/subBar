@@ -2,8 +2,9 @@ import SubbarCore
 import SwiftUI
 
 struct UsageSection: View {
-    static let headerHeight: CGFloat = 26
-    static let rowHeight: CGFloat = 46
+    private static let headerHeight: CGFloat = 26
+    private static let rowHeight: CGFloat = 46
+    private static let maximumVisibleRows = 3
 
     let subscriptions: [Subscription]
     let onEdit: (Subscription) -> Void
@@ -18,32 +19,48 @@ struct UsageSection: View {
                 Text("Remaining").font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
             }
             .frame(height: Self.headerHeight)
-            ForEach(subscriptions) { subscription in
-                HStack(spacing: 12) {
-                    SubscriptionIcon(subscription, size: 30).help(subscription.name)
-                    reading(for: subscription)
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(subscriptions, content: row)
                 }
-                .frame(height: Self.rowHeight)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(subscription.name)
-                .contentShape(.rect)
-                .onTapGesture { onEdit(subscription) }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { onEdit(subscription) }
             }
+            .scrollIndicators(.automatic)
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: CGFloat(Self.visibleRows(for: subscriptions.count)) * Self.rowHeight)
         }
         .padding(.horizontal, Theme.margin)
+    }
+
+    static func height(for count: Int) -> CGFloat {
+        count == 0 ? 0 : headerHeight + CGFloat(visibleRows(for: count)) * rowHeight
+    }
+
+    private static func visibleRows(for count: Int) -> Int {
+        min(count, maximumVisibleRows)
+    }
+
+    private func row(for subscription: Subscription) -> some View {
+        HStack(spacing: 14) {
+            SubscriptionIcon(subscription, size: 30).help(subscription.name)
+            reading(for: subscription)
+        }
+        .frame(height: Self.rowHeight)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(subscription.name)
+        .contentShape(.rect)
+        .onTapGesture { onEdit(subscription) }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onEdit(subscription) }
     }
 
     @ViewBuilder
     private func reading(for subscription: Subscription) -> some View {
         switch subscription.usageAccount.flatMap({ usage.readings[$0] }) {
-        case .meters(let meters):
-            ForEach(UsageMeter.Window.allCases, id: \.self) { window in
-                if let meter = meters.first(where: { $0.window == window }) {
-                    MeterView(meter: meter)
-                }
+        case .report(let report):
+            if let balance = report.balance {
+                BalanceView(balance: balance)
             }
+            ForEach(report.meters, id: \.self) { MeterView(meter: $0) }
         case .problem(let message):
             Text(message)
                 .font(.system(size: 11))
@@ -52,6 +69,24 @@ struct UsageSection: View {
         case nil:
             ProgressView().controlSize(.small).frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+private struct BalanceView: View {
+    let balance: UsageReport.Balance
+
+    @Environment(CurrencyModel.self) private var currency
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Balance").font(.system(size: 10.5)).foregroundStyle(.secondary)
+            Text(currency.format.string(balance.amount, in: balance.currency))
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(balance.amount <= 0 ? .red : .primary)
+                .monospacedDigit()
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -74,16 +109,18 @@ private struct MeterView: View {
                 Capsule().fill(tint).frame(width: proxy.size.width * meter.remainingPercent / 100)
             }
             .frame(height: 5)
-            Text("Resets in \(timeLeft)").font(.system(size: 9)).foregroundStyle(.tertiary)
+            Text(resetCaption).font(.system(size: 9)).foregroundStyle(.tertiary)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity)
-        .help("Resets \(meter.resetsAt.formatted(date: .abbreviated, time: .shortened))")
+        .help(meter.resetsAt.map { "Resets \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "")
     }
 
-    private var timeLeft: String {
-        Duration.seconds(max(60, meter.resetsAt.timeIntervalSinceNow)).formatted(
+    private var resetCaption: String {
+        guard let resetsAt = meter.resetsAt else { return " " }
+        let timeLeft = Duration.seconds(max(60, resetsAt.timeIntervalSinceNow)).formatted(
             .units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 1))
+        return "Resets in \(timeLeft)"
     }
 
     private var tint: Color {

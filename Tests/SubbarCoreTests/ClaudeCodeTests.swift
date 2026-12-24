@@ -86,13 +86,13 @@ import Testing
         #expect(try install.record(input("{}")).isEmpty)
 
         func meters(at time: TimeInterval) async throws -> [UsageMeter] {
-            try await ClaudeCodeUsage(install: install, now: { Date(timeIntervalSince1970: time) }).meters()
+            try await ClaudeCodeUsage(install: install, now: { Date(timeIntervalSince1970: time) }).report().meters
         }
         #expect(try await meters(at: 500).map(\.percent) == [23.5, 41])
         #expect(try await meters(at: 2000).map(\.window) == [.weekly])
         await #expect(throws: UsageError.noRecentData) { try await meters(at: 9000) }
 
         let other = ClaudeCodeInstall(location: root.path, support: root.appending(path: "support"))
-        await #expect(throws: UsageError.notConnected) { try await ClaudeCodeUsage(install: other).meters() }
+        await #expect(throws: UsageError.notConnected) { try await ClaudeCodeUsage(install: other).report() }
     }
 }

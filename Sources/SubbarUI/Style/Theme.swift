@@ -2,7 +2,6 @@ import SwiftUI
 
 enum Theme {
     static let panelSize = CGSize(width: 360, height: 690)
-    static let extraUsageRows = 3
     static let margin: CGFloat = 22
 
     static let panel = adaptive(light: 0xFFFFFF, dark: 0x1B1B1D)
