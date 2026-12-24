@@ -2,7 +2,7 @@ import CGtk
 
 @MainActor
 public final class Application {
-    private let pointer: UnsafeMutablePointer<GtkApplication>
+    nonisolated(unsafe) private let pointer: UnsafeMutablePointer<GtkApplication>
     private var activateHandler: (@MainActor () -> Void)?
 
     public init(id: String) {
@@ -13,7 +13,11 @@ public final class Application {
     }
 
     deinit {
-        g_object_unref(pointer)
+        gtkkit_unref_widget(pointer)
+    }
+
+    private var appPointer: UnsafeMutablePointer<GApplication> {
+        unsafeBitCast(pointer, to: UnsafeMutablePointer<GApplication>.self)
     }
 
     public func onActivate(_ handler: @escaping @MainActor () -> Void) {
@@ -23,19 +27,19 @@ public final class Application {
     @discardableResult
     public func run() -> Int32 {
         Loop.install()
-        return g_application_run(UnsafeMutablePointer<GApplication>(pointer), 0, nil)
+        return g_application_run(appPointer, 0, nil)
     }
 
     public func hold() {
-        g_application_hold(UnsafeMutablePointer<GApplication>(pointer))
+        g_application_hold(appPointer)
     }
 
     public func release() {
-        g_application_release(UnsafeMutablePointer<GApplication>(pointer))
+        g_application_release(appPointer)
     }
 
     public func quit() {
-        g_application_quit(UnsafeMutablePointer<GApplication>(pointer))
+        g_application_quit(appPointer)
     }
 }
 
@@ -104,11 +108,6 @@ public final class Window: Widget {
     public func onFocusChange(_ handler: @escaping @MainActor (Bool) -> Void) -> Self {
         focusHandler = handler
         return self
-    }
-
-    @discardableResult
-    public func onEscape(_ handler: @escaping @MainActor () -> Bool) -> Self {
-        onKey("Escape", handler)
     }
 
     @discardableResult

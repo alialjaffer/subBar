@@ -14,9 +14,7 @@ static inline gpointer gtkkit_closure_payload(gpointer closure) {
 }
 
 static inline gulong gtkkit_connect_closure(gpointer instance, const gchar *signal, gpointer closure) {
-    gulong id = g_signal_connect_closure((GObject *)instance, signal, (GClosure *)closure, FALSE);
-    g_closure_unref((GClosure *)closure);
-    return id;
+    return g_signal_connect_closure((GObject *)instance, signal, (GClosure *)closure, FALSE);
 }
 
 static inline void gtkkit_closure_on_finalize(gpointer closure, gpointer data, gpointer notify) {
@@ -51,7 +49,7 @@ extern void _dispatch_main_queue_callback_4CF(void *);
 static inline gboolean gtkkit_dispatch_source(gint fd, GIOCondition condition, gpointer data) {
     (void)condition;
     (void)data;
-    uint64_t value;
+    uint64_t value = 0;
     (void)!read(fd, &value, sizeof value);
     _dispatch_main_queue_callback_4CF(NULL);
     return G_SOURCE_CONTINUE;
@@ -59,4 +57,36 @@ static inline gboolean gtkkit_dispatch_source(gint fd, GIOCondition condition, g
 
 static inline guint gtkkit_watch_dispatch_fd(gint fd) {
     return g_unix_fd_add(fd, G_IO_IN, gtkkit_dispatch_source, NULL);
+}
+
+static inline gchar *gtkkit_text_view_get_text(GtkTextView *view) {
+    GtkTextBuffer *buffer = gtk_text_view_get_buffer(view);
+    GtkTextIter start;
+    GtkTextIter end;
+    gtk_text_buffer_get_bounds(buffer, &start, &end);
+    return gtk_text_buffer_get_text(buffer, &start, &end, FALSE);
+}
+
+static inline void gtkkit_text_view_set_text(GtkTextView *view, const gchar *text) {
+    gtk_text_buffer_set_text(gtk_text_view_get_buffer(view), text, -1);
+}
+
+static inline gpointer gtkkit_param_object(gconstpointer params, guint index) {
+    return g_value_get_object(&((const GValue *)params)[index]);
+}
+
+static inline void gtkkit_gesture_set_button(gpointer gesture, guint button) {
+    gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(gesture), button);
+}
+
+static inline void gtkkit_add_controller(GtkWidget *widget, gpointer controller) {
+    gtk_widget_add_controller(widget, GTK_EVENT_CONTROLLER(controller));
+}
+
+static inline void gtkkit_set_data_full(gpointer object, const gchar *key, gpointer data, GDestroyNotify destroy) {
+    g_object_set_data_full((GObject *)object, key, data, destroy);
+}
+
+static inline gpointer gtkkit_get_data(gpointer object, const gchar *key) {
+    return g_object_get_data((GObject *)object, key);
 }

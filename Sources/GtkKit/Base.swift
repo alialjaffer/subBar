@@ -14,7 +14,7 @@ public enum SwipePhase {
     case ended
 }
 
-public struct KeyModifiers: OptionSet {
+public struct KeyModifiers: OptionSet, Sendable {
     public let rawValue: UInt32
 
     public init(rawValue: UInt32) {
@@ -27,7 +27,7 @@ public struct KeyModifiers: OptionSet {
     public static let command = KeyModifiers(rawValue: 1 << 26)
 }
 
-final class ClosureBox {
+@MainActor final class ClosureBox {
     let invoke: @MainActor (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void
 
     init(_ invoke: @escaping @MainActor (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void) {
@@ -44,9 +44,14 @@ private func closureMarshal(
     _ data: UnsafeMutableRawPointer?
 ) {
     guard let closure, let payload = gtkkit_closure_payload(closure) else { return }
+    let box = Unmanaged<ClosureBox>.fromOpaque(payload).takeUnretainedValue()
+    let returnAddress = returnValue.map { UInt(bitPattern: $0) }
+    let paramsAddress = params.map { UInt(bitPattern: $0) }
     MainActor.assumeIsolated {
-        let box = Unmanaged<ClosureBox>.fromOpaque(payload).takeUnretainedValue()
-        box.invoke(returnValue, params)
+        box.invoke(
+            returnAddress.flatMap { UnsafeMutableRawPointer(bitPattern: $0) },
+            paramsAddress.flatMap { UnsafeMutableRawPointer(bitPattern: $0) }
+        )
     }
 }
 
@@ -55,6 +60,7 @@ private func closureFinalize(_ data: UnsafeMutableRawPointer?, _ closure: Unsafe
     Unmanaged<ClosureBox>.fromOpaque(data).release()
 }
 
+@MainActor
 @discardableResult
 func connectClosure(
     _ instance: UnsafeMutableRawPointer,
@@ -76,7 +82,7 @@ private final class KeepBox {
     }
 }
 
-private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMutableRawPointer?) {
+private func keepFinalize(_ data: UnsafeMutableRawPointer?) {
     guard let data else { return }
     Unmanaged<KeepBox>.fromOpaque(data).release()
 }
@@ -84,7 +90,7 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMut
 @MainActor private var keepCounter = 0
 
 @MainActor open class Widget {
-    public let pointer: UnsafeMutablePointer<GtkWidget>
+    nonisolated(unsafe) public let pointer: UnsafeMutablePointer<GtkWidget>
 
     public init(_ pointer: UnsafeMutablePointer<GtkWidget>) {
         self.pointer = g_object_ref_sink(pointer)!.assumingMemoryBound(to: GtkWidget.self)
@@ -109,7 +115,7 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMut
         let key = "gtkkit.keep.\(keepCounter)"
         let box = KeepBox(object)
         key.withCString { name in
-            g_object_set_data_full(
+            gtkkit_set_data_full(
                 UnsafeMutableRawPointer(pointer),
                 name,
                 Unmanaged.passRetained(box).toOpaque(),
@@ -236,9 +242,9 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMut
 
     private func addClick(button: UInt32, _ action: @escaping @MainActor () -> Void) {
         guard let gesture = gtk_gesture_click_new() else { return }
-        gtk_gesture_single_set_button(unsafeBitCast(gesture, to: UnsafeMutablePointer<GtkGestureSingle>?.self), button)
+        gtkkit_gesture_set_button(UnsafeMutableRawPointer(gesture), button)
         connectClosure(UnsafeMutableRawPointer(gesture), "pressed") { _, _ in action() }
-        gtk_widget_add_controller(pointer, gtk_event_controller_gesture(gesture) ?? unsafeBitCast(gesture, to: UnsafeMutablePointer<GtkEventController>.self))
+        gtkkit_add_controller(pointer, UnsafeMutableRawPointer(gesture))
     }
 
     @discardableResult
@@ -269,7 +275,7 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMut
     @discardableResult
     public func onSwipe(_ action: @escaping @MainActor (Double, SwipePhase) -> Void) -> Self {
         guard let drag = gtk_gesture_drag_new() else { return self }
-        gtk_gesture_single_set_button(unsafeBitCast(drag, to: UnsafeMutablePointer<GtkGestureSingle>?.self), 1)
+        gtkkit_gesture_set_button(UnsafeMutableRawPointer(drag), 1)
         connectClosure(UnsafeMutableRawPointer(drag), "drag-begin") { _, _ in action(0, .began) }
         connectClosure(UnsafeMutableRawPointer(drag), "drag-update") { _, params in
             guard let params else { return }
@@ -279,7 +285,7 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMut
             guard let params else { return }
             action(gtkkit_param_double(params, 1), .ended)
         }
-        gtk_widget_add_controller(pointer, unsafeBitCast(drag, to: UnsafeMutablePointer<GtkEventController>.self))
+        gtkkit_add_controller(pointer, UnsafeMutableRawPointer(drag))
         return self
     }
 
@@ -302,13 +308,13 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMut
         _ action: @escaping @MainActor () -> Bool
     ) -> Self {
         var bindings: KeyBindings
-        if let existing = g_object_get_data(UnsafeMutableRawPointer(pointer), "gtkkit.keys") {
+        if let existing = "gtkkit.keys".withCString({ gtkkit_get_data(UnsafeMutableRawPointer(pointer), $0) }) {
             bindings = Unmanaged<KeyBindings>.fromOpaque(existing).takeUnretainedValue()
         } else {
             bindings = KeyBindings()
             let boxPointer = Unmanaged.passRetained(bindings).toOpaque()
             "gtkkit.keys".withCString {
-                g_object_set_data_full(UnsafeMutableRawPointer(pointer), $0, boxPointer, keyFinalize)
+                gtkkit_set_data_full(UnsafeMutableRawPointer(pointer), $0, boxPointer, keyFinalize)
             }
             guard let controller = gtk_event_controller_key_new() else { return self }
             connectClosure(UnsafeMutableRawPointer(controller), "key-pressed") { returnValue, params in
@@ -348,7 +354,7 @@ final class KeyBindings {
     }
 
     @MainActor func handle(keyval: UInt32, state: UInt32) -> Bool {
-        let relevant = state & 0x0F
+        let relevant = state & (0x0F | (1 << 26))
         for binding in bindings where binding.keyval == keyval {
             if relevant == binding.modifiers.rawValue {
                 return binding.action()
@@ -358,7 +364,7 @@ final class KeyBindings {
     }
 }
 
-private func keyFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMutableRawPointer?) {
+private func keyFinalize(_ data: UnsafeMutableRawPointer?) {
     guard let data else { return }
     Unmanaged<KeyBindings>.fromOpaque(data).release()
 }
