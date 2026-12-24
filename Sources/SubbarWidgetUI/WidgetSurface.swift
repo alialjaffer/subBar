@@ -14,7 +14,7 @@ struct WidgetSurface<Content: View>: View {
             if let snapshot = entry.snapshot, !snapshot.subscriptions.isEmpty {
                 content(snapshot)
             } else {
-                Text("Add a subscription in Subbar")
+                Text("Add a subscription in subBar")
                     .themedText(size: 12)
                     .foregroundStyle(palette.secondaryText)
                     .multilineTextAlignment(.center)

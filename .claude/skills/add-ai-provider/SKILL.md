@@ -1,6 +1,6 @@
 ---
 name: add-ai-provider
-description: Add a new AI service to the AI limits feature of Subbar, so that a subscription can show its remaining usage or balance. Use when asked to support, track, or add limits, quota, usage, credits, or balance for another AI provider, plan, or CLI.
+description: Add a new AI service to the AI limits feature of subBar, so that a subscription can show its remaining usage or balance. Use when asked to support, track, or add limits, quota, usage, credits, or balance for another AI provider, plan, or CLI.
 ---
 
 # Add an AI provider
@@ -34,7 +34,7 @@ Write down for each limit: the window, the unit (percent used, percent left, or 
 | `appID`, `searchTerm` | The official App Store app. Check the seller at `https://itunes.apple.com/search?entity=software&term=NAME`. Use `nil` if there is no official app. |
 | `access` | `.tool("name")`, `.folder("path")`, or `.apiKey` |
 | `signIns` | Leave it out if the tool holds one account. Use `.folders(variable:standard:)` if an environment variable of the tool selects a folder for each account, and pass `account.signInEnvironment()` to the tool. Use `.listed` if the tool lists its accounts, and add the provider to `UsageAccount.signIns()`. |
-| `note` | `nil`, unless the user needs a fact to decide, such as where their API key goes. Do not describe how Subbar works. |
+| `note` | `nil`, unless the user needs a fact to decide, such as where their API key goes. Do not describe how subBar works. |
 | `source` | Creates the source |
 
 ## 3. Write the source
@@ -78,6 +78,6 @@ Run `make test`. If the user has an account, run `make install` and compare the 
 
 ## 5. Finish
 
-- Add a row to the **AI limits** table in `README.md`. Update the **Privacy** table if Subbar contacts a new service.
+- Add a row to the **AI limits** table in `README.md`. Update the **Privacy** table if subBar contacts a new service.
 - Do not add code comments.
 - Commit with a one-line message and no AI attribution.

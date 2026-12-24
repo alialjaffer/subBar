@@ -46,7 +46,7 @@ struct UpdateSection: View {
         if model.activity == .installing {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Building the update. Subbar restarts when it is ready.")
+                Text("Building the update. subBar restarts when it is ready.")
                     .themedText(size: 11)
                     .foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

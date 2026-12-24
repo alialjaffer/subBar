@@ -1,11 +1,11 @@
 ---
 name: work-with-themes
-description: Create, edit, review, or debug Subbar themes, which are JSON files of hex colors, and add new color roles to the theme format. Use when asked for a new theme, a palette change, a stock theme, dark or light variants, or when a theme file fails to load.
+description: Create, edit, review, or debug subBar themes, which are JSON files of hex colors, and add new color roles to the theme format. Use when asked for a new theme, a palette change, a stock theme, dark or light variants, or when a theme file fails to load.
 ---
 
 # Work with themes
 
-A theme is a JSON file with a `name` and a `light` section, a `dark` section, or both. If one section is missing, Subbar uses the other one and keeps its own window in that appearance.
+A theme is a JSON file with a `name` and a `light` section, a `dark` section, or both. If one section is missing, subBar uses the other one and keeps its own window in that appearance.
 
 - Stock themes are in `Resources/Themes`. The file name is the theme ID, so do not rename a shipped file.
 - Added themes are in `~/Library/Application Support/Subbar/Themes`.
@@ -44,7 +44,7 @@ The optional `style` section changes everything that is not a color. Leave out a
 
 People can change all of this in the side bar with **Customize**. If you add a key, add it to `ThemeStyle`, to `ThemeEditor`, and to this table.
 
-The Subbar theme follows the Plein Air system: cream paper and never white, violet ink and never black, violet shadows, and pastel pigments that carry meaning. It has no brush strokes. Keep to that when you change it.
+The subBar theme follows the Plein Air system: cream paper and never white, violet ink and never black, violet shadows, and pastel pigments that carry meaning. It has no brush strokes. Keep to that when you change it.
 
 If people turn on **Subscription icons follow theme**, `IconTint` redraws each app icon from `control` to `accent`. Those two roles need clear contrast.
 

@@ -1,6 +1,6 @@
 ---
 name: import-from-email
-description: Find a person's subscriptions in their email and write a CSV file that Subbar can import. Use when asked to fill, create, or prepare a Subbar CSV, or to find or list subscriptions, recurring payments, trials, or instalments from Gmail, Outlook, or another mailbox.
+description: Find a person's subscriptions in their email and write a CSV file that subBar can import. Use when asked to fill, create, or prepare a subBar CSV, or to find or list subscriptions, recurring payments, trials, or instalments from Gmail, Outlook, or another mailbox.
 ---
 
 # Import subscriptions from email
@@ -31,7 +31,7 @@ Ask this before the first search, and wait for the answer. Say that looking furt
 | --- | --- |
 | 3 months | Weekly, monthly and quarterly plans. It misses most yearly plans. |
 | 13 months, recommended | Yearly plans too |
-| 3 years, or everything | Better start dates, so that "Paid so far" in Subbar is closer to the truth |
+| 3 years, or everything | Better start dates, so that "Paid so far" in subBar is closer to the truth |
 
 Give this estimate for each 1,000 emails that the searches find, not for each 1,000 in the mailbox:
 
@@ -69,7 +69,7 @@ Before you go on, list every company that sent a receipt, in any language. Each 
 
 Group the emails by service and account. Then decide about each group.
 
-The person may already have some of these plans in Subbar. Keep them in the file. Subbar compares the names and apps when it imports, leaves out what is already there, and asks before it adds a second one.
+The person may already have some of these plans in subBar. Keep them in the file. subBar compares the names and apps when it imports, leaves out what is already there, and asks before it adds a second one.
 
 | What you find | What to do |
 | --- | --- |
@@ -101,11 +101,11 @@ IKEA sofa,64.50,EUR,monthly,2026-10-28,2027-01-28,shopping,
 
 | Column | Value |
 | --- | --- |
-| `name` | The name of the app in the App Store, without the plan: `Netflix`, not `Netflix Premium`. Subbar uses it to find the icon. If there is no app, use the name that the person knows. |
+| `name` | The name of the app in the App Store, without the plan: `Netflix`, not `Netflix Premium`. subBar uses it to find the icon. If there is no app, use the name that the person knows. |
 | `price` | The latest full amount charged, with tax. Digits and a point: `1299.00`. No symbol and no thousands separator. If a price change is announced, use the old price until the new one is charged, and tell the person. |
 | `currency` | The three-letter code of the currency charged. Do not convert it. A `$` can be US, Canadian, Australian or another dollar, so look for the country. |
-| `billed` | `weekly`, `monthly`, `quarterly` or `yearly`. Subbar has no other interval. Leave out a plan with another one, and tell the person. |
-| `first payment` | The date of the oldest charge that you found since the plan last started, as `2026-12-31`. If an email says when it started, use that date. Subbar repeats this day, so it must be the day on which the plan is charged now. If the day changed, for example from the 10th to the 30th, use the oldest charge on the new day. |
+| `billed` | `weekly`, `monthly`, `quarterly` or `yearly`. subBar has no other interval. Leave out a plan with another one, and tell the person. |
+| `first payment` | The date of the oldest charge that you found since the plan last started, as `2026-12-31`. If an email says when it started, use that date. subBar repeats this day, so it must be the day on which the plan is charged now. If the day changed, for example from the 10th to the 30th, use the oldest charge on the new day. |
 | `end date` | The date of the last charge, only if one is known. Otherwise leave it empty. |
 | `category` | `ai`, `video`, `music`, `games`, `work`, `storage`, `learning`, `news`, `health`, `social`, `finance`, `shopping`, `utilities` or `other`. `news` includes books and audiobooks, `health` includes sports and gyms, and `shopping` includes food. |
 | `label` | Up to three characters, only to tell two accounts apart: `WRK` |
@@ -128,6 +128,6 @@ Give the person:
 4. What you left out and why, in one line each.
 5. Your questions. Ask about each row where the price, the date or the interval was not in an email.
 
-Then tell them how to import it: open Subbar, click the gear, and click **Import…**. Subbar shows how many subscriptions it will add before it adds them. Importing the same file again adds nothing.
+Then tell them how to import it: open subBar, click the gear, and click **Import…**. subBar shows how many subscriptions it will add before it adds them. Importing the same file again adds nothing.
 
 Offer to delete the file after the import, because it lists what they pay for. If you connected their mailbox for this, help them disconnect it, as described at the end of `references/connect.md`.

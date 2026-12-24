@@ -67,9 +67,9 @@ public enum UpdateError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .sourceMissing(let folder):
-            "Subbar was built in \(folder), and that folder is gone. Clone the repository again and run make install."
+            "subBar was built in \(folder), and that folder is gone. Clone the repository again and run make install."
         case .checkFailed:
-            "Subbar could not check for updates. Try again when you are online."
+            "subBar could not check for updates. Try again when you are online."
         case .sourceChanged(let folder):
             "The code in \(folder) has changes that the update would overwrite."
         case .buildFailed(let folder):
