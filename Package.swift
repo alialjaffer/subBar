@@ -38,7 +38,8 @@ let platformTargets: [Target] = [
     .executableTarget(name: "SubbarLinux", dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarLinuxServices"]),
     .testTarget(
         name: "SubbarLinuxUITests",
-        dependencies: ["SubbarLinuxUI", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
+        dependencies: ["SubbarLinuxUI", "SubbarCore", "SubbarState", "SubbarLinuxStyle"],
+        exclude: ["run_tray_menu_clicks.sh", "tray_menu_clicks.py"]),
     .executableTarget(
         name: "LinuxPreview",
         dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"])
