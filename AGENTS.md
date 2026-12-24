@@ -40,7 +40,7 @@ Run `make uninstall`. If the user connected Claude Code, tell them to remove the
 
 - Build with `scripts/swiftpm.sh`, not with `swift` directly.
 - Do not add code comments.
-- Put logic in `SubbarCore` with a test. Keep views free of it.
+- Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarUI` go in `SubbarUITests`.
 - Widgets run in a sandbox and can only read `~/Library/Application Support/Subbar`. The app writes `widget.json` there.
 - Use the skills in `.claude/skills` to add an AI provider or to work with themes.
 - Commit with a one-line message and no AI attribution.
