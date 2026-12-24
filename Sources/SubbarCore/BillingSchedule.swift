@@ -18,6 +18,7 @@ public enum ChargeOrder: String, CaseIterable, Sendable {
 
 extension Subscription {
     func chargeDays(in month: CalendarMonth) -> [CalendarDay] {
+        guard hasCharges else { return [] }
         let days = cycle.monthInterval.map { monthlyChargeDays(in: month, interval: $0) }
             ?? weeklyChargeDays(in: month)
         guard let endDate else { return days }

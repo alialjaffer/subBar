@@ -30,6 +30,11 @@ public struct ThemeColors: Codable, Hashable, Sendable {
         return colors
     }
 
+    public func readable(_ color: HexColor) -> HexColor {
+        let steps = stride(from: 0, through: 1, by: 0.1).lazy.map { color.blended(with: text, amount: $0) }
+        return steps.first { $0.contrast(with: background) >= 4.5 && $0.contrast(with: control) >= 3 } ?? text
+    }
+
     public var readabilityProblems: [String] {
         let pairs: [(String, HexColor, HexColor)] = [
             ("Text on the background", text, background),

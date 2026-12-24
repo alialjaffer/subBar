@@ -9,6 +9,7 @@ public struct PanelView: View {
     private let usage: UsageMonitor
     private let currency: CurrencyModel
     private let updates: UpdateModel
+    private let alerts: LowLimitAlerts
 
     public init(
         store: SubscriptionStore,
@@ -17,6 +18,7 @@ public struct PanelView: View {
         currency: CurrencyModel,
         themes: ThemeModel,
         updates: UpdateModel,
+        alerts: LowLimitAlerts,
         today: CalendarDay = CalendarDay(.now)
     ) {
         self.store = store
@@ -24,6 +26,7 @@ public struct PanelView: View {
         self.usage = usage
         self.currency = currency
         self.updates = updates
+        self.alerts = alerts
         _panel = State(initialValue: PanelModel(overview: OverviewModel(today: today), themes: themes))
     }
 
@@ -57,6 +60,7 @@ public struct PanelView: View {
         .environment(usage)
         .environment(currency)
         .environment(updates)
+        .environment(alerts)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             Task { await usage.refresh(store.usageAccounts) }
         }
@@ -74,7 +78,8 @@ public struct PanelView: View {
     private var themes: ThemeModel { panel.themes }
 
     private var maximumHeight: CGFloat {
-        Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
+        Metrics.panelSize.height + UsageSection.height(
+            for: store.trackedSubscriptions.count, layout: (themes.current?.style ?? ThemeStyle()).limits)
     }
 
     private var sidePanelWidth: CGFloat {
@@ -123,7 +128,7 @@ public struct PanelView: View {
             editor(for: subscription, on: subscription.firstCharge)
         case .all:
             AllSubscriptionsView(
-                subscriptions: store.subscriptions,
+                subscriptions: store.subscriptions.filter(\.hasCharges),
                 today: panel.overview.today,
                 onEdit: { panel.screen = .editor($0) },
                 onAdd: { panel.screen = .adding(panel.overview.today) },
@@ -148,6 +153,7 @@ public struct PanelView: View {
             onSave: { saved, apiKey in
                 store.save(saved, apiKey: apiKey, editedFrom: subscription)
                 panel.screen = .overview
+                if saved.warnBelow != nil { Task { await alerts.requestPermission() } }
                 if let account = saved.usageAccount {
                     Task { await usage.refresh([account], force: true) }
                 }

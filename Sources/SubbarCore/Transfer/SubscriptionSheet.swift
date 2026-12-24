@@ -1,6 +1,8 @@
 import Foundation
 
 public enum SubscriptionSheet {
+    static let noCharges = "none"
+
     enum Column: String, CaseIterable {
         case name, price, currency, billed
         case firstPayment = "first payment"
@@ -8,7 +10,8 @@ public enum SubscriptionSheet {
         case category, label
         case aiLimits = "ai limits"
         case toolLocation = "tool location"
-        case account
+        case account, clock
+        case warnBelow = "warn below"
         case appID = "app id"
         case paid, unpaid, id
 
@@ -29,7 +32,7 @@ extension Subscription {
         case .name: name
         case .price: "\(price)"
         case .currency: currency
-        case .billed: cycle.rawValue
+        case .billed: hasCharges ? cycle.rawValue : SubscriptionSheet.noCharges
         case .firstPayment: firstCharge.text
         case .endDate: endDate?.text ?? ""
         case .category: category?.rawValue ?? ""
@@ -37,6 +40,8 @@ extension Subscription {
         case .aiLimits: usage?.rawValue ?? ""
         case .toolLocation: toolLocation ?? ""
         case .account: signIn ?? ""
+        case .warnBelow: warnBelow.map { "\($0)" } ?? ""
+        case .clock: clock == .fiveHour ? "" : clock.rawValue
         case .appID: appID.map(String.init) ?? ""
         case .paid: markedDays(isPaid: true)
         case .unpaid: markedDays(isPaid: false)

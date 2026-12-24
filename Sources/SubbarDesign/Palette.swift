@@ -25,6 +25,8 @@ package struct Palette {
     package var iconTint: IconTint?
     package var ringColor: Color?
     package var picture: Image?
+    package var warningText = Color.orange
+    package var criticalText = Color.red
 
     package static let system = Palette(
         background: Color(nsColor: .windowBackgroundColor), card: Color(nsColor: .controlBackgroundColor),
@@ -51,7 +53,8 @@ extension Palette {
             washes: (colors.washes ?? [colors.accent]).map(Color.init),
             shadow: isLight ? Color(colors.text) : .black, isLight: isLight,
             iconTint: IconTint(shadow: colors.control, highlight: colors.accent),
-            ringColor: colors.rings.map(Color.init))
+            ringColor: colors.rings.map(Color.init),
+            warningText: Color(colors.readable(colors.warning)), criticalText: Color(colors.readable(colors.critical)))
     }
 }
 
@@ -89,6 +92,25 @@ extension Palette {
 
     package func shape(_ radius: CGFloat) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: corner(radius), style: .continuous)
+    }
+
+    package var track: Color { style.backdrop != .none ? border : control }
+    package var softTrack: Color { mutedText.opacity(0.3) }
+
+    package func meterTint(_ remainingPercent: Double) -> Color {
+        switch remainingPercent {
+        case ...10: critical
+        case ...30: warning
+        default: good
+        }
+    }
+
+    package func meterText(_ remainingPercent: Double) -> Color {
+        switch remainingPercent {
+        case ...10: criticalText
+        case ...30: warningText
+        default: text
+        }
     }
 
     package var button: RoundedRectangle { shape(style.buttons == .pill ? 100 : 8) }

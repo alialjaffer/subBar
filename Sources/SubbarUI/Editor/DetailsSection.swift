@@ -5,7 +5,6 @@ import SwiftUI
 
 struct DetailsSection: View {
     @Binding var draft: SubscriptionDraft
-    let savedProvider: UsageProvider?
 
     @State private var search = AppSearch()
     @State private var iconQuery = ""
@@ -19,21 +18,6 @@ struct DetailsSection: View {
                         Chip(label: category.label, isSelected: draft.category == category) { draft.choose(category) }
                     }
                 }
-            }
-            LabeledContent("AI limits") {
-                ChipFlow {
-                    Chip(label: "None", isSelected: draft.usage == nil) { draft.choose(UsageProvider?.none) }
-                    ForEach(UsageProvider.allCases, id: \.self) { provider in
-                        Chip(label: provider.profile.label, isSelected: draft.usage == provider) {
-                            draft.choose(provider)
-                        }
-                    }
-                }
-            }
-            if let account = draft.usageAccount {
-                UsageAccountFields(
-                    account: account, isNew: account.provider != savedProvider,
-                    location: $draft.toolLocation, signIn: $draft.signIn, apiKey: $draft.apiKey)
             }
             LabeledContent("Label on the icon") {
                 TextField("Label", text: $draft.badge, prompt: Text("WRK")).themedField().frame(width: 72)
@@ -51,7 +35,6 @@ struct DetailsSection: View {
                     .padding(.horizontal, -Metrics.margin)
             }
         }
-        .animation(Motion.quick, value: draft.usage)
         .animation(Motion.quick, value: iconQuery.isEmpty)
         .task(id: iconQuery) { await search.update(for: iconQuery, in: icons.catalog) }
     }

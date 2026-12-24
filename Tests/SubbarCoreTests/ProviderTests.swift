@@ -93,6 +93,40 @@ private struct MemorySecrets: SecretStore {
         #expect(report.meters.map(\.percent) == [25])
     }
 
+    @Test(arguments: [
+        (#"{"hasCredits":true,"unlimited":false,"balance":"640.25"}"#, UsageReport.Credits(amount: 640.25, coversLimits: true)),
+        (#"{"hasCredits":true,"unlimited":true,"balance":null}"#, UsageReport.Credits(amount: nil, coversLimits: true)),
+        (#"{"hasCredits":true,"unlimited":false,"balance":"0"}"#, nil),
+        (#"{"hasCredits":false,"unlimited":false,"balance":"12"}"#, nil), ("null", nil),
+    ])
+    func codexCreditsShowOnlyWhenThereAreAny(json: String, credits: UsageReport.Credits?) throws {
+        let report = try CodexUsage.report(from: data("""
+            {"id":1,"result":{"rateLimits":{"primary":{"usedPercent":100,"windowDurationMins":300,"resetsAt":1730947200},
+            "secondary":null,"credits":\(json)}}}
+            """))
+        #expect(report.credits == credits)
+        let before = Date(timeIntervalSince1970: 1_730_940_000)
+        #expect((report.blockingMeter(at: before) == nil) == (credits != nil))
+        #expect(report.creditsInUse(at: before) == credits)
+    }
+
+    @Test func antigravityAsksForCreditsAfterTheLimits() async throws {
+        let limits = #"{"command":{"data":{"groups":[{"buckets":[{"id":"gemini-5h","window":"5h","remaining_fraction":0,"reset_time":"2030-01-01T00:00:00Z"}]}]}}}"#
+        func report(_ credits: String) async throws -> UsageReport {
+            try await self.report(.gemini, script: """
+                [[ "$1" == usage ]] && echo '\(limits)' && exit
+                [[ "$*" == '-p /credits --output-format json' ]] && \(credits)
+                """)
+        }
+        let some = try await report(#"echo '{"command":{"name":"credits","data":{"remaining_credits":1200}}}'"#)
+        #expect(some.credits == .init(amount: 1200, coversLimits: false))
+        #expect(some.blockingMeter(at: .now) != nil)
+        #expect(try await report(#"echo '{"command":{"data":{"remaining_credits":0}}}'"#).credits == nil)
+        let failed = try await report("exit 2")
+        #expect(failed.credits == nil)
+        #expect(failed.meters.count == 1)
+    }
+
     private static let help = #"""
         if [[ "$1" == --help ]]; then printf 'Tool\n\nCommands:\n  login  Sign in\n  usage  Show usage\n'; exit; fi
         [[ "$*" == 'usage --json' ]] || exit 9

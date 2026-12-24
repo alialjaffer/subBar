@@ -46,6 +46,7 @@ package struct LimitsView: View {
     private func readings(_ report: UsageReport, _ format: MoneyFormat) -> some View {
         if let balance = report.balance { BalanceView(balance: balance, format: format) }
         ForEach(report.meters, id: \.self) { MeterView(meter: $0, now: entry.date) }
+        if let credits = report.credits { BalanceView(credits: credits) }
     }
 }
 

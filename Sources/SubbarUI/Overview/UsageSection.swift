@@ -11,6 +11,7 @@ struct UsageSection: View {
     let subscriptions: [Subscription]
     let onEdit: (Subscription) -> Void
 
+    @State private var focus = LimitFocus()
     @Environment(UsageMonitor.self) private var usage
     @Environment(CurrencyModel.self) private var currency
     @Environment(\.palette) private var palette
@@ -20,23 +21,39 @@ struct UsageSection: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("AI limits").themedTitle(size: 16)
                 Spacer()
-                Text("Remaining").themedText(size: 11, weight: .medium).foregroundStyle(palette.secondaryText)
+                Text(openPlanName ?? "Remaining").lineLimit(1).themedText(size: 11, weight: .medium).foregroundStyle(palette.secondaryText)
             }
             .frame(height: Self.headerHeight)
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(subscriptions, content: row)
-                }
+            switch palette.style.limits {
+            case .list: list
+            case .strip: LimitStrip(subscriptions: subscriptions, focus: focus, onEdit: onEdit)
             }
-            .scrollIndicators(.automatic)
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(height: CGFloat(Self.visibleRows(for: subscriptions.count)) * Self.rowHeight)
         }
         .padding(.horizontal, Metrics.margin)
     }
 
-    static func height(for count: Int) -> CGFloat {
-        count == 0 ? 0 : headerHeight + CGFloat(visibleRows(for: count)) * rowHeight
+    static func height(for count: Int, layout: ThemeStyle.Limits) -> CGFloat {
+        guard count > 0 else { return 0 }
+        return switch layout {
+        case .list: headerHeight + CGFloat(visibleRows(for: count)) * rowHeight
+        case .strip: headerHeight + LimitStrip.height(for: count)
+        }
+    }
+
+    private var openPlanName: String? {
+        guard palette.style.limits == .strip else { return nil }
+        return subscriptions.first { $0.id == focus.plan }?.name
+    }
+
+    private var list: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(subscriptions, content: row)
+            }
+        }
+        .scrollIndicators(.automatic)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: CGFloat(Self.visibleRows(for: subscriptions.count)) * Self.rowHeight)
     }
 
     private static func visibleRows(for count: Int) -> Int {
@@ -65,6 +82,7 @@ struct UsageSection: View {
                 BalanceView(balance: balance, format: currency.format)
             }
             ForEach(report.meters, id: \.self) { MeterView(meter: $0) }
+            if let credits = report.credits { BalanceView(credits: credits) }
         case .problem(let message):
             Text(message)
                 .themedText(size: 11)

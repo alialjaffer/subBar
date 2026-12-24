@@ -29,7 +29,8 @@ public struct YearForecast: Equatable, Sendable {
 
 extension Subscription {
     public func nextCharge(from day: CalendarDay) -> CalendarDay? {
-        (0..<13).lazy
+        guard hasCharges else { return nil }
+        return (0..<13).lazy
             .compactMap { offset in
                 chargeDays(in: day.calendarMonth.adding(months: offset)).first { $0 >= day }
             }

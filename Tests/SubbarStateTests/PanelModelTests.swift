@@ -29,6 +29,19 @@ import Testing
         #expect(panel.minimumHeight == 330)
     }
 
+    @Test func switchingTheKindNeverShrinksTheEditor() {
+        panel.heightChanged(to: 480)
+        panel.screen = .adding(testDay)
+        panel.heightChanged(to: 620)
+        panel.heightChanged(to: 500)
+        #expect(panel.minimumHeight == 620)
+        panel.screen = .overview
+        #expect(panel.minimumHeight == 0)
+        panel.heightChanged(to: 480)
+        panel.screen = .adding(testDay)
+        #expect(panel.minimumHeight == 480)
+    }
+
     @Test func unsavedThemeEditsSurviveEveryWayOut() throws {
         panel.toggle(.themes)
         themes.startEditing(try #require(themes.selected), in: .light)

@@ -1,3 +1,4 @@
+import SubbarCore
 import SwiftUI
 
 package struct IconTile: View {
@@ -5,14 +6,18 @@ package struct IconTile: View {
     private let image: Image?
     private let size: CGFloat
     private let isThemed: Bool
+    private let isRound: Bool
+    private let edge: Color?
 
     @Environment(\.palette) private var palette
 
-    package init(name: String, image: Image?, size: CGFloat, isThemed: Bool = false) {
+    package init(name: String, image: Image?, size: CGFloat, isThemed: Bool = false, isRound: Bool = false, edge: Color? = nil) {
         self.name = name
         self.image = image
         self.size = size
         self.isThemed = isThemed
+        self.isRound = isRound
+        self.edge = edge
     }
 
     package var body: some View {
@@ -24,13 +29,25 @@ package struct IconTile: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * 0.23, style: .continuous)
+        shape(of: size, roundness: roundness)
+    }
+
+    private var roundness: Double { isRound ? 0.5 : palette.style.iconRoundness }
+
+    private func shape(of size: CGFloat, roundness: Double) -> RoundedRectangle {
+        RoundedRectangle(cornerRadius: size * roundness, style: roundness > 0.35 ? .circular : .continuous)
     }
 
     @ViewBuilder
     private var artwork: some View {
         if let image {
-            image.resizable().interpolation(.high).scaledToFill()
+            if let edge {
+                image.resizable().interpolation(.high).scaledToFill()
+                    .mask { shape(of: size * (1 - 2 * IconEdge.inset), roundness: max(roundness, 0.23)).padding(size * IconEdge.inset) }
+                    .background(edge)
+            } else {
+                image.resizable().interpolation(.high).scaledToFill()
+            }
         } else {
             Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
                 .themedTitle(size: size * 0.5)

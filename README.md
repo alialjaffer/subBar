@@ -37,9 +37,9 @@ If you use an AI agent, it can find your subscriptions in your email and write t
 
 ## AI limits
 
-![AI limits under the full calendar and under the minimal calendar](docs/screenshots/ai-limits.webp)
+![AI limits under the full calendar and under the minimal calendar, and the limits of one plan](docs/screenshots/ai-limits.webp)
 
-Pick a service under **AI limits** in a subscription, and the panel shows how much of each limit remains.
+Click **+**, choose **AI usage**, and pick a service. The panel then shows how much of each limit remains. Turn on **Recurring payment** to show the plan in the calendar too, or leave it off for top-up credits and free plans.
 
 | Service | What you see | What it needs |
 | --- | --- | --- |
@@ -56,6 +56,12 @@ Pick a service under **AI limits** in a subscription, and the panel shows how mu
 Claude, Gemini and OpenCode Go have been checked against real accounts. The other six follow the published formats but have not been tried with a real account yet, so please open an issue if the numbers look wrong.
 
 Subbar looks for each tool in the usual place. If yours is somewhere else, enter its location in the subscription.
+
+Each plan is a round icon with its lowest limit. The clock around the icon shows the time until the 5-hour limit resets, and you can choose another limit in the plan. If a limit is used up, the icon shows the time until you can use the plan again. Point at an icon to see every limit. If you prefer a list with bars, open **Customize** in the themes and set **AI limits** to **List**.
+
+DeepSeek and OpenRouter show a balance. ChatGPT and Gemini also show your credits when you have any. ChatGPT continues on credits when a limit is used up, so Subbar then shows the credits instead of the wait. The other services do not offer a way to read credits.
+
+Set a warning in a plan, and Subbar sends one notification each time a limit or a balance drops below it.
 
 ### Two accounts for the same service
 

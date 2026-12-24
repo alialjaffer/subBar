@@ -2,6 +2,10 @@ import Foundation
 import SubbarCore
 
 package struct SubscriptionDraft {
+    package enum Kind: Hashable { case subscription, usage }
+
+    package private(set) var kind: Kind
+    package private(set) var hasCharges: Bool
     package var name: String
     package var badge: String {
         didSet { if badge.count > Subscription.badgeLimit { badge = String(badge.prefix(Subscription.badgeLimit)) } }
@@ -16,6 +20,8 @@ package struct SubscriptionDraft {
     package var endDate: Date
     package var toolLocation: String
     package var signIn: String
+    package var clock: LimitClock
+    package var warnBelow: Decimal?
     package var apiKey = ""
     package private(set) var appID: Int?
     package private(set) var listing: AppListing?
@@ -25,7 +31,7 @@ package struct SubscriptionDraft {
     private let original: Subscription?
     private let id: UUID
     private var hasChosenIcon: Bool
-    private var hasChosenUsage: Bool
+    private var hasChosenCharges: Bool
     private var hasChosenCategory: Bool
 
     package init(_ subscription: Subscription?, day: CalendarDay, mainCurrency: String) {
@@ -33,7 +39,7 @@ package struct SubscriptionDraft {
         id = subscription?.id ?? UUID()
         name = subscription?.name ?? ""
         badge = subscription?.badge ?? ""
-        price = subscription?.price
+        price = subscription.flatMap { $0.hasCharges ? $0.price : nil }
         currency = subscription?.currency ?? mainCurrency
         cycle = subscription?.cycle ?? .monthly
         let first = subscription?.firstCharge ?? day
@@ -42,16 +48,27 @@ package struct SubscriptionDraft {
         endDate = (subscription?.endDate ?? first).date()
         toolLocation = subscription?.toolLocation ?? ""
         signIn = subscription?.signIn ?? ""
+        clock = subscription?.clock ?? .fiveHour
+        warnBelow = subscription?.warnBelow
         appID = subscription?.appID
         usage = subscription?.usage
         hasChosenIcon = subscription != nil
-        hasChosenUsage = subscription != nil
+        hasChosenCharges = subscription != nil
+        kind = subscription?.usage == nil ? .subscription : .usage
+        hasCharges = subscription?.hasCharges ?? true
         category = subscription?.category
         hasChosenCategory = subscription?.category != nil
     }
 
+    package var suggestedUsage: UsageProvider? {
+        kind == .subscription ? UsageProvider.matching(name) : nil
+    }
+
+    package var showsCharges: Bool { kind == .subscription || hasCharges }
+
     package var usageAccount: UsageAccount? {
-        usage.map {
+        guard kind == .usage else { return nil }
+        return usage.map {
             UsageAccount(
                 provider: $0, location: toolLocation.trimmed.nilIfEmpty, signIn: signIn.trimmed.nilIfEmpty,
                 subscriptionID: id)
@@ -59,19 +76,24 @@ package struct SubscriptionDraft {
     }
 
     package var subscription: Subscription? {
-        guard let name = name.trimmed.nilIfEmpty, let price, price >= 0 else { return nil }
+        guard let name = name.trimmed.nilIfEmpty, kind == .subscription || usage != nil else { return nil }
+        guard let price = showsCharges ? price : 0, price >= 0 else { return nil }
         var subscription = Subscription(
             id: id, name: name, badge: badge.trimmed.nilIfEmpty, price: price, currency: currency,
             cycle: cycle, firstCharge: CalendarDay(firstCharge),
-            endDate: hasEndDate ? CalendarDay(endDate) : nil, appID: appID, usage: usage,
+            endDate: hasEndDate && showsCharges ? CalendarDay(endDate) : nil, appID: appID,
+            usage: usageAccount?.provider,
             toolLocation: usageAccount?.location, signIn: usageAccount?.signIn)
         subscription.paymentMarks = original?.paymentMarks ?? []
         subscription.category = category
+        subscription.clock = usageAccount == nil ? .fiveHour : clock
+        subscription.hasCharges = showsCharges
+        subscription.warnBelow = usageAccount == nil ? nil : warnBelow.flatMap { $0 > 0 ? $0 : nil }
         return subscription
     }
 
     package var isChanged: Bool {
-        guard let original else { return !name.isEmpty || price != nil }
+        guard let original else { return !name.isEmpty || price != nil || usage != nil }
         return subscription != original || newAPIKey != nil
     }
 
@@ -87,9 +109,42 @@ package struct SubscriptionDraft {
         setIcon(results.bestMatch(for: name))
     }
 
-    package mutating func choose(_ usage: UsageProvider?) {
-        hasChosenUsage = true
-        setUsage(usage)
+    package mutating func choose(_ kind: Kind) {
+        self.kind = kind
+        if kind == .usage, usage == nil, let match = UsageProvider.matching(name) { choose(match) }
+        suggestCategory()
+    }
+
+    package mutating func choose(_ usage: UsageProvider) {
+        guard usage != self.usage else { return }
+        let names = [nil, "", self.usage?.profile.planName]
+        if names.contains(name) { name = usage.profile.planName }
+        if !hasChosenIcon {
+            listing = nil
+            appID = usage.profile.appID
+        }
+        if !hasChosenCharges { hasCharges = usage.profile.access != .apiKey }
+        self.usage = usage
+        toolLocation = ""
+        signIn = ""
+        clock = .fiveHour
+        warnBelow = nil
+        apiKey = ""
+        suggestCategory()
+    }
+
+    package mutating func setHasCharges(_ value: Bool) {
+        hasChosenCharges = true
+        hasCharges = value
+    }
+
+    package mutating func show(_ listing: AppListing) {
+        guard appID == listing.id else { return }
+        self.listing = listing
+    }
+
+    package mutating func nameChanged() {
+        suggestCategory()
     }
 
     package mutating func choose(_ category: SubscriptionCategory) {
@@ -99,21 +154,7 @@ package struct SubscriptionDraft {
 
     private mutating func suggestCategory() {
         guard !hasChosenCategory else { return }
-        category = SubscriptionCategory.suggested(name: name, genre: listing?.genre, usage: usage)
-    }
-
-    package mutating func suggestUsage() {
-        defer { suggestCategory() }
-        guard !hasChosenUsage else { return }
-        setUsage(UsageProvider.matching(name))
-    }
-
-    private mutating func setUsage(_ usage: UsageProvider?) {
-        guard usage != self.usage else { return }
-        self.usage = usage
-        toolLocation = ""
-        signIn = ""
-        apiKey = ""
+        category = SubscriptionCategory.suggested(name: name, genre: listing?.genre, usage: usageAccount?.provider)
     }
 
     private mutating func setIcon(_ listing: AppListing?) {

@@ -43,6 +43,19 @@ public struct HexColor: Hashable, Sendable {
 
     public var text: String { String(format: "#%02X%02X%02X", red, green, blue) }
 
+    func blended(with other: HexColor, amount: Double) -> HexColor {
+        func mix(_ from: UInt8, _ to: UInt8) -> UInt8 {
+            UInt8((Double(from) + (Double(to) - Double(from)) * amount).rounded())
+        }
+        return HexColor(red: mix(red, other.red), green: mix(green, other.green), blue: mix(blue, other.blue))
+    }
+
+    init(red: UInt8, green: UInt8, blue: UInt8) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+    }
+
     func contrast(with other: HexColor) -> Double {
         let levels = [luminance, other.luminance].sorted()
         return (levels[1] + 0.05) / (levels[0] + 0.05)

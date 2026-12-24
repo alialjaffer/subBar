@@ -62,6 +62,16 @@ private let stockFolder = URL(filePath: #filePath)
         }
     }
 
+    @Test func lowLimitsAreReadableInEveryStockTheme() {
+        for theme in library.themes() {
+            for colors in [Theme.Appearance.light, .dark].map(theme.colors) {
+                for color in [colors.readable(colors.warning), colors.readable(colors.critical)] {
+                    #expect(color.contrast(with: colors.background) >= 4.5 && color.contrast(with: colors.control) >= 3)
+                }
+            }
+        }
+    }
+
     @Test func addedThemesAreStoredAndRemoved() throws {
         let first = try library.add(from: nord(replacing: "\"Nord\"", with: "\"My: Theme!\""))
         #expect(first.id == "custom/my-theme")
@@ -105,6 +115,8 @@ private let stockFolder = URL(filePath: #filePath)
         #expect(theme.style.fonts.titles == "Futura")
         #expect(theme.style.fonts.text == ThemeStyle.Fonts.system)
         #expect(theme.style.rings == .metal)
+        #expect(theme.style.limits == .strip)
+        #expect(theme.style.iconRoundness == 0.23)
     }
 
     @Test func editingAStockThemeMakesACopyAndEditingACopyKeepsIt() throws {

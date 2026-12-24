@@ -131,8 +131,13 @@ private struct SheetRow {
             result.currency = code ?? result.currency
         }
         let cycles = BillingCycle.allCases.map(\.rawValue).joined(separator: ", ")
-        if let cycle = try optional(.billed, expected: "one of \(cycles)", parse: { BillingCycle(rawValue: $0.lowercased()) }) {
+        if values[.billed]?.lowercased() == SubscriptionSheet.noCharges {
+            result.hasCharges = false
+        } else if let cycle = try optional(
+            .billed, expected: "one of \(cycles), \(SubscriptionSheet.noCharges)",
+            parse: { BillingCycle(rawValue: $0.lowercased()) }) {
             result.cycle = cycle ?? result.cycle
+            result.hasCharges = true
         }
         if let end = try optional(.endDate, expected: Self.dateExample, parse: { CalendarDay(text: $0) }) {
             result.endDate = end
@@ -160,6 +165,15 @@ private struct SheetRow {
             result.toolLocation = location
         }
         if let signIn = try optional(.account, expected: "an account", parse: { $0 }) { result.signIn = signIn }
+        let clocks = LimitClock.allCases.map(\.rawValue).joined(separator: ", ")
+        if let clock = try optional(.clock, expected: "one of \(clocks)", parse: { text in
+            LimitClock.allCases.first { $0.rawValue.lowercased() == text.lowercased() }
+        }) {
+            result.clock = clock ?? .fiveHour
+        }
+        if let amount = try optional(.warnBelow, expected: "a number such as 5", parse: { Decimal(sheetText: $0) }) {
+            result.warnBelow = amount
+        }
         if let appID = try optional(.appID, expected: "a number", parse: { Int($0) }) { result.appID = appID }
         try setMarks(isPaid: true, from: .paid, in: &result)
         try setMarks(isPaid: false, from: .unpaid, in: &result)

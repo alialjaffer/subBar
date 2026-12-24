@@ -54,6 +54,7 @@ Rules:
 - `UsageMeter.percent` is the percent **used**, from 0 to 100. The UI shows what remains.
 - Map window lengths with `UsageMeter.Window(minutes:)` or `Window(period:)`. Drop a window that you cannot name. Never invent a limit or a reset time.
 - Return `UsageReport.Balance` for prepaid credit, in its own currency.
+- Return `UsageReport.Credits` for top-up credits next to a plan, and only when there are any. Set `coversLimits` only if the documentation says that the service continues on credits without a setting.
 - Throw a `UsageError`. Do not show raw output from a tool, because it can contain account details.
 - Call `hasCommand` first if an older version of the CLI could read the subcommand as a prompt. That would spend the tokens of the user.
 - Turn off automatic updates and sign-in windows with the environment variables of the CLI.

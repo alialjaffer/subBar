@@ -1,14 +1,21 @@
 import SwiftUI
 
-struct MeterBar: View {
-    let fraction: Double
-    let tint: Color
+package struct MeterBar: View {
+    private let fraction: Double
+    private let tint: Color
+    private let track: Color?
 
     @Environment(\.palette) private var palette
 
-    var body: some View {
+    package init(fraction: Double, tint: Color, track: Color? = nil) {
+        self.fraction = fraction
+        self.tint = tint
+        self.track = track
+    }
+
+    package var body: some View {
         GeometryReader { proxy in
-            palette.shape(100).fill(palette.style.backdrop != .none ? palette.border : palette.control)
+            palette.shape(100).fill(track ?? palette.track)
             palette.shape(100).fill(tint).frame(width: proxy.size.width * fraction)
         }
         .frame(height: 5)
