@@ -98,7 +98,7 @@ struct ThemeEditor: View {
 
     private var limits: some View {
         section("AI limits") {
-            choice("Layout", [(.list, "List"), (.strip, "Minimal")], $draft.content.style.limits)
+            choice("Layout", [(.strip, "Minimal"), (.list, "List")], $draft.content.style.limits)
         }
     }
 

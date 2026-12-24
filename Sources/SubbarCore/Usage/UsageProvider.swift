@@ -26,6 +26,7 @@ public struct ProviderProfile: Sendable {
 
     public let label: String
     public let service: String
+    public var planName: String { String(label.prefix { $0 != "(" }).trimmingCharacters(in: .whitespaces) }
     public let keywords: [String]
     public let appID: Int?
     public let searchTerm: String?

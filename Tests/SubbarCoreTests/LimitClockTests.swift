@@ -29,8 +29,36 @@ import Testing
 
     @Test func theLowestLimitIsTheOneThatStopsYou() {
         let report = UsageReport(meters: [meter(.fiveHour, used: 18), meter(.weekly, used: 39), meter(.monthly, used: 92)])
-        #expect(report.lowestMeter?.window == .monthly)
-        #expect(UsageReport(meters: [], balance: .init(amount: 3, currency: "USD")).lowestMeter == nil)
+        #expect(report.lowestMeter(at: now)?.window == .monthly)
+        #expect(UsageReport(meters: [], balance: .init(amount: 3, currency: "USD")).lowestMeter(at: now) == nil)
+    }
+
+    @Test func anEmptyLimitTakesOverTheClock() {
+        let month = meter(.monthly, used: 100, hoursLeft: 144)
+        let report = UsageReport(meters: [
+            meter(.fiveHour, used: 100, hoursLeft: 5), meter(.weekly, used: 20, hoursLeft: 100), month,
+        ])
+        #expect(report.blockingMeter(at: now) == month)
+        #expect(report.lowestMeter(at: now) == month)
+        #expect(report.timeLeft(on: .fiveHour, at: now) == month.timeLeft(at: now))
+        #expect(report.timeLeft(on: .off, at: now) == nil)
+    }
+
+    @Test func aLimitThatHasResetBlocksNothing() {
+        let report = UsageReport(meters: [meter(.fiveHour, hoursLeft: 2.5), meter(.weekly, used: 100, hoursLeft: -1)])
+        #expect(report.blockingMeter(at: now) == nil)
+        #expect(report.timeLeft(on: .fiveHour, at: now) == 0.5)
+    }
+
+    @Test func usageWithoutPaymentsNeverReachesTheCalendar() throws {
+        var item = Subscription(
+            name: "OpenRouter", price: 0, currency: "USD", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2026, month: 1, day: 5), usage: .openRouter)
+        item.hasCharges = false
+        #expect([item].charges(in: CalendarMonth(year: 2026, month: 3)).isEmpty)
+        #expect(item.nextCharge(from: CalendarDay(year: 2025, month: 1, day: 1)) == nil)
+        let copy = try SheetImport(SubscriptionSheet.data(for: [item]), into: [], currency: "SAR")
+        #expect(copy.subscriptions == [item])
     }
 
     @Test func olderSubscriptionsGetTheFiveHourClock() throws {

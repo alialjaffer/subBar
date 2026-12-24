@@ -105,7 +105,8 @@ private struct LimitRow: View {
         let center = open == nil ? CGPoint(x: slotCenter(slot), y: LimitDial.size / 2) : Self.dock
         LimitDial(
             subscription: plan, timeLeft: report(for: plan)?.timeLeft(on: plan.clock, at: now),
-            turns: open == nil || reduceMotion ? 0 : -1)
+            turns: open == nil || reduceMotion ? 0 : -1,
+            isBlocked: report(for: plan)?.blockingMeter(at: now) != nil)
             .scaleEffect(isShown || reduceMotion ? 1 : 0.7)
             .position(center)
             .animation(reduceMotion ? nil : Motion.fan, value: open == nil)
@@ -134,7 +135,7 @@ private struct LimitRow: View {
                 Text(currency.format.string(balance.amount, in: balance.currency))
                     .themedFigure(size: 11)
                     .foregroundStyle(balance.amount <= 0 ? palette.criticalText : palette.text)
-            } else if let meter = report.lowestMeter {
+            } else if let meter = report.lowestMeter(at: now) {
                 HStack(spacing: 3) {
                     Text(meter.window.shortLabel).themedText(size: 10.5).foregroundStyle(palette.mutedText)
                     Text(meter.remainingLabel)

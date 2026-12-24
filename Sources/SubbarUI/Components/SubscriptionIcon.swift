@@ -15,12 +15,14 @@ struct SubscriptionIcon: View {
     @AppStorage(PreferenceKey.iconsFollowTheme) private var followsTheme = false
 
     var body: some View {
-        IconTile(name: name, image: image, size: size, isThemed: followsTheme, isRound: isRound)
+        IconTile(
+            name: name, image: image.map(Image.init(nsImage:)), size: size, isThemed: followsTheme, isRound: isRound,
+            edge: isRound ? image.flatMap(IconEdges.color) : nil)
             .modifier(BadgeOverlay(text: badge, iconSize: size))
     }
 
-    private var image: Image? {
-        appID.flatMap { icons.image(for: $0, tint: followsTheme ? palette.iconTint : nil) }.map(Image.init(nsImage:))
+    private var image: NSImage? {
+        appID.flatMap { icons.image(for: $0, tint: followsTheme ? palette.iconTint : nil) }
     }
 }
 

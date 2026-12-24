@@ -75,7 +75,7 @@ public struct PanelView: View {
 
     private var maximumHeight: CGFloat {
         Metrics.panelSize.height + UsageSection.height(
-            for: store.trackedSubscriptions.count, layout: themes.current?.style.limits ?? .list)
+            for: store.trackedSubscriptions.count, layout: (themes.current?.style ?? ThemeStyle()).limits)
     }
 
     private var sidePanelWidth: CGFloat {
@@ -124,7 +124,7 @@ public struct PanelView: View {
             editor(for: subscription, on: subscription.firstCharge)
         case .all:
             AllSubscriptionsView(
-                subscriptions: store.subscriptions,
+                subscriptions: store.subscriptions.filter(\.hasCharges),
                 today: panel.overview.today,
                 onEdit: { panel.screen = .editor($0) },
                 onAdd: { panel.screen = .adding(panel.overview.today) },

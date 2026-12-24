@@ -29,6 +29,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     public var toolLocation: String?
     public var signIn: String?
     public var clock = LimitClock.fiveHour
+    public var hasCharges = true
     public var paymentMarks: [PaymentMark] = []
     public var category: SubscriptionCategory?
 
@@ -76,6 +77,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         toolLocation = try values.decodeIfPresent(String.self, forKey: .toolLocation)
         signIn = try values.decodeIfPresent(String.self, forKey: .signIn)
         clock = try values.decodeIfPresent(LimitClock.self, forKey: .clock) ?? .fiveHour
+        hasCharges = try values.decodeIfPresent(Bool.self, forKey: .hasCharges) ?? true
         paymentMarks = try values.decodeIfPresent([PaymentMark].self, forKey: .paymentMarks) ?? []
         category = try values.decodeIfPresent(SubscriptionCategory.self, forKey: .category)
     }

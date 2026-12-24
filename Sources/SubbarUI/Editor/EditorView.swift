@@ -15,7 +15,7 @@ struct EditorView: View {
     @State private var draft: SubscriptionDraft
     @State private var search = AppSearch()
     @State private var openDrawer: Drawer?
-    @State private var showsDetails: Bool
+    @State private var showsDetails = false
     @State private var isConfirmingDelete = false
     @Environment(IconLibrary.self) private var icons
     @Environment(CurrencyModel.self) private var currency
@@ -37,27 +37,35 @@ struct EditorView: View {
         self.onDelete = onDelete
         self.onClose = onClose
         _draft = State(initialValue: SubscriptionDraft(subscription, day: day, mainCurrency: mainCurrency))
-        _showsDetails = State(initialValue: subscription?.usage != nil)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            HeaderBar(title: subscription == nil ? "Add subscription" : "Edit subscription") {
+            HeaderBar(title: title) {
                 IconButton(label: "Back", systemImage: "chevron.left", action: onClose)
             } trailing: {
                 if let subscription { deleteButton(subscription.id) }
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    nameRow
-                    AppStrip(listings: suggestions, selection: draft.appID, onSelect: pick)
-                        .padding(.horizontal, -Metrics.margin)
-                    priceRow
-                    LabeledContent("Billed") {
-                        SegmentedChoice(options: BillingCycle.allCases.map { ($0, $0.label) }, selection: $draft.cycle)
+                    SegmentedChoice(
+                        options: [(.subscription, "Subscription"), (.usage, "AI usage")],
+                        selection: Binding { draft.kind } set: { draft.choose($0) })
+                    switch draft.kind {
+                    case .subscription:
+                        nameRow
+                        if let provider = draft.suggestedUsage { usageHint(for: provider) }
+                        AppStrip(listings: suggestions, selection: draft.appID, onSelect: pick)
+                            .padding(.horizontal, -Metrics.margin)
+                    case .usage:
+                        ServicePicker(draft: $draft)
+                        if draft.usage != nil { nameRow }
+                        UsageFields(draft: $draft, savedProvider: subscription?.usage)
                     }
-                    dateRow
-                    detailsRow
+                    if draft.kind == .subscription || draft.usage != nil {
+                        if draft.showsCharges { chargeRows }
+                        detailsRow
+                    }
                 }
                 .padding(.horizontal, Metrics.margin)
                 .padding(.top, 18)
@@ -70,15 +78,58 @@ struct EditorView: View {
         .animation(Motion.quick, value: openDrawer)
         .animation(Motion.quick, value: showsDetails)
         .animation(Motion.quick, value: draft.hasEndDate)
-        .task(id: draft.name) {
+        .animation(Motion.quick, value: draft.kind)
+        .animation(Motion.quick, value: draft.usage)
+        .animation(Motion.quick, value: draft.hasCharges)
+        .animation(Motion.quick, value: draft.suggestedUsage)
+        .task(id: SearchInput(name: draft.name, kind: draft.kind)) {
+            guard draft.kind == .subscription else { return }
             await search.update(for: draft.name, in: icons.catalog)
+            guard !Task.isCancelled else { return }
             draft.suggest(from: search.results)
+        }
+        .task(id: draft.usage) {
+            guard draft.kind == .usage, draft.listing == nil, let id = draft.usage?.profile.appID, draft.appID == id,
+                  let app = try? await icons.catalog.listings(for: [id]).first
+            else { return }
+            draft.show(app)
         }
         .task { await icons.loadPopular() }
         .onChange(of: draft.isChanged, initial: true) { onChange(draft.isChanged) }
-        .onChange(of: draft.name) { draft.suggestUsage() }
+        .onChange(of: draft.name) { draft.nameChanged() }
         .onAppear { isNameFocused = subscription == nil }
         .onExitCommand(perform: onClose)
+    }
+
+    private struct SearchInput: Equatable {
+        let name: String
+        let kind: SubscriptionDraft.Kind
+    }
+
+    private var title: String {
+        switch (draft.kind, subscription == nil) {
+        case (.subscription, true): "Add subscription"
+        case (.subscription, false): "Edit subscription"
+        case (.usage, true): "Add AI usage"
+        case (.usage, false): "Edit AI usage"
+        }
+    }
+
+    private func usageHint(for provider: UsageProvider) -> some View {
+        Button { draft.choose(SubscriptionDraft.Kind.usage) } label: {
+            Text("Show \(provider.profile.planName) limits too")
+        }
+        .buttonStyle(PillButtonStyle())
+        .transition(drawerTransition)
+    }
+
+    @ViewBuilder
+    private var chargeRows: some View {
+        priceRow
+        LabeledContent("Billed") {
+            SegmentedChoice(options: BillingCycle.allCases.map { ($0, $0.label) }, selection: $draft.cycle)
+        }
+        dateRow
     }
 
     private var suggestions: [AppListing] {
@@ -176,7 +227,7 @@ struct EditorView: View {
             }
             .buttonStyle(PressableStyle())
             if showsDetails {
-                DetailsSection(draft: $draft, savedProvider: subscription?.usage).transition(drawerTransition)
+                DetailsSection(draft: $draft).transition(drawerTransition)
             }
         }
     }
@@ -187,7 +238,7 @@ struct EditorView: View {
             Haptics.tick()
             onSave(result, draft.newAPIKey)
         } label: {
-            Text(subscription == nil ? "Add to calendar" : "Save").frame(maxWidth: .infinity)
+            Text(subscription != nil ? "Save" : draft.kind == .subscription ? "Add to calendar" : "Add AI usage").frame(maxWidth: .infinity)
         }
         .buttonStyle(PrimaryButtonStyle(height: 38))
         .keyboardShortcut(.defaultAction)

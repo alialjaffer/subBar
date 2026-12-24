@@ -1,6 +1,8 @@
 import Foundation
 
 public enum SubscriptionSheet {
+    static let noCharges = "none"
+
     enum Column: String, CaseIterable {
         case name, price, currency, billed
         case firstPayment = "first payment"
@@ -29,7 +31,7 @@ extension Subscription {
         case .name: name
         case .price: "\(price)"
         case .currency: currency
-        case .billed: cycle.rawValue
+        case .billed: hasCharges ? cycle.rawValue : SubscriptionSheet.noCharges
         case .firstPayment: firstCharge.text
         case .endDate: endDate?.text ?? ""
         case .category: category?.rawValue ?? ""

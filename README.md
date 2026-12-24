@@ -39,7 +39,7 @@ If you use an AI agent, it can find your subscriptions in your email and write t
 
 ![AI limits under the full calendar and under the minimal calendar](docs/screenshots/ai-limits.webp)
 
-Pick a service under **AI limits** in a subscription, and the panel shows how much of each limit remains.
+Click **+**, choose **AI usage**, and pick a service. The panel then shows how much of each limit remains. Turn on **Regular payment** to show the plan in the calendar too, or leave it off for top-up credits and free plans.
 
 | Service | What you see | What it needs |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Claude, Gemini and OpenCode Go have been checked against real accounts. The othe
 
 Subbar looks for each tool in the usual place. If yours is somewhere else, enter its location in the subscription.
 
-To save space, open **Customize** in the themes and set **AI limits** to **Minimal**. Each plan becomes a round icon with its lowest limit. The clock around the icon shows the time until the 5-hour limit resets, and you can choose another limit in the subscription. Point at an icon to see every limit.
+Each plan is a round icon with its lowest limit. The clock around the icon shows the time until the 5-hour limit resets, and you can choose another limit in the plan. If a limit is used up, the clock turns red and shows when you can use the plan again. Point at an icon to see every limit. If you prefer a list with bars, open **Customize** in the themes and set **AI limits** to **List**.
 
 ### Two accounts for the same service
 

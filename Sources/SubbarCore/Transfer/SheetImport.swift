@@ -131,8 +131,13 @@ private struct SheetRow {
             result.currency = code ?? result.currency
         }
         let cycles = BillingCycle.allCases.map(\.rawValue).joined(separator: ", ")
-        if let cycle = try optional(.billed, expected: "one of \(cycles)", parse: { BillingCycle(rawValue: $0.lowercased()) }) {
+        if values[.billed]?.lowercased() == SubscriptionSheet.noCharges {
+            result.hasCharges = false
+        } else if let cycle = try optional(
+            .billed, expected: "one of \(cycles), \(SubscriptionSheet.noCharges)",
+            parse: { BillingCycle(rawValue: $0.lowercased()) }) {
             result.cycle = cycle ?? result.cycle
+            result.hasCharges = true
         }
         if let end = try optional(.endDate, expected: Self.dateExample, parse: { CalendarDay(text: $0) }) {
             result.endDate = end
