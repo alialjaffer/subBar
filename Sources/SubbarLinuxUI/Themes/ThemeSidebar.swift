@@ -58,8 +58,13 @@ public final class ThemeSidebar: Box {
             .sizeRequest(width: Self.width)
             .vexpand()
             .fileDropTarget { urls in
-                urls.forEach { model.add(from: $0) }
+                importDroppedThemes(urls, model: model)
             }
             .onDisappear { model.endPreview() }
     }
+}
+
+@MainActor
+func importDroppedThemes(_ urls: [URL], model: ThemeModel) {
+    urls.forEach { model.add(from: $0) }
 }

@@ -34,6 +34,10 @@ func themeShapeSection(_ model: ThemeModel) -> Box {
             read: { model.draft?.content.style.radius ?? 18 },
             write: { model.draft?.content.style.radius = $0 }),
         themeSliderRow(
+            "Icon roundness", range: ThemeStyle.iconRoundnessRange, step: 0.01,
+            read: { model.draft?.content.style.iconRoundness ?? 0.23 },
+            write: { model.draft?.content.style.iconRoundness = $0 }),
+        themeSliderRow(
             "Icon tilt", range: ThemeStyle.iconTiltRange, step: 0.5,
             read: { model.draft?.content.style.iconTilt ?? 6 },
             write: { model.draft?.content.style.iconTilt = $0 }),
@@ -61,5 +65,17 @@ func themeCalendarSection(_ model: ThemeModel) -> Box {
             read: { model.draft?.content.style.calendar ?? .notebook },
             write: { model.draft?.content.style.calendar = $0 }),
         rings,
+    ])
+}
+
+@MainActor
+func themeLimitsSection(_ model: ThemeModel) -> Box {
+    Box(.vertical, spacing: 10, children: [
+        themeSectionTitle("AI limits"),
+        themeChoiceRow(
+            "Layout",
+            options: [(ThemeStyle.Limits.strip, "Minimal"), (.list, "List")],
+            read: { model.draft?.content.style.limits ?? .strip },
+            write: { model.draft?.content.style.limits = $0 }),
     ])
 }
