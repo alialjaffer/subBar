@@ -18,7 +18,7 @@ func dayCell(_ day: CalendarDay, charges: [Charge], context: AppContext, actions
     if charges.count == 1, actions.pulse.take(primary) {
         playPaid(tile, tilt: tilt, paid: isPaid)
     }
-    let badge = dayBadge(day.day, isPaid: isPaid, inverted: isToday || isSelected)
+    let badge = dayBadge(day.day, isPaid: isPaid, inverted: isToday || isSelected, good: context.palette?.good.rgba() ?? RGBA(hex: 0x30A46C))
     let content = Overlay(child: stack, overlays: [badge.align(horizontal: .end, vertical: .end)])
         .align(horizontal: .center, vertical: .center)
     let button = Button(child: content) {

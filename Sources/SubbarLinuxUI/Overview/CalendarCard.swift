@@ -24,7 +24,7 @@ func calendarCard(context: AppContext, actions: OverviewActions) -> Widget {
 @MainActor
 private func monthBar(actions: OverviewActions) -> Widget {
     let model = actions.model
-    let title = Button(child: Box(.horizontal, spacing: 5, children: [
+    let title = Button(child: Box(.horizontal, spacing: 4, children: [
         Label(model.month.name).css("title-16"),
         Label(String(model.month.year)).css("title-16", "secondary"),
     ])) {

@@ -1,11 +1,10 @@
 import GtkKit
-import SubbarLinuxStyle
 
 @MainActor
-func dayBadge(_ day: Int, isPaid: Bool, inverted: Bool) -> Widget {
+func dayBadge(_ day: Int, isPaid: Bool, inverted: Bool, good: RGBA) -> Widget {
     var children: [Widget] = []
     if isPaid {
-        children.append(Icon(IconName.checkmark.resourceName, pixelSize: 7).css("day-check"))
+        children.append(checkMark(size: 6.5, color: good))
     }
     children.append(Label(String(day)).css("text-8-5-semibold"))
     var classes = ["day-badge"]

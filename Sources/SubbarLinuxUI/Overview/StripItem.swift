@@ -14,7 +14,7 @@ func stripItem(_ charge: Charge, context: AppContext, actions: OverviewActions) 
     }
     var dayParts: [Widget] = []
     if isPaid {
-        dayParts.append(Icon(IconName.checkmark.resourceName, pixelSize: 8).css("good-text"))
+        dayParts.append(checkMark(size: 8, color: context.palette?.good.rgba() ?? RGBA(hex: 0x30A46C)))
     }
     dayParts.append(Label(String(charge.day.day)).css("text-13-semibold"))
     let item = Box(.vertical, spacing: 7, children: [
