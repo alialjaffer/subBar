@@ -184,7 +184,7 @@ final class StyleTests: XCTestCase {
         process.arguments = ["python3", script.path, folder.path]
         let output = Pipe()
         process.standardOutput = output
-        process.standardError = output
+        process.standardError = FileHandle.nullDevice
         try process.run()
         process.waitUntilExit()
         let text = String(data: output.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
