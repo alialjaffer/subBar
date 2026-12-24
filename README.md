@@ -82,6 +82,12 @@ Add one subscription for each account, and give each one a label.
 
 To connect Claude, subBar adds a `statusLine` entry to the `settings.json` file of Claude Code. It first saves a copy as `settings.json.before-subbar`, and it leaves the file alone if you already have a status line. The numbers change only while you use Claude Code.
 
+## Widgets
+
+![Small, medium and large widgets for charges and AI limits](docs/screenshots/widgets.webp)
+
+Right-click the desktop, choose **Edit Widgets**, and search for subBar. One widget shows what is due this month, and at the large size it shows the calendar. The other shows the clocks of your AI plans, or the bars if your theme uses the list. Both follow your theme.
+
 ## Themes
 
 ![Six themes: Nord, Gruvbox, Dracula, Solarized, Catppuccin and Paper](docs/screenshots/themes.webp)
@@ -117,12 +123,6 @@ subBar looks for new commits once a day and shows a dot on the settings button w
 To remove the app, run `make uninstall`.
 
 If you use a coding agent, you can ask it to install subBar. [AGENTS.md](AGENTS.md) tells it what to run and what to leave alone.
-
-## Widgets
-
-![Small, medium and large widgets for charges and AI limits](docs/screenshots/widgets.webp)
-
-Right-click the desktop, choose **Edit Widgets**, and search for subBar. One widget shows what is due this month, and at the large size it shows the calendar. The other shows what is left of your AI plans.
 
 ## Work on it
 

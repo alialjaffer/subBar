@@ -39,6 +39,16 @@ import Testing
         #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 1000)).isEmpty)
     }
 
+    @Test func creditsReachTheWidget() throws {
+        let subscription = item("ChatGPT", on: day(2026, 1, 1))
+        let report = UsageReport(
+            meters: [UsageMeter(window: .fiveHour, percent: 100, resetsAt: Date(timeIntervalSince1970: 100))],
+            credits: .init(amount: 640, coversLimits: true))
+        let snapshot = try snapshot([subscription], usage: [.init(subscriptionID: subscription.id, report: report)])
+        #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 50))[0].report == report)
+        #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 500))[0].report.credits?.amount == 640)
+    }
+
     @Test func snapshotsSurviveTheRoundTrip() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

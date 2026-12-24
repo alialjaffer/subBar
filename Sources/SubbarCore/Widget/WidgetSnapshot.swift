@@ -52,8 +52,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         usage.compactMap { entry in
             guard let subscription = subscriptions.first(where: { $0.id == entry.subscriptionID }) else { return nil }
             let meters = entry.report.meters.filter { ($0.resetsAt ?? .distantFuture) > date }
-            guard !meters.isEmpty || entry.report.balance != nil else { return nil }
-            return (subscription, UsageReport(meters: meters, balance: entry.report.balance))
+            guard !meters.isEmpty || entry.report.balance != nil || entry.report.credits != nil else { return nil }
+            return (subscription, UsageReport(meters: meters, balance: entry.report.balance, credits: entry.report.credits))
         }
     }
 }

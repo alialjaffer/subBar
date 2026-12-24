@@ -38,6 +38,7 @@ struct WidgetIcon: View {
     let subscription: Subscription
     let entry: SubbarEntry
     let size: CGFloat
+    var isRound = false
 
     @Environment(\.palette) private var palette
 
@@ -46,9 +47,11 @@ struct WidgetIcon: View {
     }
 
     var body: some View {
+        let image = entry.image(for: subscription, tint: tint)
+        let isReshaped = isRound || abs(palette.style.iconRoundness - ThemeStyle().iconRoundness) > 0.03
         IconTile(
-            name: subscription.name, image: entry.image(for: subscription, tint: tint), size: size,
-            isThemed: tint != nil)
+            name: subscription.name, image: image.map(Image.init(nsImage:)), size: size, isThemed: tint != nil,
+            isRound: isRound, edge: isReshaped ? image.flatMap(IconEdges.color) : nil)
             .modifier(BadgeOverlay(text: subscription.badge, iconSize: size))
     }
 }

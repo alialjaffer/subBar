@@ -47,7 +47,8 @@ struct LimitStrip: View {
 private struct LimitRow: View {
     private static let width = Metrics.panelSize.width - 2 * Metrics.margin
     private static let cardHeight: CGFloat = 70
-    private static let dock = CGPoint(x: 10 + LimitDial.size / 2, y: cardHeight / 2)
+    private static let dialSize: CGFloat = 53
+    private static let dock = CGPoint(x: 10 + Self.dialSize / 2, y: cardHeight / 2)
 
     let plans: [Subscription]
     let openPlan: Subscription.ID?
@@ -87,7 +88,7 @@ private struct LimitRow: View {
                 .scaleEffect(isSmall ? 0.25 : 1, anchor: UnitPoint(x: slotCenter(slot) / Self.width, y: 0.5))
             LimitDetails(reading: reading(for: plans[slot]), now: now, isOpen: isOpen)
                 .animation(reduceMotion ? nil : Motion.quick, value: slot)
-                .padding(.leading, Self.dock.x + LimitDial.size / 2 + 12)
+                .padding(.leading, Self.dock.x + Self.dialSize / 2 + 12)
                 .padding(.trailing, 14)
                 .offset(x: isSmall ? 14 : 0)
                 .opacity(isOpen ? 1 : 0)
@@ -102,12 +103,10 @@ private struct LimitRow: View {
     @ViewBuilder
     private func item(_ plan: Subscription, at slot: Int, open: Int?) -> some View {
         let isShown = open == nil || open == slot
-        let center = open == nil ? CGPoint(x: slotCenter(slot), y: LimitDial.size / 2) : Self.dock
+        let center = open == nil ? CGPoint(x: slotCenter(slot), y: Self.dialSize / 2) : Self.dock
         LimitDial(
-            subscription: plan, timeLeft: report(for: plan)?.timeLeft(on: plan.clock, at: now),
-            turns: open == nil || reduceMotion ? 0 : -1,
-            blockedFor: report(for: plan)?.blockingMeter(at: now)?.timeLeftLabel(at: now),
-            isLow: report(for: plan).map(plan.hasLowBalance) ?? false)
+            plan: plan, report: report(for: plan), now: now, turns: open == nil || reduceMotion ? 0 : -1,
+            size: Self.dialSize) { SubscriptionIcon(plan, size: $0, isRound: true) }
             .scaleEffect(isShown || reduceMotion ? 1 : 0.7)
             .position(center)
             .animation(reduceMotion ? nil : Motion.fan, value: open == nil)
@@ -122,7 +121,7 @@ private struct LimitRow: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(width: Self.width / CGFloat(plans.count) - 4)
-            .position(x: slotCenter(slot), y: LimitDial.size + 10)
+            .position(x: slotCenter(slot), y: Self.dialSize + 10)
             .opacity(open == nil ? 1 : 0)
             .animation(Motion.fade, value: open == nil)
             .accessibilityHidden(true)
@@ -132,21 +131,7 @@ private struct LimitRow: View {
     private func caption(for plan: Subscription) -> some View {
         switch reading(for: plan) {
         case .report(let report):
-            if let balance = report.balance {
-                Text(currency.format.string(balance.amount, in: balance.currency))
-                    .themedFigure(size: 11)
-                    .foregroundStyle(
-                        balance.amount <= 0 ? palette.criticalText : plan.hasLowBalance(report) ? palette.warningText : palette.text)
-            } else if let credits = report.creditsInUse(at: now) {
-                Text("\(credits.label) cr").themedFigure(size: 11).foregroundStyle(palette.text)
-            } else if let meter = report.lowestMeter(at: now) {
-                HStack(spacing: 3) {
-                    Text(meter.window.shortLabel).themedText(size: 10.5).foregroundStyle(palette.mutedText)
-                    Text(meter.remainingLabel)
-                        .themedFigure(size: 11)
-                        .foregroundStyle(palette.meterText(meter.remainingPercent))
-                }
-            }
+            LimitCaption(plan: plan, report: report, now: now, format: currency.format)
         case .problem:
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 10))
