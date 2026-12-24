@@ -15,7 +15,6 @@ package final class PanelWindow {
     private let quit: @MainActor () -> Void
     private var column: Box?
     private var swipe = SwipeTracker()
-    private var lastSwipeOffset = 0.0
     private var measuredHeight = -1
     private var windowIsVisible = false
     private var dayWatch: Task<Void, Never>?
@@ -52,6 +51,14 @@ package final class PanelWindow {
         window.present()
     }
 
+    package func toggleSidePanel(_ kind: PanelModel.SidePanel) {
+        panel.toggle(kind)
+    }
+
+    package func closeSidePanel() {
+        panel.closeSidePanel()
+    }
+
     package func addSubscription() {
         show(.adding(panel.overview.today))
     }
@@ -66,24 +73,28 @@ package final class PanelWindow {
 
     private func makeRoot() -> Widget {
         let side = Live { [weak self] in self?.sideWidget() ?? Box() }
-        return Box(.horizontal, children: [side, mainColumn()])
+        return Box(.horizontal, children: [side, mainColumn()]).vexpand()
     }
 
     private func mainColumn() -> Widget {
         let banner = Live { [weak self] in self?.bannerWidget() ?? Box() }
         let screen = Live { [weak self] in self?.screenWidget() ?? Box() }
-        let scroll = ScrollArea(screen).bind { [weak self] widget in
+        let scroll = ScrollArea(screen, maxHeight: maximumHeight()).bind { [weak self] widget in
             guard let self, let area = widget as? ScrollArea else { return }
-            _ = area.maxHeight(PanelMetrics.maximumHeight(trackedCount: self.context.store.trackedSubscriptions.count))
+            _ = area.maxHeight(self.maximumHeight())
         }
         let content = Box(.vertical, children: [banner, scroll])
+            .onSwipe { [weak self] dx, dy, phase in self?.swiped(dx, dy, phase) }
+        column = content
+        return Overlay(child: content, overlays: [scrim()])
             .bind { [weak self] widget in
                 guard let self else { return }
                 _ = widget.sizeRequest(width: PanelMetrics.width, height: Int(self.panel.minimumHeight))
             }
-            .onSwipe { [weak self] dx, dy, phase in self?.swiped(dx, dy, phase) }
-        column = content
-        return Overlay(child: content, overlays: [scrim()])
+    }
+
+    private func maximumHeight() -> Int {
+        PanelMetrics.maximumHeight(trackedCount: context.store.trackedSubscriptions.count)
     }
 
     private func scrim() -> Widget {

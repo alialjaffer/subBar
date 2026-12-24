@@ -6,9 +6,9 @@ import SubbarLinuxStyle
 import SubbarLinuxUI
 
 let arguments = Array(CommandLine.arguments.dropFirst())
-let usage = "usage: linux-preview <case> <theme> <light|dark>\ncases: \(PreviewCases.names.joined(separator: " "))\n"
+let usage = "usage: linux-preview <case|panel> <theme> <light|dark>\ncases: \(PreviewCases.names.joined(separator: " ")) panel\n"
 
-guard arguments.count == 3, let build = PreviewCases.builder(named: arguments[0]) else {
+guard arguments.count == 3, arguments[0] == "panel" || PreviewCases.builder(named: arguments[0]) != nil else {
     FileHandle.standardError.write(Data(usage.utf8))
     exit(2)
 }
@@ -37,6 +37,20 @@ application.onActivate {
     guard let palette = context.palette else { return }
     Styles.load(css: SharedStyle.css(for: palette))
     IconSearch.addFolder(folder.icons)
+    if arguments[0] == "panel" {
+        let panel = PanelWindow(
+            context: context, screens: PanelHarness.screens(), trayShown: { false }, quit: { application.quit() })
+        application.add(panel.window)
+        panel.present()
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            panel.toggleSidePanel(.settings)
+            try? await Task.sleep(for: .seconds(4))
+            panel.closeSidePanel()
+        }
+        return
+    }
+    guard let build = PreviewCases.builder(named: arguments[0]) else { return }
     let window = themedWindow(title: "Subbar preview", palette: palette, content: build(context))
         .defaultSize(width: 360, height: 690)
     application.add(window)
