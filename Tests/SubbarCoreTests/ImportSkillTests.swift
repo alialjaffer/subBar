@@ -30,12 +30,11 @@ import Testing
     @Test func theMailScriptCannotChangeEmail() throws {
         #expect(skill.contains("references/connect.md"))
         let guide = try String(contentsOf: folder.appending(path: "references/connect.md"), encoding: .utf8)
-        #expect(guide.contains("scripts/read_mail.py"))
-        let script = try String(contentsOf: folder.appending(path: "scripts/read_mail.py"), encoding: .utf8)
-        for risk in ["smtplib", "STORE", "COPY", "MOVE", "expunge", "mail.append", "BODY[", "RFC822"] {
+        #expect(guide.contains("scripts/read_mail.js"))
+        let script = try String(contentsOf: folder.appending(path: "scripts/read_mail.js"), encoding: .utf8)
+        for risk in [".send(", ".delete(", ".move(", ".make(", "readStatus", "flagged", "OutgoingMessage", "doShellScript", "ObjC"] {
             #expect(!script.contains(risk), "The script contains \(risk)")
         }
-        #expect(script.components(separatedBy: ".select(").count == script.components(separatedBy: "readonly=True").count)
     }
 
     private func values(of column: String) throws -> [String] {
