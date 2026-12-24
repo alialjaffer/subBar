@@ -10,6 +10,7 @@ public final class PassingMessage: Box {
     public init(text: String, onDismiss: @escaping @MainActor () -> Void) {
         self.onDismiss = onDismiss
         super.init(.vertical, children: [Label(text).css("text-11", "secondary").wrap().xalign(0.5)])
+        accessibleLabel(text)
         onClick { [weak self] in self?.onDismiss() }
         onHover { [weak self] isInside in self?.hoverChanged(isInside) }
         schedule()

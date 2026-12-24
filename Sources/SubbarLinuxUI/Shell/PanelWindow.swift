@@ -31,6 +31,7 @@ package final class PanelWindow {
         self.quit = quit
         panel = PanelModel(overview: OverviewModel(today: CalendarDay(.now)), themes: context.themes)
         window = Window(title: "Subbar")
+            .accessibleLabel("Subbar")
             .css("subbar-window")
             .defaultSize(width: PanelMetrics.width, height: PanelMetrics.height)
             .resizable(false)

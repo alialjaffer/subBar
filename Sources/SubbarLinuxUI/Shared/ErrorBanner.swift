@@ -13,5 +13,6 @@ public func errorBanner(message: String, onDismiss: @escaping @MainActor () -> V
         dismiss,
     ])
     .css("banner")
+    .accessibleLabel("Error: \(message)")
     .margin(10)
 }
