@@ -5,7 +5,6 @@ import Foundation
     private static var provider: UnsafeMutablePointer<GtkCssProvider>?
     private static var darkHandler: ((Bool) -> Void)?
     private static var observed = false
-    private static var darkBox: InputBox<@MainActor () -> Void>?
 
     @MainActor
     public static func load(css: String) {
@@ -43,20 +42,12 @@ import Foundation
         darkHandler = handler
         guard !observed, let settings = gtk_settings_get_default() else { return }
         observed = true
-        let box = InputBox<@MainActor () -> Void> {
-            darkHandler?(prefersDark)
-        }
-        darkBox = box
-        let callback: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void = { _, _, data in
-            MainActor.assumeIsolated {
-                guard let data else { return }
-                Unmanaged<InputBox<@MainActor () -> Void>>.fromOpaque(data).takeUnretainedValue().value()
-            }
-        }
-        let data = Unmanaged.passUnretained(box).toOpaque()
-        let function = unsafeBitCast(callback, to: GCallback.self)
         let object = UnsafeMutableRawPointer(settings)
-        g_signal_connect_data(object, "notify::gtk-application-prefer-dark-theme", function, data, nil, GConnectFlags(0))
-        g_signal_connect_data(object, "notify::gtk-theme-name", function, data, nil, GConnectFlags(0))
+        inputSignal(object, "notify::gtk-application-prefer-dark-theme") { _ in
+            darkHandler?(Styles.prefersDark)
+        }
+        inputSignal(object, "notify::gtk-theme-name") { _ in
+            darkHandler?(Styles.prefersDark)
+        }
     }
 }

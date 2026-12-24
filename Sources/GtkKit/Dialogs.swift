@@ -1,9 +1,6 @@
 import CGtk
 import Foundation
 
-@_silgen_name("gtk_alert_dialog_new")
-private func gtkAlertDialogNew(_ format: UnsafePointer<CChar>, _ title: UnsafePointer<CChar>) -> OpaquePointer
-
 public struct FileFilter: Sendable {
     public let name: String
     public let patterns: [String]
@@ -135,11 +132,8 @@ public enum Dialogs {
 
     @MainActor
     public static func alert(title: String, detail: String, buttons: [String]) async -> Int {
-        let dialog: OpaquePointer = title.withCString { titlePointer in
-            "%s".withCString { formatPointer in
-                gtkAlertDialogNew(formatPointer, titlePointer)
-            }
-        }
+        let dialog = OpaquePointer(g_object_new_with_properties(gtk_alert_dialog_get_type(), 0, nil, nil))!
+        gtk_alert_dialog_set_message(dialog, title)
         gtk_alert_dialog_set_detail(dialog, detail)
         inputCStrings(buttons) { strings in
             gtk_alert_dialog_set_buttons(dialog, strings)

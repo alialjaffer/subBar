@@ -17,14 +17,6 @@ private func labelPointer(_ widget: UnsafeMutablePointer<GtkWidget>) -> OpaquePo
     OpaquePointer(widget)
 }
 
-final class InputBox<Value> {
-    let value: Value
-
-    init(_ value: Value) {
-        self.value = value
-    }
-}
-
 func inputCStrings<T>(_ strings: [String], _ body: (UnsafePointer<UnsafePointer<CChar>?>) -> T) -> T {
     let pointers = strings.map { strdup($0) } + [nil]
     defer { pointers.forEach { pointer in if let pointer { free(pointer) } } }
@@ -47,19 +39,10 @@ open class Dropdown: Widget {
         if selected >= 0 && selected < options.count {
             gtk_drop_down_set_selected(OpaquePointer(pointer), UInt32(selected))
         }
-        let box = InputBox<@MainActor (Int) -> Void> { [weak self] value in
-            self?.handler?(value)
+        inputSignal(UnsafeMutableRawPointer(pointer), "notify::selected") { [weak self] _ in
+            guard let self else { return }
+            self.handler?(self.selected)
         }
-        keep(box)
-        let callback: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void = { object, _, data in
-            MainActor.assumeIsolated {
-                guard let object, let data else { return }
-                let value = gtk_drop_down_get_selected(OpaquePointer(object))
-                let selected = value == UInt32.max ? -1 : Int(value)
-                Unmanaged<InputBox<@MainActor (Int) -> Void>>.fromOpaque(data).takeUnretainedValue().value(selected)
-            }
-        }
-        g_signal_connect_data(UnsafeMutableRawPointer(pointer), "notify::selected", unsafeBitCast(callback, to: GCallback.self), Unmanaged.passUnretained(box).toOpaque(), nil, GConnectFlags(0))
     }
 
     public var selected: Int {
@@ -86,11 +69,8 @@ open class Dropdown: Widget {
 
 @MainActor
 open class Popover: Widget {
-    private var childWidget: Widget?
-
     public init(content: Widget) {
         let pointer = gtk_popover_new()!
-        childWidget = content
         super.init(pointer)
         keep(content)
         gtk_popover_set_child(popoverPointer(pointer), content.pointer)
@@ -110,15 +90,7 @@ open class Popover: Widget {
 
     @discardableResult
     public func onClosed(_ handler: @escaping @MainActor () -> Void) -> Self {
-        let box = InputBox<@MainActor () -> Void>(handler)
-        keep(box)
-        let callback: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void = { _, data in
-            MainActor.assumeIsolated {
-                guard let data else { return }
-                Unmanaged<InputBox<@MainActor () -> Void>>.fromOpaque(data).takeUnretainedValue().value()
-            }
-        }
-        g_signal_connect_data(UnsafeMutableRawPointer(pointer), "closed", unsafeBitCast(callback, to: GCallback.self), Unmanaged.passUnretained(box).toOpaque(), nil, GConnectFlags(0))
+        inputSignal(UnsafeMutableRawPointer(pointer), "closed") { _ in handler() }
         return self
     }
 }
@@ -166,15 +138,9 @@ open class DateField: Widget {
         gtk_calendar_set_month(OpaquePointer(calendarPointer), Int32((components.month ?? 1) - 1))
         gtk_calendar_set_year(OpaquePointer(calendarPointer), Int32(components.year ?? 2000))
         updateLabel()
-        let box = InputBox<@MainActor () -> Void> { [weak self] in self?.dayChanged() }
-        keep(box)
-        let callback: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void = { _, data in
-            MainActor.assumeIsolated {
-                guard let data else { return }
-                Unmanaged<InputBox<@MainActor () -> Void>>.fromOpaque(data).takeUnretainedValue().value()
-            }
+        inputSignal(UnsafeMutableRawPointer(calendarPointer), "day-selected") { [weak self] _ in
+            self?.dayChanged()
         }
-        g_signal_connect_data(UnsafeMutableRawPointer(calendarPointer), "day-selected", unsafeBitCast(callback, to: GCallback.self), Unmanaged.passUnretained(box).toOpaque(), nil, GConnectFlags(0))
     }
 
     public var date: Date {

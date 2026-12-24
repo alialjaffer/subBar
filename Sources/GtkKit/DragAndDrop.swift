@@ -14,13 +14,9 @@ private func urlsFromFileList(_ list: OpaquePointer?) -> [URL] {
     var result: [URL] = []
     var node: UnsafeMutablePointer<GSList>? = files
     while let current = node {
-        if let data = current.pointee.data {
-            let file = OpaquePointer(data)
-            if let path = g_file_get_path(file) {
-                let value = String(cString: path)
-                g_free(path)
-                result.append(URL(fileURLWithPath: value))
-            }
+        if let data = current.pointee.data, let path = g_file_get_path(OpaquePointer(data)) {
+            result.append(URL(fileURLWithPath: String(cString: path)))
+            g_free(path)
         }
         node = current.pointee.next
     }
@@ -39,14 +35,11 @@ public extension Widget {
             gtk_drag_source_set_icon(source, paintable, 0, 0)
             g_object_unref(UnsafeMutableRawPointer(paintable))
         }
-        let providerBox = InputBox<String>(text)
-        keep(providerBox)
-        let prepare: @convention(c) (UnsafeMutableRawPointer?, Double, Double, UnsafeMutableRawPointer?) -> UnsafeMutablePointer<GdkContentProvider>? = { _, _, _, data in
-            guard let data else { return nil }
-            let box = Unmanaged<InputBox<String>>.fromOpaque(data).takeUnretainedValue()
-            return textContentProvider(box.value)
+        let sourcePointer = UnsafeMutableRawPointer(source)
+        inputSignal(sourcePointer, "prepare") { [text] returnValue in
+            guard let returnValue, let provider = textContentProvider(text) else { return }
+            g_value_take_object(returnValue.assumingMemoryBound(to: GValue.self), provider)
         }
-        g_signal_connect_data(UnsafeMutableRawPointer(source), "prepare", unsafeBitCast(prepare, to: GCallback.self), Unmanaged.passUnretained(providerBox).toOpaque(), nil, GConnectFlags(0))
         gtk_widget_add_controller(pointer, source)
         return self
     }
@@ -55,21 +48,12 @@ public extension Widget {
     @MainActor
     func dropTarget(accept: @escaping @MainActor (String) -> Void, onHover: (@MainActor (Bool) -> Void)? = nil) -> Self {
         let target = gtk_drop_target_new(g_type_from_name("gchararray"), GDK_ACTION_COPY)!
-        let dropBox = InputBox<@MainActor (String) -> Void>(accept)
-        keep(dropBox)
-        let drop: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Double, Double, UnsafeMutableRawPointer?) -> Int32 = { _, value, _, _, data in
-            MainActor.assumeIsolated {
-                guard let value, let data else { return }
-                let text = g_value_get_string(value.assumingMemoryBound(to: GValue.self)).map { String(cString: $0) }
-                if let text {
-                    let box = Unmanaged<InputBox<@MainActor (String) -> Void>>.fromOpaque(data).takeUnretainedValue()
-                    box.value(text)
-                }
-            }
-            return 1
+        let targetPointer = UnsafeMutableRawPointer(target)
+        inputSignal(targetPointer, "drop") { [accept] params in
+            guard let value = inputValue(params, 1), let text = g_value_get_string(value) else { return }
+            accept(String(cString: text))
         }
-        g_signal_connect_data(UnsafeMutableRawPointer(target), "drop", unsafeBitCast(drop, to: GCallback.self), Unmanaged.passUnretained(dropBox).toOpaque(), nil, GConnectFlags(0))
-        attachHover(UnsafeMutableRawPointer(target), onHover, to: self)
+        attachHover(targetPointer, onHover, to: self)
         gtk_widget_add_controller(pointer, target)
         return self
     }
@@ -78,20 +62,13 @@ public extension Widget {
     @MainActor
     func fileDropTarget(accept: @escaping @MainActor ([URL]) -> Void, onHover: (@MainActor (Bool) -> Void)? = nil) -> Self {
         let target = gtk_drop_target_new(gdk_file_list_get_type(), GDK_ACTION_COPY)!
-        let dropBox = InputBox<@MainActor ([URL]) -> Void>(accept)
-        keep(dropBox)
-        let drop: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Double, Double, UnsafeMutableRawPointer?) -> Int32 = { _, value, _, _, data in
-            MainActor.assumeIsolated {
-                guard let value, let data else { return }
-                let boxed = g_value_get_boxed(value.assumingMemoryBound(to: GValue.self))
-                let urls = urlsFromFileList(boxed.map { OpaquePointer($0) })
-                let box = Unmanaged<InputBox<@MainActor ([URL]) -> Void>>.fromOpaque(data).takeUnretainedValue()
-                box.value(urls)
-            }
-            return 1
+        let targetPointer = UnsafeMutableRawPointer(target)
+        inputSignal(targetPointer, "drop") { [accept] params in
+            guard let value = inputValue(params, 1) else { return }
+            let boxed = g_value_get_boxed(value)
+            accept(urlsFromFileList(boxed.map { OpaquePointer($0) }))
         }
-        g_signal_connect_data(UnsafeMutableRawPointer(target), "drop", unsafeBitCast(drop, to: GCallback.self), Unmanaged.passUnretained(dropBox).toOpaque(), nil, GConnectFlags(0))
-        attachHover(UnsafeMutableRawPointer(target), onHover, to: self)
+        attachHover(targetPointer, onHover, to: self)
         gtk_widget_add_controller(pointer, target)
         return self
     }
@@ -100,23 +77,13 @@ public extension Widget {
 @MainActor
 private func attachHover(_ target: UnsafeMutableRawPointer, _ onHover: (@MainActor (Bool) -> Void)?, to widget: Widget) {
     guard let onHover else { return }
-    let box = InputBox<@MainActor (Bool) -> Void>(onHover)
-    widget.keep(box)
-    let enter: @convention(c) (UnsafeMutableRawPointer?, Double, Double, UnsafeMutableRawPointer?) -> Int32 = { _, _, _, data in
-        MainActor.assumeIsolated {
-            guard let data else { return }
-            let box = Unmanaged<InputBox<@MainActor (Bool) -> Void>>.fromOpaque(data).takeUnretainedValue()
-            box.value(true)
+    inputSignal(target, "enter") { returnValue in
+        if let returnValue {
+            g_value_set_flags(returnValue.assumingMemoryBound(to: GValue.self), GDK_ACTION_COPY.rawValue)
         }
-        return Int32(GDK_ACTION_COPY.rawValue)
+        onHover(true)
     }
-    g_signal_connect_data(UnsafeMutableRawPointer(target), "enter", unsafeBitCast(enter, to: GCallback.self), Unmanaged.passUnretained(box).toOpaque(), nil, GConnectFlags(0))
-    let leave: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void = { _, data in
-        MainActor.assumeIsolated {
-            guard let data else { return }
-            let box = Unmanaged<InputBox<@MainActor (Bool) -> Void>>.fromOpaque(data).takeUnretainedValue()
-            box.value(false)
-        }
+    inputSignal(target, "leave") { _ in
+        onHover(false)
     }
-    g_signal_connect_data(UnsafeMutableRawPointer(target), "leave", unsafeBitCast(leave, to: GCallback.self), Unmanaged.passUnretained(box).toOpaque(), nil, GConnectFlags(0))
 }
