@@ -23,6 +23,14 @@ final class OverviewActions {
 
     var store: SubscriptionStore { context.store }
 
+    private var stripScrolledMonth: CalendarMonth?
+
+    func claimStripScroll() -> Bool {
+        guard stripScrolledMonth != model.month else { return false }
+        stripScrolledMonth = model.month
+        return true
+    }
+
     func togglePaid(_ charge: Charge) {
         pulse.mark(charge)
         store.togglePaid(charge, today: model.today)

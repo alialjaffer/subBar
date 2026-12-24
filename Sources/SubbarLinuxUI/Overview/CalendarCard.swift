@@ -1,3 +1,4 @@
+import CGtk
 import GtkKit
 import SubbarCore
 import SubbarLinuxStyle
@@ -64,8 +65,17 @@ private func stripBody(context: AppContext, actions: OverviewActions, charges: [
     }
     let items = charges.map { stripItem($0, context: context, actions: actions) }
     let row = Box(.horizontal, spacing: 6, children: items)
-        .margin(top: 0, leading: 0, bottom: 0, trailing: 0)
-    return ScrollArea(row, horizontal: true).sizeRequest(height: 92)
+    let area = ScrollArea(row, horizontal: true).sizeRequest(height: 92)
+    if let next = charges.firstIndex(where: { !$0.isPaid(today: actions.model.today) }) {
+        let target = items[next]
+        area.onAppear { [weak area, actions] in
+            area?.animate(duration: 0.1, onFrame: { _ in }, completion: { [weak area] in
+                guard let area, gtk_widget_get_mapped(area.pointer) != 0, actions.claimStripScroll() else { return }
+                area.scrollTo(target)
+            })
+        }
+    }
+    return area
 }
 
 @MainActor
