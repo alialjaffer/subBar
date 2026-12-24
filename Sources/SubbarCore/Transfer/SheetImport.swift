@@ -2,6 +2,7 @@ import Foundation
 
 public struct SheetImport: Equatable, Sendable {
     public let subscriptions: [Subscription]
+    public let addedWithoutApp: [UUID: String]
     public let addedCount: Int
     public let updatedCount: Int
     public let unchangedCount: Int
@@ -16,6 +17,7 @@ public struct SheetImport: Equatable, Sendable {
 
         var merged = existing
         var used: Set<UUID> = []
+        var withoutApp: [UUID: String] = [:]
         var added = 0, updated = 0, unchanged = 0
         for (index, fields) in rows.enumerated().dropFirst() where fields.contains(where: { !$0.trimmed.isEmpty }) {
             var values: [SubscriptionSheet.Column: String] = [:]
@@ -36,10 +38,12 @@ public struct SheetImport: Equatable, Sendable {
             } else {
                 added += 1
                 merged.append(subscription)
+                if subscription.appID == nil { withoutApp[subscription.id] = subscription.name }
             }
             used.insert(subscription.id)
         }
         subscriptions = merged
+        addedWithoutApp = withoutApp
         addedCount = added
         updatedCount = updated
         unchangedCount = unchanged

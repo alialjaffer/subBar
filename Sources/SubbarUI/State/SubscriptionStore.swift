@@ -74,8 +74,21 @@ public final class SubscriptionStore {
         if updated != subscriptions { commit(updated) }
     }
 
-    func apply(_ sheet: SheetImport) {
+    @discardableResult
+    func apply(_ sheet: SheetImport) -> Bool {
         commit(sheet.subscriptions)
+    }
+
+    func setApps(_ apps: [UUID: AppListing]) {
+        let updated = subscriptions.map { subscription in
+            guard let app = apps[subscription.id], subscription.appID == nil else { return subscription }
+            var filled = subscription
+            filled.appID = app.id
+            filled.category = subscription.category ?? SubscriptionCategory.suggested(
+                name: subscription.name, genre: app.genre, usage: subscription.usage)
+            return filled
+        }
+        if updated != subscriptions { commit(updated) }
     }
 
     func delete(_ id: Subscription.ID) {

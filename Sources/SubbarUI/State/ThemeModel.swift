@@ -94,8 +94,20 @@ public final class ThemeModel {
         FilePanels.open(.json, message: "Choose a Subbar theme file") { [weak self] in self?.add(from: $0) }
     }
 
+    func fileToShare(_ theme: Theme) -> URL? {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let file = folder.appending(path: Self.shareName(of: theme))
+        var isWritten = false
+        perform {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try library.export(theme, to: file)
+            isWritten = true
+        }
+        return isWritten ? file : nil
+    }
+
     func export(_ theme: Theme) {
-        FilePanels.save(.json, name: theme.name.replacing("/", with: "-") + ".json") { [weak self] file in
+        FilePanels.save(.json, name: Self.shareName(of: theme)) { [weak self] file in
             self?.perform { try self?.library.export(theme, to: file) }
         }
     }
@@ -111,6 +123,10 @@ public final class ThemeModel {
 
     func remove(_ theme: Theme) {
         perform { try library.remove(theme) }
+    }
+
+    private static func shareName(of theme: Theme) -> String {
+        theme.name.replacing("/", with: "-") + ".json"
     }
 
     private static func compressedPicture(at file: URL) -> Data? {

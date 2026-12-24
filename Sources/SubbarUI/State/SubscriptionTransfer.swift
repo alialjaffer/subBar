@@ -5,6 +5,7 @@ import SubbarCore
 struct SubscriptionTransfer {
     let store: SubscriptionStore
     let currency: CurrencyModel
+    let finder: AppFinder
 
     func exportFile() {
         FilePanels.save(.commaSeparatedText, name: "Subbar subscriptions.csv") { file in
@@ -25,9 +26,17 @@ struct SubscriptionTransfer {
                     explain("Nothing to import", "Everything in this file is already in Subbar.")
                     return
                 }
-                if confirm(sheet) { store.apply(sheet) }
+                if confirm(sheet), store.apply(sheet) { findApps(for: sheet.addedWithoutApp) }
             } catch {
                 explain("The file was not imported", error.localizedDescription)
+            }
+        }
+    }
+
+    private func findApps(for names: [UUID: String]) {
+        Task {
+            await finder.find(Set(names.values)) { found in
+                await store.setApps(names.compactMapValues { found[$0] })
             }
         }
     }

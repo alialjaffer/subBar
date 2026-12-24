@@ -104,7 +104,10 @@ public struct PanelView: View {
         switch sidePanel {
         case nil: EmptyView()
         case .settings:
-            SettingsPanel(transfer: SubscriptionTransfer(store: store, currency: currency), onClose: closeSidePanel)
+            SettingsPanel(
+                transfer: SubscriptionTransfer(
+                    store: store, currency: currency, finder: AppFinder(catalog: icons.catalog)),
+                onClose: closeSidePanel)
                 .background { SidePanelBackground() }
                 .transition(.move(edge: .leading))
         case .themes:

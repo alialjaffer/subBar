@@ -49,10 +49,12 @@ struct ThemeSidebar: View {
             .buttonStyle(PrimaryButtonStyle())
             HStack(spacing: 6) {
                 Button("Add…", action: model.chooseThemeFile).help("Add a theme file")
-                Button("Export…") {
+                ShareButton(label: "Share…") {
+                    model.selected.flatMap(model.fileToShare)
+                } onSave: {
                     if let theme = model.selected { model.export(theme) }
                 }
-                .help("Save this theme as a file to share")
+                .help("Send this theme to somebody, or save it as a file")
             }
             .buttonStyle(PillButtonStyle())
         }
@@ -102,7 +104,7 @@ private struct ThemeSwatch: View {
             onHover(isInside)
         }
         .contextMenu {
-            Button("Export…", action: onExport)
+            Button("Save as File…", action: onExport)
             if let onRemove {
                 Button("Show in Finder", action: onShowFile)
                 Button("Remove theme", role: .destructive, action: onRemove)

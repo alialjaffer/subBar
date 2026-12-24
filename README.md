@@ -31,7 +31,7 @@ name,price,first payment
 Netflix,15.49,2022-05-03
 ```
 
-Export once to see the other columns. Dates look like `2026-12-31`, and prices use a point for decimals. Importing adds new rows, changes the subscriptions whose `id` is in the file, and deletes nothing. Subbar shows you the counts first.
+Subbar looks up the icons by name. If an icon is missing or wrong, add an `app id` column with the number at the end of the App Store link. Export once to see the other columns. Dates look like `2026-12-31`, and prices use a point for decimals. Importing adds new rows, changes the subscriptions whose `id` is in the file, and deletes nothing. Subbar shows you the counts first.
 
 ## AI limits
 
@@ -67,7 +67,7 @@ Click the palette at the top of the panel to open the list, and point at a theme
 
 ![The theme editor with a color picker open beside the panel](docs/screenshots/customize.webp)
 
-To share a theme, select it and click **Export…**. To use a theme from somebody else, click **Add…** and choose the file, or drop it on the list. Themes are JSON files, and a picture in the background travels with them. If a theme uses a font that you do not have, Subbar uses the system font instead.
+To share a theme, select it and click **Share…**, which opens the Share menu of your Mac. **Save as File…** is in there too. To use a theme from somebody else, click **Add…** and choose the file, or drop it on the list. Themes are JSON files, and a picture in the background travels with them. If a theme uses a font that you do not have, Subbar uses the system font instead.
 
 Turn on **Subscription icons follow theme** to redraw the app icons in the colors of the theme.
 
@@ -75,7 +75,7 @@ Turn on **Subscription icons follow theme** to redraw the app icons in the color
 
 Subbar has no account and no analytics. Subscriptions are stored in `~/Library/Application Support/Subbar`, and API keys are stored in your keychain.
 
-When you add a subscription, the name you type goes to the App Store search. Subbar also asks the App Store for the genre of apps that have no category yet. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. The daily check for updates contacts the repository you cloned from. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
+When you add a subscription, the name you type goes to the App Store search, and so do names from an imported file that have no `app id`. Subbar also asks the App Store for the genre of apps that have no category yet. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. The daily check for updates contacts the repository you cloned from. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
 
 ## Install it
 

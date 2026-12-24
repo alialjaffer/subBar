@@ -79,10 +79,7 @@ struct SubscriptionDraft {
 
     mutating func suggest(from results: [AppListing]) {
         guard !hasChosenIcon else { return }
-        let provider = UsageProvider.matching(name)
-        setIcon(results.first { listing in
-            provider.map { $0.profile.appID == listing.id } ?? listing.isExactMatch(for: name)
-        })
+        setIcon(results.bestMatch(for: name))
     }
 
     mutating func choose(_ usage: UsageProvider?) {
