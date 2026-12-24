@@ -30,7 +30,7 @@ private func configureEntry(
     placeholder: String,
     secure: Bool
 ) -> OpaquePointer {
-    let entry = unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkEntry>.self)
+    let entry = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkEntry.self)
     if !placeholder.isEmpty {
         placeholder.withCString { gtk_entry_set_placeholder_text(entry, $0) }
     }
@@ -101,7 +101,7 @@ public final class Entry: Widget {
 
     @discardableResult
     public func placeholder(_ text: String) -> Self {
-        let entry = unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkEntry>.self)
+        let entry = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkEntry.self)
         text.withCString { gtk_entry_set_placeholder_text(entry, $0) }
         return self
     }
@@ -174,7 +174,7 @@ public final class SecureEntry: Widget {
 
     @discardableResult
     public func placeholder(_ text: String) -> Self {
-        let entry = unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkEntry>.self)
+        let entry = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkEntry.self)
         text.withCString { gtk_entry_set_placeholder_text(entry, $0) }
         return self
     }
@@ -218,7 +218,7 @@ public final class TextArea: Widget {
     }
 
     private var textView: UnsafeMutablePointer<GtkTextView> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkTextView>.self)
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkTextView.self)
     }
 
     private var buffer: UnsafeMutablePointer<GtkTextBuffer> {
@@ -331,7 +331,7 @@ public final class Slider: Widget {
     }
 
     private var range: UnsafeMutablePointer<GtkRange> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkRange>.self)
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkRange.self)
     }
 
     public var value: Double {

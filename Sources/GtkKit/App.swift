@@ -4,6 +4,7 @@ import CGtk
 public final class Application {
     nonisolated(unsafe) private let pointer: UnsafeMutablePointer<GtkApplication>
     private var activateHandler: (@MainActor () -> Void)?
+    private var windows: [Window] = []
 
     public init(id: String) {
         pointer = id.withCString { gtk_application_new($0, GApplicationFlags(rawValue: 0)) }!
@@ -17,11 +18,19 @@ public final class Application {
     }
 
     private var appPointer: UnsafeMutablePointer<GApplication> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GApplication>.self)
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GApplication.self)
     }
 
     public func onActivate(_ handler: @escaping @MainActor () -> Void) {
         activateHandler = handler
+    }
+
+    public func add(_ window: Window) {
+        windows.append(window)
+        gtk_application_add_window(pointer, window.gtkWindow)
+        window.onDestroy = { [weak self, weak window] in
+            self?.windows.removeAll { $0 === window }
+        }
     }
 
     @discardableResult
@@ -47,11 +56,11 @@ public final class Application {
 public final class Window: Widget {
     public init(title: String = "") {
         super.init(gtk_window_new()!)
-        title.withCString { gtk_window_set_title(unsafePointer, $0) }
-        gtk_window_set_hide_on_close(unsafePointer, 1)
+        title.withCString { gtk_window_set_title(gtkWindow, $0) }
+        gtk_window_set_hide_on_close(gtkWindow, 1)
         onSignal("notify::is-active") { [weak self] in
             guard let self else { return }
-            self.focusHandler?(gtk_window_is_active(self.unsafePointer) != 0)
+            self.focusHandler?(gtk_window_is_active(self.gtkWindow) != 0)
         }
         onSignal("map") { [weak self] in
             self?.visibilityHandler?(true)
@@ -61,46 +70,51 @@ public final class Window: Widget {
         }
     }
 
-    private var unsafePointer: UnsafeMutablePointer<GtkWindow> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkWindow>.self)
+    var gtkWindow: UnsafeMutablePointer<GtkWindow> {
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkWindow.self)
     }
 
     private var focusHandler: (@MainActor (Bool) -> Void)?
     private var visibilityHandler: (@MainActor (Bool) -> Void)?
+    var onDestroy: (@MainActor () -> Void)?
 
     @discardableResult
     public func content(_ child: Widget) -> Self {
-        gtk_window_set_child(unsafePointer, child.pointer)
+        if let old = gtk_window_get_child(gtkWindow) {
+            disownChild(old, from: pointer)
+        }
+        adopt(child)
+        gtk_window_set_child(gtkWindow, child.pointer)
         return self
     }
 
     @discardableResult
     public func title(_ title: String) -> Self {
-        title.withCString { gtk_window_set_title(unsafePointer, $0) }
+        title.withCString { gtk_window_set_title(gtkWindow, $0) }
         return self
     }
 
     @discardableResult
     public func defaultSize(width: Int, height: Int) -> Self {
-        gtk_window_set_default_size(unsafePointer, Int32(width), Int32(height))
+        gtk_window_set_default_size(gtkWindow, Int32(width), Int32(height))
         return self
     }
 
     @discardableResult
     public func resizable(_ value: Bool = true) -> Self {
-        gtk_window_set_resizable(unsafePointer, value ? 1 : 0)
+        gtk_window_set_resizable(gtkWindow, value ? 1 : 0)
         return self
     }
 
     @discardableResult
     public func decorated(_ value: Bool = true) -> Self {
-        gtk_window_set_decorated(unsafePointer, value ? 1 : 0)
+        gtk_window_set_decorated(gtkWindow, value ? 1 : 0)
         return self
     }
 
     @discardableResult
     public func hideOnClose(_ value: Bool = true) -> Self {
-        gtk_window_set_hide_on_close(unsafePointer, value ? 1 : 0)
+        gtk_window_set_hide_on_close(gtkWindow, value ? 1 : 0)
         return self
     }
 
@@ -117,7 +131,7 @@ public final class Window: Widget {
     }
 
     public func present() {
-        gtk_window_present(unsafePointer)
+        gtk_window_present(gtkWindow)
     }
 
     public func hide() {
@@ -125,6 +139,13 @@ public final class Window: Widget {
     }
 
     public func close() {
-        gtk_window_close(unsafePointer)
+        gtk_window_close(gtkWindow)
+    }
+
+    public func destroy() {
+        let callback = onDestroy
+        onDestroy = nil
+        gtk_window_destroy(gtkWindow)
+        callback?()
     }
 }

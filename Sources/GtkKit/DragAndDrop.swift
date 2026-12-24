@@ -30,7 +30,7 @@ public extension Widget {
         let source = gtk_drag_source_new()!
         gtk_drag_source_set_actions(source, GDK_ACTION_COPY)
         if let preview {
-            keep(preview)
+            adopt(preview)
             let paintable = gtk_widget_paintable_new(preview.pointer)
             gtk_drag_source_set_icon(source, paintable, 0, 0)
             g_object_unref(UnsafeMutableRawPointer(paintable))
