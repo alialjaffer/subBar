@@ -20,7 +20,7 @@ struct ThemeSidebar: View {
                 IconButton(label: "Close themes", systemImage: "xmark", action: onClose)
             }
             ScrollView {
-                VStack(spacing: 10) {
+                VStack(spacing: 2) {
                     ForEach(model.themes) { theme in
                         ThemeSwatch(
                             theme: theme, isSelected: theme.id == model.selected?.id,
@@ -30,9 +30,9 @@ struct ThemeSidebar: View {
                             onShowFile: { model.showInFinder(theme) })
                     }
                 }
-                .padding(1)
             }
             .scrollIndicators(.never)
+            .padding(.horizontal, -6)
             if let message = model.errorMessage {
                 Text(message)
                     .themedText(size: 11)
@@ -66,6 +66,7 @@ private struct ThemeSwatch: View {
     let onRemove: (() -> Void)?
     let onShowFile: () -> Void
 
+    @State private var isHovered = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.palette) private var palette
 
@@ -81,10 +82,16 @@ private struct ThemeSwatch: View {
                     .foregroundStyle(isSelected ? palette.text : palette.secondaryText)
                     .lineLimit(1)
             }
+            .padding(6)
+            .background(palette.control.opacity(isHovered ? 1 : 0), in: palette.shape(14))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .onHover(perform: onHover)
+        .buttonStyle(PressableStyle(scale: 0.97))
+        .animation(Motion.fade, value: isHovered)
+        .onHover { isInside in
+            isHovered = isInside
+            onHover(isInside)
+        }
         .contextMenu {
             if let onRemove {
                 Button("Show in Finder", action: onShowFile)

@@ -3,11 +3,14 @@ import SubbarDesign
 import SwiftUI
 
 struct CalendarDrawer: View {
+    private static let gridHeight = CGFloat(CalendarMonth.maximumWeeks) * 30
+
     let selection: CalendarDay
     let minimum: CalendarDay?
     let onPick: (CalendarDay) -> Void
 
     @State private var month: CalendarMonth
+    @State private var isPickingMonth = false
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
     @Environment(\.palette) private var palette
 
@@ -19,22 +22,60 @@ struct CalendarDrawer: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
-            HStack {
-                Text("\(month.name) \(String(month.year))").themedText(size: 13, weight: .semibold)
-                Spacer()
+        VStack(spacing: 6) {
+            header
+            Group {
+                if isPickingMonth {
+                    MonthYearPicker(selection: month) { picked in
+                        month = picked
+                        isPickingMonth = false
+                    }
+                } else {
+                    days
+                }
+            }
+            .frame(height: Self.gridHeight, alignment: .top)
+            .transition(.opacity)
+        }
+        .padding(10)
+        .background(palette.card, in: palette.shape(11))
+        .overlay(palette.shape(11).strokeBorder(palette.border, lineWidth: 1))
+        .animation(Motion.quick, value: isPickingMonth)
+    }
+
+    private var header: some View {
+        HStack {
+            Button { isPickingMonth.toggle() } label: {
+                HStack(spacing: 5) {
+                    Text("\(month.name) \(String(month.year))").themedText(size: 13, weight: .semibold)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(palette.secondaryText)
+                        .rotationEffect(.degrees(isPickingMonth ? 180 : 0))
+                }
+                .padding(.horizontal, 9)
+                .frame(height: 28)
+                .background(palette.control, in: palette.shape(8))
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityHint("Choose a month and year")
+            Spacer()
+            if !isPickingMonth {
                 IconButton(label: "Previous month", systemImage: "chevron.left") { month = month.adding(months: -1) }
                 IconButton(label: "Next month", systemImage: "chevron.right") { month = month.adding(months: 1) }
             }
+        }
+        .frame(height: 30)
+    }
+
+    private var days: some View {
+        VStack(spacing: 4) {
             ForEach(month.weeks(startingOn: firstWeekday), id: \.first) { week in
                 HStack(spacing: 0) {
                     ForEach(week, id: \.self, content: cell)
                 }
             }
         }
-        .padding(10)
-        .background(palette.card, in: palette.shape(11))
-        .overlay(palette.shape(11).strokeBorder(palette.border, lineWidth: 1))
     }
 
     private func cell(_ day: CalendarDay) -> some View {

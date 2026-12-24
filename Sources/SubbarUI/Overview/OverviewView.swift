@@ -20,6 +20,7 @@ struct OverviewView: View {
                 IconButton(label: "Add subscription", systemImage: "plus") { navigate(.adding(model.today)) }
                 IconButton(label: "Themes", systemImage: "paintpalette", action: { onToggle(.themes) })
             } trailing: {
+                IconButton(label: "Statistics", systemImage: "chart.bar.xaxis") { navigate(.statistics) }
                 IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
                 IconButton(label: "Settings", systemImage: "gearshape") { onToggle(.settings) }
             }

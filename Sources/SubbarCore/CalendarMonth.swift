@@ -1,6 +1,8 @@
 import Foundation
 
 public struct CalendarMonth: Hashable, Comparable, Sendable {
+    public static let maximumWeeks = 6
+
     public let year: Int
     public let month: Int
 
@@ -13,7 +15,13 @@ public struct CalendarMonth: Hashable, Comparable, Sendable {
     public var lastDay: CalendarDay { CalendarDay(year: year, month: month, day: dayCount) }
 
     public var dayCount: Int {
-        Calendar.utcGregorian.range(of: .day, in: .month, for: firstDay.date(timeZone: .gmt))!.count
+        switch month {
+        case 2:
+            let isLeap = year.isMultiple(of: 4) && (!year.isMultiple(of: 100) || year.isMultiple(of: 400))
+            return isLeap ? 29 : 28
+        case 4, 6, 9, 11: return 30
+        default: return 31
+        }
     }
 
     public func adding(months: Int) -> CalendarMonth {

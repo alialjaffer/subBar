@@ -31,6 +31,8 @@ struct MonthGrid: View {
         chargesByDay = Dictionary(grouping: charges, by: \.day)
     }
 
+    private static let height = CGFloat(CalendarMonth.maximumWeeks) * 36
+
     var body: some View {
         VStack(spacing: 0) {
             ForEach(weeks, id: \.first) { week in
@@ -50,6 +52,7 @@ struct MonthGrid: View {
                 }
             }
         }
+        .frame(height: Self.height)
     }
 
     private func select(_ day: CalendarDay) {
@@ -104,8 +107,7 @@ private struct DayCell: View {
             }
         }
         .animation(Motion.pop, value: charges.map(\.id))
-        .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(isTargeted ? palette.border : .clear, in: palette.shape(10))
         .contentShape(.rect)
         .dropDestination(for: ChargeDrag.self) { drags, _ in
@@ -130,7 +132,9 @@ private struct DayCell: View {
             .themedText(size: 13, weight: .medium)
             .foregroundStyle(isToday ? palette.accentText : isInMonth ? palette.text : palette.mutedText.opacity(0.55))
             .frame(width: 26, height: 26)
-            .background(isToday ? palette.accent : isHovered ? palette.control : .clear, in: palette.shape(13))
+            .background(palette.control.opacity(isHovered && !isToday ? 1 : 0), in: palette.shape(13))
+            .background(isToday ? palette.accent : .clear, in: palette.shape(13))
+            .animation(Motion.fade, value: isHovered)
     }
 
     private var chargeDay: some View {
@@ -144,6 +148,7 @@ private struct DayCell: View {
                 .rotationEffect(.degrees(-palette.style.iconTilt))
                 .shadow(color: .black.opacity(0.14), radius: 3, y: 1.5)
         }
+        .paidAnimation(isPaid: isPaid)
         .overlay(alignment: .bottomTrailing) { dayBadge.offset(x: 6, y: 4) }
         .scaleEffect(isHovered || isSelected ? 1.12 : 1)
         .animation(.spring(duration: 0.2, bounce: 0.35), value: isHovered || isSelected)

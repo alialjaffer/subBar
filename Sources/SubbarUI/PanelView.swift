@@ -7,6 +7,7 @@ public struct PanelView: View {
         case adding(CalendarDay)
         case editor(Subscription)
         case all
+        case statistics
     }
 
     enum SidePanel {
@@ -136,7 +137,7 @@ public struct PanelView: View {
             if direction == .left, closesOnOutsideClick { closeSidePanel() }
         case (nil, .overview):
             overview.show(overview.month.adding(months: direction == .left ? 1 : -1))
-        case (nil, .all):
+        case (nil, .all), (nil, .statistics):
             if direction == .right { screen = .overview }
         case (nil, .adding), (nil, .editor):
             if direction == .right, !hasUnsavedSubscription { screen = .overview }
@@ -161,6 +162,13 @@ public struct PanelView: View {
                 today: overview.today,
                 onEdit: { screen = .editor($0) },
                 onAdd: { screen = .adding(overview.today) },
+                onClose: { screen = .overview })
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+        case .statistics:
+            StatisticsView(
+                subscriptions: store.subscriptions,
+                today: overview.today,
+                onEdit: { screen = .editor($0) },
                 onClose: { screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         }

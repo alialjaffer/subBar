@@ -58,6 +58,22 @@ public final class SubscriptionStore {
         commit(subscriptions.map { $0.id == subscription.id ? subscription : $0 })
     }
 
+    var uncategorizedApps: Set<Int> {
+        Set(subscriptions.filter { $0.category == nil }.compactMap(\.appID))
+    }
+
+    func fillCategories(from listings: [AppListing]) {
+        let genres = Dictionary(listings.map { ($0.id, $0.genre) }) { first, _ in first }
+        let updated = subscriptions.map { subscription in
+            guard subscription.category == nil else { return subscription }
+            var filled = subscription
+            filled.category = SubscriptionCategory.suggested(
+                name: subscription.name, genre: subscription.appID.flatMap { genres[$0] ?? nil }, usage: subscription.usage)
+            return filled
+        }
+        if updated != subscriptions { commit(updated) }
+    }
+
     func delete(_ id: Subscription.ID) {
         guard commit(subscriptions.filter { $0.id != id }) else { return }
         updateSecret { try secrets.delete(id) }

@@ -17,13 +17,18 @@ struct CalendarCard: View {
     var body: some View {
         VStack(spacing: 10) {
             monthBar
-            weekdayRow
-            MonthGrid(
-                model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit,
-                onTogglePaid: onTogglePaid, onAdd: onAdd,
-                onDrop: onDrop)
-                .id(model.month)
-                .transition(pageTransition)
+            if palette.style.calendar == .strip {
+                ChargeStrip(model: model, charges: charges, onEdit: onEdit, onTogglePaid: onTogglePaid)
+                    .id(model.month)
+                    .transition(pageTransition)
+            } else {
+                weekdayRow
+                MonthGrid(
+                    model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit,
+                    onTogglePaid: onTogglePaid, onAdd: onAdd, onDrop: onDrop)
+                    .id(model.month)
+                    .transition(pageTransition)
+            }
         }
         .padding(.horizontal, 14)
         .padding(.top, hasRings ? 20 : 12)

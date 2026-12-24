@@ -5,12 +5,14 @@ public struct AppListing: Identifiable, Hashable, Sendable {
     public let title: String
     public let seller: String
     public let artwork: URL
+    public let genre: String?
 
-    public init(id: Int, title: String, seller: String, artwork: URL) {
+    public init(id: Int, title: String, seller: String, artwork: URL, genre: String? = nil) {
         self.id = id
         self.title = title
         self.seller = seller
         self.artwork = artwork
+        self.genre = genre
     }
 
     public var brandName: String {

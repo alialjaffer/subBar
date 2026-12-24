@@ -56,6 +56,7 @@ struct AppStoreResponse: Decodable {
         let trackName: String
         let sellerName: String
         let artworkUrl512: URL
+        let primaryGenreName: String?
     }
 
     let results: [Item]
@@ -66,7 +67,8 @@ struct AppStoreResponse: Decodable {
                 id: item.trackId,
                 title: item.trackName,
                 seller: item.sellerName,
-                artwork: item.artworkUrl512.deletingLastPathComponent().appending(path: "256x256bb.png"))
+                artwork: item.artworkUrl512.deletingLastPathComponent().appending(path: "256x256bb.png"),
+                genre: item.primaryGenreName)
         }
     }
 }

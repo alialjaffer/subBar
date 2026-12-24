@@ -87,7 +87,7 @@ struct ThemeEditor: View {
 
     private var calendar: some View {
         section("Calendar") {
-            choice("Page", [(.notebook, "Notebook"), (.panel, "Flat")], $draft.content.style.calendar)
+            choice("Page", [(.notebook, "Notebook"), (.panel, "Flat"), (.strip, "Minimal")], $draft.content.style.calendar)
             if draft.content.style.calendar == .notebook {
                 choice("Rings", [(.metal, "Wire"), (.none, "None")], $draft.content.style.rings)
             }

@@ -6,7 +6,9 @@ Subbar is a macOS menu bar app that puts your subscriptions on a calendar and sh
 
 Click the calendar icon in the menu bar, and click **+** to add a subscription. Subbar finds the icon in the App Store when you type a name. If you want the icon of a different app, open **More details** and search for it there.
 
-Click an icon on the calendar to mark it as paid, and click it again to undo that. Right-click it to edit the subscription, or click an empty day to add one there. You can drag an icon to another day to change its billing date, and Subbar asks you to confirm before it moves anything. Charges get a tick by themselves once their day has passed, and the total at the top counts down to what is still to pay. When a month is fully paid, you get a smiley. Swipe left or right with two fingers to change the month, and swipe right to go back from any other screen. The list button at the top shows every plan you have and what the next 12 months will cost.
+Click an icon on the calendar to mark it as paid, and click it again to undo that. Right-click it to edit the subscription, or click an empty day to add one there. You can drag an icon to another day to change its billing date, and Subbar asks you to confirm before it moves anything. Charges get a tick by themselves once their day has passed, and the total at the top counts down to what is still to pay. When a month is fully paid, it says so. Swipe left or right with two fingers to change the month, and swipe right to go back from any other screen. The list button at the top shows every plan you have and what the next 12 months will cost. The chart button shows what you have paid so far, and which plans and categories cost the most.
+
+Subbar picks a category for each subscription from its name, its AI service or its App Store genre. You can choose another one under **More details**. What you have paid so far is worked out from the start date and the current price, so earlier price changes are not included.
 
 Two subscriptions to the same app can look identical on the calendar. Give each one a label of up to three characters under **More details**, and the label appears on its icon. If a plan stops on a known date, as instalments do, turn on **End date?** and pick the last day.
 
@@ -38,7 +40,7 @@ To connect Claude, Subbar adds a `statusLine` entry to the `settings.json` file 
 
 Subbar has a soft pastel theme of its own, with a day and a night version. It also has a paper notebook, and five more that use the colors of [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Solarized](https://github.com/altercation/solarized).
 
-Click the palette at the top of the panel to open the list, and point at a theme to try it on. Click **Customize** to change it. You can set every color, use any font on your Mac, change the shapes and the binding rings, and put a gradient, soft washes of color or your own picture behind the panel. The panel shows each change while you work, and tells you if text becomes hard to read.
+Click the palette at the top of the panel to open the list, and point at a theme to try it on. Click **Customize** to change it. You can set every color, use any font on your Mac, change the shapes and the binding rings, swap the calendar for a single row of the days that have charges, and put a gradient, soft washes of color or your own picture behind the panel. The panel shows each change while you work, and tells you if text becomes hard to read.
 
 Your themes are saved as JSON files. To share one, right-click it and choose **Show in Finder**. To use a theme from somebody else, click **Add theme…**. If it uses a font that you do not have, Subbar uses the system font instead.
 
@@ -48,7 +50,7 @@ Turn on **Subscription icons follow theme** to redraw the app icons in the color
 
 Subbar has no account and no analytics. Subscriptions are stored in `~/Library/Application Support/Subbar`, and API keys are stored in your keychain.
 
-When you add a subscription, the name you type goes to the App Store search. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
+When you add a subscription, the name you type goes to the App Store search. Subbar also asks the App Store for the genre of apps that have no category yet. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
 
 ## Install it
 

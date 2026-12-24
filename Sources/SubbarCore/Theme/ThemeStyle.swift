@@ -1,7 +1,7 @@
 import Foundation
 
 public struct ThemeStyle: Codable, Hashable, Sendable {
-    public enum Calendar: String, Codable, CaseIterable, Sendable { case notebook, panel }
+    public enum Calendar: String, Codable, CaseIterable, Sendable { case notebook, panel, strip }
     public enum Rings: String, Codable, CaseIterable, Sendable { case metal, none }
     public enum Buttons: String, Codable, CaseIterable, Sendable { case rounded, pill }
     public enum Backdrop: String, Codable, CaseIterable, Sendable { case none, gradient, wash, picture }

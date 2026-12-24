@@ -12,6 +12,13 @@ struct DetailsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            LabeledContent("Category") {
+                ChipFlow {
+                    ForEach(SubscriptionCategory.allCases, id: \.self) { category in
+                        Chip(label: category.label, isSelected: draft.category == category) { draft.choose(category) }
+                    }
+                }
+            }
             LabeledContent("AI limits") {
                 ChipFlow {
                     Chip(label: "None", isSelected: draft.usage == nil) { draft.choose(UsageProvider?.none) }

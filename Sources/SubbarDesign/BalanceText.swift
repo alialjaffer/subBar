@@ -24,10 +24,11 @@ package struct MonthBalanceText: View {
     package var body: some View {
         VStack(alignment: alignment, spacing: 2) {
             if balance.isFullyPaid {
-                Text("😊")
-                    .font(.system(size: size))
+                Text("All paid! 😊")
+                    .themedTitle(size: size * 0.8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .frame(height: size * 1.25)
-                    .accessibilityHidden(true)
                     .transition(.scale(scale: 0.3).combined(with: .opacity))
             } else {
                 Text(money(balance.remaining.amount))

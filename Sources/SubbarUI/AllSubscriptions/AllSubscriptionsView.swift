@@ -60,6 +60,7 @@ private struct YearSummary: View {
     let forecast: YearForecast
 
     @State private var hovered: CalendarMonth?
+    @State private var chartWidth: CGFloat = 0
     @Environment(CurrencyModel.self) private var currency
     @Environment(\.palette) private var palette
 
@@ -79,6 +80,14 @@ private struct YearSummary: View {
                 ForEach(forecast.months, content: bar)
             }
             .frame(height: 104, alignment: .bottom)
+            .contentShape(.rect)
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { chartWidth = $0 }
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let point): hovered = month(at: point.x)
+                case .ended: hovered = nil
+                }
+            }
         }
     }
 
@@ -99,11 +108,15 @@ private struct YearSummary: View {
                 .foregroundStyle(isMarked ? palette.text : palette.mutedText)
         }
         .frame(maxWidth: .infinity)
-        .contentShape(.rect)
-        .onHover { hovered = $0 ? month.month : nil }
         .animation(Motion.quick, value: isMarked)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(month.month.name), \(money(month.amount))")
+    }
+
+    private func month(at x: CGFloat) -> CalendarMonth? {
+        guard chartWidth > 0, !forecast.months.isEmpty else { return nil }
+        let index = Int(x / chartWidth * CGFloat(forecast.months.count))
+        return forecast.months[min(max(index, 0), forecast.months.count - 1)].month
     }
 
     private func money(_ amount: Decimal) -> String {

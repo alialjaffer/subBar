@@ -14,7 +14,7 @@ struct SubscriptionRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            SubscriptionIcon(subscription, size: 30)
+            SubscriptionIcon(subscription, size: 30).paidAnimation(isPaid: isPaid ?? false)
             VStack(alignment: .leading, spacing: 1) {
                 Text(subscription.name)
                     .themedText(size: 13, weight: .semibold)
@@ -36,7 +36,8 @@ struct SubscriptionRow: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 42)
-        .background(isHovered ? palette.control : .clear, in: palette.shape(10))
+        .background(palette.control.opacity(isHovered ? 1 : 0), in: palette.shape(10))
+        .animation(Motion.fade, value: isHovered)
         .contentShape(.rect)
         .onHover { isHovered = $0 }
     }

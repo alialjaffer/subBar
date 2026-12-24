@@ -3,6 +3,7 @@ import SwiftUI
 
 enum Motion {
     static let quick = Animation.spring(duration: 0.22, bounce: 0.2)
+    static let fade = Animation.easeInOut(duration: 0.18)
     static let pop = Animation.spring(duration: 0.38, bounce: 0.45)
 }
 

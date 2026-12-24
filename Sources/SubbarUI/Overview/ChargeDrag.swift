@@ -26,12 +26,18 @@ extension View {
     func chargeControl(
         _ charge: Charge, label: String, onClick: @escaping () -> Void, onEdit: @escaping () -> Void
     ) -> some View {
+        draggable(ChargeDrag(charge)) {
+            SubscriptionDragPreview(name: charge.subscription.name)
+        }
+        .chargeClicks(label: label, onClick: onClick, onEdit: onEdit)
+    }
+
+    func chargeClicks(
+        label: String, onClick: @escaping () -> Void, onEdit: @escaping () -> Void
+    ) -> some View {
         contentShape(.rect)
             .onTapGesture(perform: onClick)
             .onRightClick(perform: onEdit)
-            .draggable(ChargeDrag(charge)) {
-                SubscriptionDragPreview(name: charge.subscription.name)
-            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)

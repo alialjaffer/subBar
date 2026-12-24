@@ -20,11 +20,13 @@ struct SubscriptionDraft {
     private(set) var appID: Int?
     private(set) var listing: AppListing?
     private(set) var usage: UsageProvider?
+    private(set) var category: SubscriptionCategory?
 
     private let original: Subscription?
     private let id: UUID
     private var hasChosenIcon: Bool
     private var hasChosenUsage: Bool
+    private var hasChosenCategory: Bool
 
     init(_ subscription: Subscription?, day: CalendarDay, mainCurrency: String) {
         original = subscription
@@ -43,6 +45,8 @@ struct SubscriptionDraft {
         usage = subscription?.usage
         hasChosenIcon = subscription != nil
         hasChosenUsage = subscription != nil
+        category = subscription?.category
+        hasChosenCategory = subscription?.category != nil
     }
 
     var usageAccount: UsageAccount? {
@@ -57,6 +61,7 @@ struct SubscriptionDraft {
             endDate: hasEndDate ? CalendarDay(endDate) : nil, appID: appID, usage: usage,
             toolLocation: usageAccount?.location)
         subscription.paymentMarks = original?.paymentMarks ?? []
+        subscription.category = category
         return subscription
     }
 
@@ -85,7 +90,18 @@ struct SubscriptionDraft {
         setUsage(usage)
     }
 
+    mutating func choose(_ category: SubscriptionCategory) {
+        hasChosenCategory = true
+        self.category = category
+    }
+
+    private mutating func suggestCategory() {
+        guard !hasChosenCategory else { return }
+        category = SubscriptionCategory.suggested(name: name, genre: listing?.genre, usage: usage)
+    }
+
     mutating func suggestUsage() {
+        defer { suggestCategory() }
         guard !hasChosenUsage else { return }
         setUsage(UsageProvider.matching(name))
     }
@@ -100,6 +116,7 @@ struct SubscriptionDraft {
     private mutating func setIcon(_ listing: AppListing?) {
         self.listing = listing
         appID = listing?.id
+        suggestCategory()
     }
 }
 
