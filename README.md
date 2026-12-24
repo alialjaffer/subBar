@@ -33,7 +33,7 @@ Netflix,15.49,2022-05-03
 
 Subbar looks up the icons by name. If an icon is missing or wrong, add an `app id` column with the number at the end of the App Store link. Export once to see the other columns. Dates look like `2026-12-31`, and prices use a point for decimals. Importing adds new rows, changes the subscriptions whose `id` is in the file, and deletes nothing. Subbar shows you the counts first.
 
-If you use an AI agent that can read your email, it can write the file for you. Give it the [import-from-email](.claude/skills/import-from-email/SKILL.md) skill and ask it to find your subscriptions. The agent reads your email, not Subbar, so check that you are happy with where your agent sends it. Look through the list before you import it.
+If you use an AI agent, it can find your subscriptions in your email and write the file for you. Give it the [import-from-email](.claude/skills/import-from-email/SKILL.md) skill and ask it to find your subscriptions. The skill also explains [how to connect](.claude/skills/import-from-email/references/connect.md) Gmail, Outlook, iCloud and Proton, and it never needs the password of your account. The agent reads your email, not Subbar, so check that you are happy with where your agent sends it. Look through the list before you import it.
 
 ## AI limits
 

@@ -5,7 +5,7 @@ description: Find a person's subscriptions in their email and write a CSV file t
 
 # Import subscriptions from email
 
-You read receipts, and you write one CSV file. The person checks it and imports it. You need a tool that can search and read their mailbox. If you have none, say so and stop.
+You read receipts, and you write one CSV file. The person checks it and imports it.
 
 ## Rules
 
@@ -15,7 +15,15 @@ You read receipts, and you write one CSV file. The person checks it and imports 
 - Keep card numbers, addresses, order numbers and email addresses out of the file and out of your answer.
 - Never fill a gap from memory. Prices and dates come from an email, or the row waits for the person.
 
-## 1. Ask how far back to look
+## 1. Connect to the mailbox
+
+If you already have a tool that searches this person's email, go to step 2.
+
+If you do not, ask which provider they use. Then read [references/connect.md](references/connect.md), and guide them through the steps for that provider only. It covers Gmail, Outlook, iCloud and Proton. In short: Gmail and Outlook use the connector of your app and a sign-in in the browser. iCloud and Proton use the read-only script in `scripts`.
+
+Never ask for a password in the chat.
+
+## 2. Ask how far back to look
 
 Ask this before the first search, and wait for the answer. Say that looking further back uses more tokens, which count towards the limits or the bill of their AI service.
 
@@ -34,7 +42,7 @@ Say that this is a rough estimate. It assumes that you open about one email in t
 
 If nobody can answer, use 13 months and say so at the end.
 
-## 2. Search
+## 3. Search
 
 Run all eight searches, one at a time, and read every page of results. Do not skip one because the others found a lot. Write down how many emails each one finds, because the person gets that list. Replace `13m` with the period that the person chose, such as `3m` or `3y`. For everything, leave out `newer_than`.
 
@@ -57,7 +65,7 @@ Then, in every case, search for each service that you found by its name, without
 
 Before you go on, list every company that sent a receipt, in any language. Each one needs a row or a reason for having none.
 
-## 3. Decide
+## 4. Decide
 
 Group the emails by service and account. Then decide about each group.
 
@@ -77,7 +85,7 @@ Group the emails by service and account. Then decide about each group.
 
 A charge that PayPal, Apple, Google or a bank reports belongs to the service that was paid, not to the reporter. Count it once, even if both of them sent an email.
 
-## 4. Write the file
+## 5. Write the file
 
 Use UTF-8, commas, and this first row. Put a value in double quotes if it contains a comma.
 
@@ -102,13 +110,13 @@ IKEA sofa,64.50,EUR,monthly,2026-10-28,2027-01-28,shopping,
 
 Dates such as `03/04/2026` can mean March or April. Compare with the date of the email. The charge day is usually the same day or the day before.
 
-## 5. Check
+## 6. Check
 
 - In this repository on a Mac, run `make check-csv FILE=/path/to/subscriptions.csv`. It uses the same code as the import and names the row and column of a mistake.
 - Anywhere else, read the file again and compare each value with the table above.
 - Compare each row with its latest email once more: price, currency and interval.
 
-## 6. Hand it over
+## 7. Hand it over
 
 Give the person:
 
@@ -120,4 +128,4 @@ Give the person:
 
 Then tell them how to import it: open Subbar, click the gear, and click **Import…**. Subbar shows how many subscriptions it will add before it adds them. Importing the same file again adds nothing.
 
-Offer to delete the file after the import, because it lists what they pay for.
+Offer to delete the file after the import, because it lists what they pay for. If you connected their mailbox for this, help them disconnect it, as described at the end of `references/connect.md`.

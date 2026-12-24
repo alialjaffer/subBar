@@ -4,11 +4,12 @@ import Testing
 
 @Suite struct ImportSkillTests {
     private let skill: String
+    private let folder: URL
 
     init() throws {
-        let file = URL(filePath: #filePath).deletingLastPathComponent()
-            .appending(path: "../../.claude/skills/import-from-email/SKILL.md").standardizedFileURL
-        skill = try String(contentsOf: file, encoding: .utf8)
+        folder = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../../.claude/skills/import-from-email").standardizedFileURL
+        skill = try String(contentsOf: folder.appending(path: "SKILL.md"), encoding: .utf8)
     }
 
     @Test func theExampleImports() throws {
@@ -24,6 +25,17 @@ import Testing
     @Test func theListsMatchTheApp() throws {
         #expect(try values(of: "category") == SubscriptionCategory.allCases.map(\.rawValue))
         #expect(try values(of: "billed") == BillingCycle.allCases.map(\.rawValue))
+    }
+
+    @Test func theMailScriptCannotChangeEmail() throws {
+        #expect(skill.contains("references/connect.md"))
+        let guide = try String(contentsOf: folder.appending(path: "references/connect.md"), encoding: .utf8)
+        #expect(guide.contains("scripts/read_mail.py"))
+        let script = try String(contentsOf: folder.appending(path: "scripts/read_mail.py"), encoding: .utf8)
+        for risk in ["smtplib", "STORE", "COPY", "MOVE", "expunge", "mail.append", "BODY[", "RFC822"] {
+            #expect(!script.contains(risk), "The script contains \(risk)")
+        }
+        #expect(script.components(separatedBy: ".select(").count == script.components(separatedBy: "readonly=True").count)
     }
 
     private func values(of column: String) throws -> [String] {
