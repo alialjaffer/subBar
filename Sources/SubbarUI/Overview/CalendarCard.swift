@@ -1,0 +1,104 @@
+import SubbarCore
+import SwiftUI
+
+struct CalendarCard: View {
+    let model: OverviewModel
+    let charges: [Charge]
+
+    @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 10) {
+            monthBar
+            weekdayRow
+            MonthGrid(model: model, charges: charges, firstWeekday: firstWeekday)
+                .id(model.month)
+                .transition(pageTransition)
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 20)
+        .padding(.bottom, 12)
+        .clipped()
+        .background { StackedPages() }
+        .overlay(alignment: .top) { SpiralBinding().offset(y: -8) }
+        .animation(.snappy(duration: 0.3), value: model.month)
+    }
+
+    private var monthBar: some View {
+        HStack(spacing: 5) {
+            Button { model.show(model.today.calendarMonth) } label: {
+                HStack(spacing: 5) {
+                    Text(model.month.name)
+                    Text(String(model.month.year)).foregroundStyle(.tertiary)
+                }
+                .font(.system(size: 16, weight: .semibold))
+            }
+            .buttonStyle(.plain)
+            .help("Go to the current month")
+            Spacer()
+            IconButton(label: "Previous month", systemImage: "chevron.left") {
+                model.show(model.month.adding(months: -1))
+            }
+            IconButton(label: "Next month", systemImage: "chevron.right") {
+                model.show(model.month.adding(months: 1))
+            }
+        }
+        .padding(.leading, 5)
+    }
+
+    private var weekdayRow: some View {
+        HStack(spacing: 0) {
+            ForEach(WeekdayLabels.short(startingOn: firstWeekday), id: \.self) { label in
+                Text(label)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var pageTransition: AnyTransition {
+        if reduceMotion { return .opacity }
+        let incoming: Edge = model.isMovingForward ? .trailing : .leading
+        return .push(from: incoming)
+    }
+}
+
+private struct StackedPages: View {
+    var body: some View {
+        ZStack {
+            page(Theme.cardUnderlay).padding(.horizontal, 7).offset(y: 8)
+            page(Theme.cardUnderlay).padding(.horizontal, 3).offset(y: 4)
+            page(Theme.card)
+        }
+        .compositingGroup()
+        .shadow(color: .black.opacity(0.09), radius: 12, y: 6)
+    }
+
+    private func page(_ fill: Color) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        return shape.fill(fill).overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
+    }
+}
+
+private struct SpiralBinding: View {
+    private let metal = LinearGradient(
+        colors: [Color(hex: 0x8E8E92), Color(hex: 0xF4F4F6), Color(hex: 0xA6A6AA), Color(hex: 0x6E6E73)],
+        startPoint: .leading, endPoint: .trailing)
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<12, id: \.self) { _ in
+                ZStack(alignment: .bottom) {
+                    Circle().fill(.black.opacity(0.28)).frame(width: 9, height: 9).offset(y: 1)
+                    Capsule().fill(metal).frame(width: 5.5, height: 19)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 20)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

@@ -1,0 +1,107 @@
+import SubbarCore
+import SwiftUI
+
+struct OverviewView: View {
+    let store: SubscriptionStore
+    let model: OverviewModel
+    let navigate: (PanelView.Screen) -> Void
+
+    @Environment(CurrencyModel.self) private var currency
+
+    var body: some View {
+        let charges = store.subscriptions.charges(in: model.month)
+        let tracked = store.trackedSubscriptions
+
+        VStack(spacing: 0) {
+            HeaderBar(title: "Subscriptions") {
+                IconButton(label: "Add subscription", systemImage: "plus") { navigate(.editor(nil)) }
+            } trailing: {
+                IconButton(label: "Settings", systemImage: "gearshape") { navigate(.settings) }
+            }
+            MonthTotal(month: model.month, total: charges.total(using: currency.converter))
+                .padding(.top, 16)
+            CalendarCard(model: model, charges: charges)
+                .padding(.horizontal, Theme.margin)
+                .padding(.top, 22)
+            if !tracked.isEmpty {
+                UsageSection(subscriptions: tracked).padding(.top, 24)
+            }
+            if store.subscriptions.isEmpty {
+                EmptyLibrary(
+                    onAdd: { navigate(.editor(nil)) },
+                    onAddExamples: { store.addExamples(in: model.today.calendarMonth) })
+            } else {
+                ChargeList(model: model, charges: model.listedCharges(from: charges, using: currency.converter)) {
+                    navigate(.editor($0))
+                }
+                .padding(.top, tracked.isEmpty ? 26 : 12)
+                if store.hasExamples {
+                    ExamplesNotice { store.removeExamples() }
+                }
+            }
+        }
+    }
+}
+
+private struct MonthTotal: View {
+    let month: CalendarMonth
+    let total: ChargeTotal
+
+    @Environment(CurrencyModel.self) private var currency
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(currency.format.string(total.amount, in: currency.main))
+                .font(.system(size: 42, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.numericText(value: NSDecimalNumber(decimal: total.amount).doubleValue))
+                .animation(.snappy, value: total)
+            Text(caption)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, Theme.margin)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var caption: String {
+        let due = "Due in \(month.name)"
+        guard total.unconvertedCount > 0 else { return due }
+        return "\(due), without \(total.unconvertedCount) in other currencies"
+    }
+}
+
+private struct ExamplesNotice: View {
+    let onRemove: () -> Void
+
+    var body: some View {
+        HStack {
+            Text("Includes example subscriptions")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Remove examples", action: onRemove).buttonStyle(PillButtonStyle())
+        }
+        .padding(.horizontal, Theme.margin)
+        .padding(.vertical, 10)
+        .overlay(alignment: .top) { Theme.hairline.frame(height: 1) }
+    }
+}
+
+private struct EmptyLibrary: View {
+    let onAdd: () -> Void
+    let onAddExamples: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("No subscriptions yet").font(.system(size: 14, weight: .semibold))
+            HStack {
+                Button("Add subscription", action: onAdd).buttonStyle(PrimaryButtonStyle())
+                Button("Load examples", action: onAddExamples)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

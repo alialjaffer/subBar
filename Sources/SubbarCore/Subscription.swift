@@ -1,0 +1,67 @@
+import Foundation
+
+public enum BillingCycle: String, Codable, CaseIterable, Sendable {
+    case weekly, monthly, quarterly, yearly
+}
+
+public struct Subscription: Identifiable, Hashable, Codable, Sendable {
+    public static let badgeLimit = 3
+
+    public let id: UUID
+    public var name: String
+    public var badge: String?
+    public var price: Decimal
+    public var currency: String
+    public var cycle: BillingCycle
+    public var firstCharge: CalendarDay
+    public var appID: Int?
+    public var usage: UsageProvider?
+    public var toolLocation: String?
+
+    public init(
+        id: UUID = UUID(),
+        name: String,
+        badge: String? = nil,
+        price: Decimal,
+        currency: String,
+        cycle: BillingCycle,
+        firstCharge: CalendarDay,
+        appID: Int? = nil,
+        usage: UsageProvider? = nil,
+        toolLocation: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.badge = badge
+        self.price = price
+        self.currency = currency
+        self.cycle = cycle
+        self.firstCharge = firstCharge
+        self.appID = appID
+        self.usage = usage
+        self.toolLocation = toolLocation
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        badge = try values.decodeIfPresent(String.self, forKey: .badge)
+        price = try values.decode(Decimal.self, forKey: .price)
+        currency = try values.decodeIfPresent(String.self, forKey: .currency)
+            ?? decoder.userInfo[.fallbackCurrency] as? String ?? "USD"
+        cycle = try values.decode(BillingCycle.self, forKey: .cycle)
+        firstCharge = try values.decode(CalendarDay.self, forKey: .firstCharge)
+        appID = try values.decodeIfPresent(Int.self, forKey: .appID)
+        usage = try values.decodeIfPresent(UsageProvider.self, forKey: .usage)
+        toolLocation = try values.decodeIfPresent(String.self, forKey: .toolLocation)
+    }
+
+    public var usageAccount: UsageAccount? {
+        usage.map { UsageAccount(provider: $0, location: toolLocation) }
+    }
+}
+
+extension CodingUserInfoKey {
+    static let fallbackCurrency = CodingUserInfoKey(rawValue: "fallbackCurrency")!
+}
