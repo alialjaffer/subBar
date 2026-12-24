@@ -57,6 +57,8 @@ Claude, Gemini and OpenCode Go have been checked against real accounts. The othe
 
 Subbar looks for each tool in the usual place. If yours is somewhere else, enter its location in the subscription.
 
+To save space, open **Customize** in the themes and set **AI limits** to **Minimal**. Each plan becomes a round icon with its lowest limit. The clock around the icon shows the time until the 5-hour limit resets, and you can choose another limit in the subscription. Point at an icon to see every limit.
+
 ### Two accounts for the same service
 
 Add one subscription for each account, and give each one a label.

@@ -35,6 +35,7 @@ The optional `style` section changes everything that is not a color. Leave out a
 | `iconTilt` | 6 degrees, from 0 to 15 |
 | `calendar` | `notebook` with stacked pages, `panel` for a flat card, `strip` for one scrolling row of the days that have charges |
 | `rings` | `metal`, `none`. Only the notebook has rings. |
+| `limits` | `list` with a bar for each AI limit, `strip` for a row of round icons with a clock around each one |
 | `backdrop` | `none`, `gradient`, `wash` for soft blurred colors on paper grain, `picture` |
 | `pictureFade` | 0.65, from 0 to 0.95. It covers the picture with `background` so that text stays readable. |
 

@@ -35,6 +35,11 @@ struct DetailsSection: View {
                     account: account, isNew: account.provider != savedProvider,
                     location: $draft.toolLocation, signIn: $draft.signIn, apiKey: $draft.apiKey)
             }
+            if let usage = draft.usage, usage.profile.access != .apiKey {
+                LabeledContent("Clock around the icon") {
+                    SegmentedChoice(options: LimitClock.allCases.map { ($0, $0.label) }, selection: $draft.clock)
+                }
+            }
             LabeledContent("Label on the icon") {
                 TextField("Label", text: $draft.badge, prompt: Text("WRK")).themedField().frame(width: 72)
             }

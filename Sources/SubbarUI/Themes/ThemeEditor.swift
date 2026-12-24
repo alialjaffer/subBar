@@ -24,6 +24,7 @@ struct ThemeEditor: View {
                     fonts
                     shape
                     calendar
+                    limits
                     background
                 }
                 .padding(14)
@@ -92,6 +93,12 @@ struct ThemeEditor: View {
             if draft.content.style.calendar == .notebook {
                 choice("Rings", [(.metal, "Wire"), (.none, "None")], $draft.content.style.rings)
             }
+        }
+    }
+
+    private var limits: some View {
+        section("AI limits") {
+            choice("Layout", [(.list, "List"), (.strip, "Minimal")], $draft.content.style.limits)
         }
     }
 

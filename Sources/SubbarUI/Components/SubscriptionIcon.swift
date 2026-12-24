@@ -8,13 +8,14 @@ struct SubscriptionIcon: View {
     let appID: Int?
     var badge: String?
     let size: CGFloat
+    var isRound = false
 
     @Environment(IconLibrary.self) private var icons
     @Environment(\.palette) private var palette
     @AppStorage(PreferenceKey.iconsFollowTheme) private var followsTheme = false
 
     var body: some View {
-        IconTile(name: name, image: image, size: size, isThemed: followsTheme)
+        IconTile(name: name, image: image, size: size, isThemed: followsTheme, isRound: isRound)
             .modifier(BadgeOverlay(text: badge, iconSize: size))
     }
 
@@ -24,8 +25,9 @@ struct SubscriptionIcon: View {
 }
 
 extension SubscriptionIcon {
-    init(_ subscription: Subscription, size: CGFloat) {
-        self.init(name: subscription.name, appID: subscription.appID, badge: subscription.badge, size: size)
+    init(_ subscription: Subscription, size: CGFloat, isRound: Bool = false) {
+        self.init(name: subscription.name, appID: subscription.appID, badge: subscription.badge, size: size,
+            isRound: isRound)
     }
 }
 

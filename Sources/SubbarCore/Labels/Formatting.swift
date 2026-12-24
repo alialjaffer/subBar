@@ -76,6 +76,42 @@ extension UsageMeter.Window {
     }
 }
 
+extension UsageMeter.Window {
+    package var shortLabel: String {
+        switch self {
+        case .fiveHour: "5h"
+        case .daily: "Day"
+        case .weekly: "Wk"
+        case .monthly: "Mo"
+        case .total: "Key"
+        }
+    }
+}
+
+extension UsageMeter {
+    package func timeLeftLabel(at now: Date) -> String? {
+        resetsAt.map {
+            Duration.seconds(max(60, $0.timeIntervalSince(now))).formatted(
+                .units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 1))
+        }
+    }
+
+    package var remainingLabel: String {
+        (remainingPercent / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+}
+
+extension LimitClock {
+    package var label: String {
+        switch self {
+        case .fiveHour: "5-hour"
+        case .weekly: "Weekly"
+        case .monthly: "Monthly"
+        case .off: "Off"
+        }
+    }
+}
+
 package enum WeekdayLabels {
     package static func short(startingOn firstWeekday: Int) -> [String] {
         let symbols = localizedCalendar.shortStandaloneWeekdaySymbols

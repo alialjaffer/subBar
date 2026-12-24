@@ -2,6 +2,7 @@ import Foundation
 
 public struct ThemeStyle: Codable, Hashable, Sendable {
     public enum Calendar: String, Codable, CaseIterable, Sendable { case notebook, panel, strip }
+    public enum Limits: String, Codable, CaseIterable, Sendable { case list, strip }
     public enum Rings: String, Codable, CaseIterable, Sendable { case metal, none }
     public enum Buttons: String, Codable, CaseIterable, Sendable { case rounded, pill }
     public enum Backdrop: String, Codable, CaseIterable, Sendable { case none, gradient, wash, picture }
@@ -35,6 +36,7 @@ public struct ThemeStyle: Codable, Hashable, Sendable {
     public var buttons = Buttons.rounded
     public var iconTilt = 6.0
     public var calendar = Calendar.notebook
+    public var limits = Limits.list
     public var rings = Rings.metal
     public var backdrop = Backdrop.none
     public var pictureFade = 0.65
@@ -53,6 +55,7 @@ public struct ThemeStyle: Codable, Hashable, Sendable {
         buttons = try values.decodeIfPresent(Buttons.self, forKey: .buttons) ?? .rounded
         iconTilt = try number(.iconTilt, Self.iconTiltRange, 6)
         calendar = try values.decodeIfPresent(Calendar.self, forKey: .calendar) ?? .notebook
+        limits = try values.decodeIfPresent(Limits.self, forKey: .limits) ?? .list
         rings = try values.decodeIfPresent(Rings.self, forKey: .rings) ?? .metal
         backdrop = try values.decodeIfPresent(Backdrop.self, forKey: .backdrop) ?? .none
         pictureFade = try number(.pictureFade, Self.pictureFadeRange, 0.65)

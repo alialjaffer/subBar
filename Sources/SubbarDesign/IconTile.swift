@@ -5,14 +5,16 @@ package struct IconTile: View {
     private let image: Image?
     private let size: CGFloat
     private let isThemed: Bool
+    private let isRound: Bool
 
     @Environment(\.palette) private var palette
 
-    package init(name: String, image: Image?, size: CGFloat, isThemed: Bool = false) {
+    package init(name: String, image: Image?, size: CGFloat, isThemed: Bool = false, isRound: Bool = false) {
         self.name = name
         self.image = image
         self.size = size
         self.isThemed = isThemed
+        self.isRound = isRound
     }
 
     package var body: some View {
@@ -24,7 +26,7 @@ package struct IconTile: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * 0.23, style: .continuous)
+        RoundedRectangle(cornerRadius: size * (isRound ? 0.5 : 0.23), style: isRound ? .circular : .continuous)
     }
 
     @ViewBuilder

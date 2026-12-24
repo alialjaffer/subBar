@@ -74,7 +74,8 @@ public struct PanelView: View {
     private var themes: ThemeModel { panel.themes }
 
     private var maximumHeight: CGFloat {
-        Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
+        Metrics.panelSize.height + UsageSection.height(
+            for: store.trackedSubscriptions.count, layout: themes.current?.style.limits ?? .list)
     }
 
     private var sidePanelWidth: CGFloat {

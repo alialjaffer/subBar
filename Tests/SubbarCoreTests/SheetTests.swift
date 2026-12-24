@@ -13,6 +13,7 @@ import Testing
             cycle: .yearly, firstCharge: CalendarDay(year: 2024, month: 2, day: 29),
             endDate: CalendarDay(year: 2027, month: 1, day: 1), appID: 42, usage: .openCodeGo, toolLocation: "/a b;c", signIn: "cred_1")
         item.category = .news
+        item.clock = .weekly
         item.paymentMarks = [
             PaymentMark(day: CalendarDay(year: 2025, month: 2, day: 28), isPaid: false),
             PaymentMark(day: CalendarDay(year: 2027, month: 2, day: 28), isPaid: true),

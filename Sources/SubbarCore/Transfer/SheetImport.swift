@@ -160,6 +160,12 @@ private struct SheetRow {
             result.toolLocation = location
         }
         if let signIn = try optional(.account, expected: "an account", parse: { $0 }) { result.signIn = signIn }
+        let clocks = LimitClock.allCases.map(\.rawValue).joined(separator: ", ")
+        if let clock = try optional(.clock, expected: "one of \(clocks)", parse: { text in
+            LimitClock.allCases.first { $0.rawValue.lowercased() == text.lowercased() }
+        }) {
+            result.clock = clock ?? .fiveHour
+        }
         if let appID = try optional(.appID, expected: "a number", parse: { Int($0) }) { result.appID = appID }
         try setMarks(isPaid: true, from: .paid, in: &result)
         try setMarks(isPaid: false, from: .unpaid, in: &result)

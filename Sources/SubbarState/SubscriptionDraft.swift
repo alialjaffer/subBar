@@ -16,6 +16,7 @@ package struct SubscriptionDraft {
     package var endDate: Date
     package var toolLocation: String
     package var signIn: String
+    package var clock: LimitClock
     package var apiKey = ""
     package private(set) var appID: Int?
     package private(set) var listing: AppListing?
@@ -42,6 +43,7 @@ package struct SubscriptionDraft {
         endDate = (subscription?.endDate ?? first).date()
         toolLocation = subscription?.toolLocation ?? ""
         signIn = subscription?.signIn ?? ""
+        clock = subscription?.clock ?? .fiveHour
         appID = subscription?.appID
         usage = subscription?.usage
         hasChosenIcon = subscription != nil
@@ -67,6 +69,7 @@ package struct SubscriptionDraft {
             toolLocation: usageAccount?.location, signIn: usageAccount?.signIn)
         subscription.paymentMarks = original?.paymentMarks ?? []
         subscription.category = category
+        subscription.clock = clock
         return subscription
     }
 
@@ -113,6 +116,7 @@ package struct SubscriptionDraft {
         self.usage = usage
         toolLocation = ""
         signIn = ""
+        clock = .fiveHour
         apiKey = ""
     }
 

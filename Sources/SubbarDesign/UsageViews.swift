@@ -40,11 +40,11 @@ package struct MeterView: View {
             HStack(spacing: 0) {
                 Text(meter.window.label).themedText(size: 10.5).foregroundStyle(palette.secondaryText)
                 Spacer(minLength: 2)
-                Text(meter.remainingPercent / 100, format: .percent.precision(.fractionLength(0)))
+                Text(meter.remainingLabel)
                     .themedFigure(size: 10.5)
                     .foregroundStyle(meter.remainingPercent <= 10 ? palette.critical : palette.text)
             }
-            MeterBar(fraction: meter.remainingPercent / 100, tint: tint)
+            MeterBar(fraction: meter.remainingPercent / 100, tint: palette.meterTint(meter.remainingPercent))
             Text(resetCaption).themedText(size: 9).foregroundStyle(palette.mutedText)
         }
         .lineLimit(1)
@@ -53,17 +53,6 @@ package struct MeterView: View {
     }
 
     private var resetCaption: String {
-        guard let resetsAt = meter.resetsAt else { return " " }
-        let timeLeft = Duration.seconds(max(60, resetsAt.timeIntervalSince(now))).formatted(
-            .units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 1))
-        return "Resets in \(timeLeft)"
-    }
-
-    private var tint: Color {
-        switch meter.remainingPercent {
-        case ...10: palette.critical
-        case ...30: palette.warning
-        default: palette.good
-        }
+        meter.timeLeftLabel(at: now).map { "Resets in \($0)" } ?? " "
     }
 }
