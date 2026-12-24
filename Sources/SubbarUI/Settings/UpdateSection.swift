@@ -11,11 +11,9 @@ struct UpdateSection: View {
         VStack(spacing: 10) {
             if model.isAvailable, model.activity != .installing { news }
             if let message = model.message {
-                Text(message)
-                    .themedText(size: 11)
-                    .foregroundStyle(palette.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                PassingMessage(text: message, onDismiss: model.dismissMessage)
+                    .id(message)
+                    .transition(.opacity)
             }
             action
             Text("Version \(version)").themedText(size: 11).foregroundStyle(palette.secondaryText)

@@ -35,6 +35,7 @@ public final class UpdateModel {
     func check(isQuiet: Bool = false) async {
         guard let checkout, activity == .none else { return }
         activity = .checking
+        message = nil
         defer { activity = .none }
         do {
             let status = try await checkout.status()
@@ -43,6 +44,10 @@ public final class UpdateModel {
         } catch {
             if !isQuiet { message = error.localizedDescription }
         }
+    }
+
+    func dismissMessage() {
+        message = nil
     }
 
     func install() async {
