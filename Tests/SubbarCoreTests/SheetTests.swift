@@ -78,10 +78,10 @@ import Testing
             firstCharge: CalendarDay(year: 2026, month: 12, day: 30))
         let sheet = try parse(
             "name,price,currency,first payment\nopencode go,10,USD,2026-09-30\nSpotify,23.99,SAR,2027-01-14", into: [mine])
-        #expect(sheet.lookalikes.map(\.name) == ["opencode go"])
+        #expect(sheet.lookalikes.map(\.new.name) == ["opencode go"])
         #expect(sheet.subscriptions.map(\.name) == ["OpenCode Go", "Spotify"])
         #expect(sheet.addedWithoutApp.count == 1)
-        let all = sheet.addingLookalikes()
+        let all = sheet.adding(Set(sheet.lookalikes.map(\.id)))
         #expect(all.addedCount == 2)
         #expect(all.lookalikes.isEmpty)
         #expect(all.subscriptions.count == 3)
@@ -99,6 +99,38 @@ import Testing
         #expect((sheet.addedCount, sheet.lookalikes.count) == (1, 1))
     }
 
+    @Test func theClosestPlanIsTheDuplicate() throws {
+        let mine = Subscription(
+            name: "OpenCode Go", price: 10, currency: "SAR", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2026, month: 12, day: 30))
+        let rows = ["OpenCode Go,40,2026-12-05", "OpenCode Go,10,2026-11-30"]
+        for order in [rows, rows.reversed()] {
+            let sheet = try parse("name,price,first payment\n" + order.joined(separator: "\n"), into: [mine])
+            #expect(sheet.lookalikes.map(\.new.price) == [10])
+            #expect(sheet.lookalikes.map(\.existing.id) == [mine.id])
+            #expect(sheet.added.map(\.price) == [40])
+        }
+    }
+
+    @Test func twoEqualPlansStayTwo() throws {
+        let rows = "name,price,first payment\nOpenCode Go,10,2026-12-30\nOpenCode Go,10,2026-12-30"
+        let first = try parse(rows)
+        #expect(first.addedCount == 2)
+        #expect(try parse(rows, into: first.subscriptions).unchangedCount == 2)
+        #expect(try parse(rows, into: [first.subscriptions[0]]).addedCount == 1)
+    }
+
+    @Test func lookalikesAreChosenOneByOne() throws {
+        let mine = ["Netflix", "Spotify"].map {
+            Subscription(name: $0, price: 1, currency: "SAR", cycle: .monthly, firstCharge: CalendarDay(year: 2026, month: 1, day: 1))
+        }
+        let sheet = try parse("name,price,first payment\nNetflix,2,2026-02-02\nSpotify,3,2026-03-03", into: mine)
+        #expect(!sheet.hasChanges)
+        let chosen = sheet.adding([sheet.lookalikes[1].id])
+        #expect(chosen.subscriptions.map(\.name) == ["Netflix", "Spotify", "Spotify"])
+        #expect(chosen.lookalikes.map(\.new.name) == ["Netflix"])
+    }
+
     @Test func theAppDecidesWhenBothHaveOne() throws {
         let mine = Subscription(
             name: "Music", price: 11, currency: "USD", cycle: .monthly,
@@ -106,7 +138,7 @@ import Testing
         let sheet = try parse(
             "name,price,first payment,app id\nMusic,5,2026-02-01,8\nTunes,6,2026-02-01,7", into: [mine])
         #expect(sheet.added.map(\.name) == ["Music"])
-        #expect(sheet.lookalikes.map(\.name) == ["Tunes"])
+        #expect(sheet.lookalikes.map(\.new.name) == ["Tunes"])
     }
 
     @Test func otherFilesAreRefused() {

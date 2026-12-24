@@ -1,5 +1,6 @@
 import AppKit
 import SubbarCore
+import SubbarDesign
 
 @MainActor
 struct SubscriptionTransfer {
@@ -42,28 +43,43 @@ struct SubscriptionTransfer {
     }
 
     private func confirm(_ sheet: SheetImport) -> SheetImport? {
+        let choices = sheet.lookalikes.map { pair in
+            NSButton(checkboxWithTitle: "Add \(plan(pair.new)). You have \(plan(pair.existing)).", target: nil, action: nil)
+        }
         let alert = NSAlert()
         alert.messageText = sheet.hasChanges ? "Import these subscriptions?" : "You already have these"
         alert.informativeText = summary(of: sheet)
-        alert.addButton(withTitle: sheet.hasChanges ? "Import" : "Leave them out")
-        if !sheet.lookalikes.isEmpty { alert.addButton(withTitle: "Add them too") }
-        if sheet.hasChanges { alert.addButton(withTitle: "Cancel") }
-        switch alert.runModal() {
-        case .alertFirstButtonReturn: return sheet.hasChanges ? sheet : nil
-        case .alertSecondButtonReturn where !sheet.lookalikes.isEmpty: return sheet.addingLookalikes()
-        default: return nil
-        }
+        alert.accessoryView = choices.isEmpty ? nil : stack(choices)
+        alert.addButton(withTitle: "Import")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        let chosen = zip(sheet.lookalikes, choices).filter { $1.state == .on }.map(\.0.id)
+        return sheet.adding(Set(chosen))
+    }
+
+    private func stack(_ choices: [NSButton]) -> NSView {
+        let stack = NSStackView(views: choices)
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.setFrameSize(stack.fittingSize)
+        return stack
+    }
+
+    private func plan(_ subscription: Subscription) -> String {
+        let name = [subscription.name, subscription.badge].compactMap { $0 }.joined(separator: " ")
+        let price = currency.format.string(subscription.price, in: subscription.currency)
+        return "\(name), \(price) from \(subscription.firstCharge.mediumLabel)"
     }
 
     private func summary(of sheet: SheetImport) -> String {
-        let counts = [
+        var lines = [
             (sheet.addedCount, "will be added"), (sheet.updatedCount, "will be changed to match the file"),
             (sheet.unchangedCount, "stay the same"),
         ].filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }
-        guard !sheet.lookalikes.isEmpty else { return counts.joined(separator: "\n") }
-        let names = sheet.lookalikes.map(\.name).formatted(.list(type: .and))
-        return (counts + ["Left out, because you already have them with another price or date: \(names)"])
-            .joined(separator: "\n")
+        if !sheet.lookalikes.isEmpty {
+            lines.append("These look like plans you already have. Check the ones that you want to add as well.")
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func explain(_ title: String, _ detail: String) {

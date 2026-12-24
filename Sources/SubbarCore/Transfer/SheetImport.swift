@@ -1,9 +1,16 @@
 import Foundation
 
 public struct SheetImport: Equatable, Sendable {
+    public struct Lookalike: Equatable, Identifiable, Sendable {
+        public let new: Subscription
+        public let existing: Subscription
+
+        public var id: Subscription.ID { new.id }
+    }
+
     public private(set) var subscriptions: [Subscription]
     public private(set) var added: [Subscription] = []
-    public private(set) var lookalikes: [Subscription] = []
+    public private(set) var lookalikes: [Lookalike] = []
     public let updatedCount: Int
     public let unchangedCount: Int
 
@@ -42,15 +49,12 @@ public struct SheetImport: Equatable, Sendable {
             }
             used.insert(subscription.id)
         }
-        for subscription in new {
-            if let alike = unmatched.firstIndex(where: { $0.looksLike(subscription) }) {
-                unmatched.remove(at: alike)
-                lookalikes.append(subscription)
-            } else {
-                added.append(subscription)
-            }
-        }
-        subscriptions = merged + added
+        let pairs = Self.closestPairs(new, unmatched)
+        let paired = Set(pairs.map(\.id))
+        let additions = new.filter { !paired.contains($0.id) }
+        lookalikes = pairs
+        added = additions
+        subscriptions = merged + additions
         updatedCount = updated
         unchangedCount = unchanged
     }
@@ -62,12 +66,37 @@ public struct SheetImport: Equatable, Sendable {
         Dictionary(uniqueKeysWithValues: added.filter { $0.appID == nil }.map { ($0.id, $0.name) })
     }
 
-    public func addingLookalikes() -> SheetImport {
+    public func adding(_ chosen: Set<Lookalike.ID>) -> SheetImport {
         var result = self
-        result.subscriptions += lookalikes
-        result.added += lookalikes
-        result.lookalikes = []
+        let extra = lookalikes.filter { chosen.contains($0.id) }.map(\.new)
+        result.subscriptions += extra
+        result.added += extra
+        result.lookalikes.removeAll { chosen.contains($0.id) }
         return result
+    }
+
+    private static func closestPairs(_ new: [Subscription], _ existing: [Subscription]) -> [Lookalike] {
+        let pairs = new.flatMap { subscription in
+            existing.filter { $0.looksLike(subscription) }.map { Lookalike(new: subscription, existing: $0) }
+        }
+        var used: Set<Subscription.ID> = []
+        let closest = pairs.enumerated().sorted { ($0.element.differences, $0.offset) < ($1.element.differences, $1.offset) }
+            .map(\.element)
+            .filter { pair in
+                guard used.isDisjoint(with: [pair.new.id, pair.existing.id]) else { return false }
+                used.formUnion([pair.new.id, pair.existing.id])
+                return true
+            }
+        return new.compactMap { subscription in closest.first { $0.id == subscription.id } }
+    }
+}
+
+extension SheetImport.Lookalike {
+    fileprivate var differences: Int {
+        [
+            new.price == existing.price && new.currency == existing.currency,
+            new.firstCharge.day == existing.firstCharge.day, new.cycle == existing.cycle, new.badge == existing.badge,
+        ].count { !$0 }
     }
 }
 
