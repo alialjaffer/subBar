@@ -8,6 +8,7 @@ struct SettingsPanel: View {
     let onClose: () -> Void
 
     @Environment(CurrencyModel.self) private var currency
+    @Environment(UpdateModel.self) private var updates
     @Environment(\.palette) private var palette
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
@@ -25,6 +26,7 @@ struct SettingsPanel: View {
             .padding([.horizontal, .top], 14)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    if updates.isAvailable { UpdateSection() }
                     LabeledContent("Main currency") { currencyField }
                     LabeledContent("Week starts on") {
                         SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.abbreviated($0)) }, selection: $firstWeekday)
@@ -40,13 +42,15 @@ struct SettingsPanel: View {
                             Button("Import…", action: transfer.importFile).buttonStyle(SecondaryButtonStyle())
                         }
                     }
+                    if !updates.isAvailable { UpdateSection() }
                 }
                 .labeledContentStyle(StackedFieldStyle())
                 .padding(14)
             }
             .scrollIndicators(.never)
-            Button("Quit Subbar") { NSApplication.shared.terminate(nil) }.buttonStyle(SecondaryButtonStyle())
-            UpdateSection().padding(14)
+            Button("Quit Subbar") { NSApplication.shared.terminate(nil) }
+                .buttonStyle(SecondaryButtonStyle())
+                .padding(14)
         }
         .frame(width: Self.width)
         .animation(Motion.quick, value: showsCurrencies)

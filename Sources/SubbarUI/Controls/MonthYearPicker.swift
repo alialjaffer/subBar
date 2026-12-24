@@ -36,6 +36,7 @@ struct MonthYearPicker: View {
                     cell(month.shortName, isSelected: month == selection) { onPick(month) }
                 }
             }
+            .frame(maxWidth: .infinity)
         }
         .animation(Motion.quick, value: year)
     }
