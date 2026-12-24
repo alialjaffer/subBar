@@ -47,6 +47,7 @@ struct ChargeStrip: View {
                 .frame(maxHeight: .infinity)
             }
             .scrollIndicators(.never)
+            .fadedEdges(leading: 28, trailing: 28)
             .onAppear {
                 guard let next = charges.first(where: { !$0.isPaid(today: model.today) }) else { return }
                 scroller.scrollTo(next.id, anchor: .center)

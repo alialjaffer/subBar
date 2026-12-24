@@ -40,13 +40,7 @@ struct AppStrip: View {
             .padding(.vertical, 4)
         }
         .scrollIndicators(.never)
-        .mask {
-            HStack(spacing: 0) {
-                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 18)
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28)
-            }
-        }
+        .fadedEdges(leading: 18, trailing: 28)
         .frame(height: 76)
         .animation(Motion.pop, value: listings)
     }
