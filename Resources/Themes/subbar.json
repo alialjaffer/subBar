@@ -2,7 +2,7 @@
   "name": "Subbar",
   "style": {
     "typeface": "serif",
-    "calendar": "panel",
+    "calendar": "notebook",
     "backdrop": "paint"
   },
   "light": {

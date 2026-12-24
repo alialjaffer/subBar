@@ -29,7 +29,7 @@ struct CalendarCard: View {
         .clipped()
         .background { CardBackground() }
         .overlay(alignment: .top) {
-            if palette.style.calendar == .notebook { SpiralBinding().offset(y: -8) }
+            if palette.style.calendar == .notebook { BindingRings().offset(y: -BindingRings.overhang) }
         }
         .animation(.spring(duration: 0.28, bounce: 0.12), value: model.month)
     }
@@ -92,26 +92,5 @@ private struct CardBackground: View {
     private func page(_ fill: Color) -> some View {
         let shape = palette.shape(18)
         return shape.fill(fill).overlay(shape.strokeBorder(palette.border, lineWidth: 1))
-    }
-}
-
-private struct SpiralBinding: View {
-    private let metal = LinearGradient(
-        colors: [Color(hex: 0x8E8E92), Color(hex: 0xF4F4F6), Color(hex: 0xA6A6AA), Color(hex: 0x6E6E73)],
-        startPoint: .leading, endPoint: .trailing)
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(0..<12, id: \.self) { _ in
-                ZStack(alignment: .bottom) {
-                    Circle().fill(.black.opacity(0.28)).frame(width: 9, height: 9).offset(y: 1)
-                    Capsule().fill(metal).frame(width: 5.5, height: 19)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(.horizontal, 20)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
