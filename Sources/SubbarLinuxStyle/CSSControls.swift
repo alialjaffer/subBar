@@ -147,20 +147,6 @@ enum CSSControls {
         pill.append(contentsOf: textFont(palette, size: 11.5, weight: 500))
         rules.append(CSSFonts.block("button.button-pill, .button-pill", pill))
         rules.append(CSSFonts.block(
-            "button.button-pill:hover, .button-pill:hover",
-            [
-                "background-color: \(CSSValue.hex(controlHover));",
-                "color: \(CSSValue.hex(palette.text));",
-                "border: none;",
-            ]))
-        rules.append(CSSFonts.block(
-            "button.button-pill:active, .button-pill:active",
-            [
-                "background-color: \(CSSValue.hex(controlActive));",
-                "color: \(CSSValue.hex(palette.text));",
-                "border: none;",
-            ]))
-        rules.append(CSSFonts.block(
             "button.button-pill:disabled, .button-pill:disabled", ["opacity: 0.4;"]))
 
         rules.append(CSSFonts.block(
