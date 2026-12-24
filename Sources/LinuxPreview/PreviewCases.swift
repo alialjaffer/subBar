@@ -13,6 +13,8 @@ enum PreviewCases {
         ("all-subscriptions", AllSubscriptionsPreview.build),
         ("statistics", StatisticsPreview.build),
         ("settings", SettingsPreview.build),
+        ("themes", ThemesPreview.sidebar),
+        ("theme-editor", ThemesPreview.editor),
     ]
 
     static var names: [String] { builders.map(\.name) }
