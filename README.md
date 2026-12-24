@@ -70,4 +70,8 @@ Run `make test` for the tests. The repository has skills for [adding an AI provi
 
 `scripts/swiftpm.sh` wraps SwiftPM because updates to the Command Line Tools can leave two faults behind. One is an old `module.modulemap` that defines `SwiftBridging` twice. The other is a set of old private interfaces that do not match the SwiftPM library. The script hides both from the compiler and does not change system files.
 
-App icons belong to their owners. Fraunces, Karla and Spline Sans Mono are included under the SIL Open Font License, which is next to them in `Resources/Fonts`.
+## License
+
+The code uses the [MIT No Attribution](LICENSE) license. You can use, change and sell it, and you do not have to credit anyone.
+
+Some parts are not covered by it. App icons belong to their owners. Fraunces, Karla and Spline Sans Mono are included under the SIL Open Font License, which is next to them in `Resources/Fonts`.
