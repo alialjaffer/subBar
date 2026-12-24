@@ -36,7 +36,7 @@ public extension Widget {
             g_object_unref(UnsafeMutableRawPointer(paintable))
         }
         let sourcePointer = UnsafeMutableRawPointer(source)
-        inputSignal(sourcePointer, "prepare") { [text] returnValue in
+        inputSignalReturning(sourcePointer, "prepare") { [text] returnValue, _ in
             guard let returnValue, let provider = textContentProvider(text) else { return }
             g_value_take_object(returnValue.assumingMemoryBound(to: GValue.self), provider)
         }
@@ -49,9 +49,10 @@ public extension Widget {
     func dropTarget(accept: @escaping @MainActor (String) -> Void, onHover: (@MainActor (Bool) -> Void)? = nil) -> Self {
         let target = gtk_drop_target_new(g_type_from_name("gchararray"), GDK_ACTION_COPY)!
         let targetPointer = UnsafeMutableRawPointer(target)
-        inputSignal(targetPointer, "drop") { [accept] params in
+        inputSignalReturning(targetPointer, "drop") { [accept] returnValue, params in
             guard let value = inputValue(params, 1), let text = g_value_get_string(value) else { return }
             accept(String(cString: text))
+            inputReturn(returnValue, true)
         }
         attachHover(targetPointer, onHover, to: self)
         gtk_widget_add_controller(pointer, target)
@@ -63,10 +64,11 @@ public extension Widget {
     func fileDropTarget(accept: @escaping @MainActor ([URL]) -> Void, onHover: (@MainActor (Bool) -> Void)? = nil) -> Self {
         let target = gtk_drop_target_new(gdk_file_list_get_type(), GDK_ACTION_COPY)!
         let targetPointer = UnsafeMutableRawPointer(target)
-        inputSignal(targetPointer, "drop") { [accept] params in
+        inputSignalReturning(targetPointer, "drop") { [accept] returnValue, params in
             guard let value = inputValue(params, 1) else { return }
             let boxed = g_value_get_boxed(value)
             accept(urlsFromFileList(boxed.map { OpaquePointer($0) }))
+            inputReturn(returnValue, true)
         }
         attachHover(targetPointer, onHover, to: self)
         gtk_widget_add_controller(pointer, target)
@@ -77,7 +79,7 @@ public extension Widget {
 @MainActor
 private func attachHover(_ target: UnsafeMutableRawPointer, _ onHover: (@MainActor (Bool) -> Void)?, to widget: Widget) {
     guard let onHover else { return }
-    inputSignal(target, "enter") { returnValue in
+    inputSignalReturning(target, "enter") { returnValue, _ in
         if let returnValue {
             g_value_set_flags(returnValue.assumingMemoryBound(to: GValue.self), GDK_ACTION_COPY.rawValue)
         }

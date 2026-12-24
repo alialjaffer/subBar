@@ -11,6 +11,17 @@ func inputSignal(
     }
 }
 
+@MainActor
+func inputSignalReturning(
+    _ object: UnsafeMutableRawPointer,
+    _ name: String,
+    _ handler: @escaping @MainActor (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void
+) {
+    connectClosure(object, name) { returnValue, params in
+        handler(returnValue, params)
+    }
+}
+
 func inputValue(_ params: UnsafeMutableRawPointer?, _ index: Int) -> UnsafeMutablePointer<GValue>? {
     params?.advanced(by: index * MemoryLayout<GValue>.stride).assumingMemoryBound(to: GValue.self)
 }
