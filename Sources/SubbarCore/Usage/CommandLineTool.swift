@@ -12,9 +12,12 @@ struct CommandLineTool: Sendable {
         case finish
     }
 
-    static let standardFolders = [
-        "/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin",
-    ]
+    #if os(Linux)
+    private static let systemFolders = ["/usr/local/bin", "/usr/bin", "/home/linuxbrew/.linuxbrew/bin"]
+    #else
+    private static let systemFolders = ["/opt/homebrew/bin", "/usr/local/bin"]
+    #endif
+    static let standardFolders = systemFolders + ["~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin"]
     private static let timeLimit: TimeInterval = 45
 
     private let executable: String
@@ -63,7 +66,7 @@ struct CommandLineTool: Sendable {
             let input = Pipe()
             let output = Pipe()
             let writer = input.fileHandleForWriting
-            _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
+            ProcessSignals.ignoreBrokenPipes(on: writer)
             let process = makeProcess(arguments, [:], input: input, output: output)
             try withTimeLimit(Self.timeLimit, on: process) {
                 defer {
@@ -103,7 +106,7 @@ struct CommandLineTool: Sendable {
     private func withTimeLimit<Value>(
         _ limit: TimeInterval, on process: Process, _ work: () throws -> Value
     ) throws -> Value {
-        try process.run()
+        try ProcessSignals.withDefaultMask { try process.run() }
         let pid = process.processIdentifier
         let timeout = DispatchWorkItem { kill(pid, SIGTERM) }
         DispatchQueue.global().asyncAfter(deadline: .now() + limit, execute: timeout)

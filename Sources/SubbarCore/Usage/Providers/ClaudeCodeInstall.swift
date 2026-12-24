@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 public struct ClaudeCodeInstall: Sendable {
@@ -83,9 +82,7 @@ public struct ClaudeCodeInstall: Sendable {
     }
 
     private var usageFile: URL {
-        let digest = SHA256.hash(data: Data(folder.path.utf8))
-        let id = digest.prefix(4).map { String(format: "%02x", $0) }.joined()
-        return support.appending(path: "claude-usage-\(id).json")
+        support.appending(path: "claude-usage-\(Digest.sha256(folder.path).prefix(8)).json")
     }
 
     private func addStatusLine() throws {

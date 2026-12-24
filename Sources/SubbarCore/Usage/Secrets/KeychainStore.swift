@@ -1,11 +1,6 @@
+#if canImport(Security)
 import Foundation
 import Security
-
-public protocol SecretStore: Sendable {
-    func read(_ id: UUID) throws -> String?
-    func save(_ secret: String, for id: UUID) throws
-    func delete(_ id: UUID) throws
-}
 
 public struct KeychainStore: SecretStore {
     private let service: String
@@ -50,3 +45,4 @@ public struct KeychainStore: SecretStore {
         }
     }
 }
+#endif

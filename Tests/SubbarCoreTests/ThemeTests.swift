@@ -21,8 +21,12 @@ private let stockFolder = URL(filePath: #filePath)
     }
 
     private func file(_ json: String) throws -> URL {
+        try file(Data(json.utf8))
+    }
+
+    private func file(_ data: Data) throws -> URL {
         let file = folder.appending(path: "upload.json")
-        try Data(json.utf8).write(to: file)
+        try data.write(to: file)
         return file
     }
 
@@ -143,7 +147,7 @@ private let stockFolder = URL(filePath: #filePath)
         #expect(error(try nord(replacing: "\"accent\"", with: "\"acent\"")) == .missing("light.accent"))
         #expect(error(try nord(replacing: "#2E3440", with: "blue")) == .badColor("light.text", value: "blue"))
         #expect(error(try nord(replacing: "\"name\"", with: "\"style\": {\"rings\": \"wavy\"}, \"name\"")) == .badStyle("style.rings"))
-        #expect(error(try file(String(repeating: " ", count: 5_000_000))) == .tooLarge)
+        #expect(error(try file(Data(repeating: 0x20, count: 5_000_000))) == .tooLarge)
         #expect(library.themes().allSatisfy { $0.origin == .stock })
     }
 }
