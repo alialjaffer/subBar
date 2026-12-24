@@ -5,6 +5,7 @@ import Glibc
 
 public struct LaunchAtLogin: Sendable {
     public static let fileName = "com.subbar.app.desktop"
+    public static let backgroundFlag = "--background"
 
     public let autostartFolder: URL
     public let executable: URL
@@ -57,7 +58,7 @@ public struct LaunchAtLogin: Sendable {
         Type=Application
         Name=Subbar
         Comment=Subscriptions on a calendar
-        Exec=\(Self.quote(executable.path))
+        Exec=\(Self.quote(executable.path)) \(Self.backgroundFlag)
         Icon=com.subbar.app
         Terminal=false
         X-GNOME-Autostart-enabled=true

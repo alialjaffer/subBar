@@ -65,7 +65,8 @@ import Testing
         try login.set(true)
         #expect(login.isEnabled)
         let text = try String(contentsOf: login.file, encoding: .utf8)
-        #expect(text.contains(#"Exec="\#(root.path)/My Apps/Subbar/subbar""#))
+        #expect(text.contains(#"Exec="\#(root.path)/My Apps/Subbar/subbar" --background"#))
+        #expect(text.split(separator: "\n").contains { $0.hasPrefix("Exec=") && $0.hasSuffix(" --background") })
         try login.set(false)
         #expect(!login.isEnabled)
     }

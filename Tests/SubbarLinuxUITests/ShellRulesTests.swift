@@ -32,6 +32,18 @@ struct ShellRulesTests {
         #expect(CloseAction.afterClose(trayShown: false) == .quit)
     }
 
+    @Test func backgroundFlagKeepsTheWindowHidden() {
+        #expect(StartupPolicy.isBackground(["subbar", "--background"]))
+        #expect(!StartupPolicy.isBackground(["subbar"]))
+        #expect(StartupPolicy.showsWindowAtStart(background: false))
+        #expect(!StartupPolicy.showsWindowAtStart(background: true))
+    }
+
+    @Test func backgroundWindowAppearsOnlyWithoutTray() {
+        #expect(!StartupPolicy.showsWindowAfterWait(trayShown: true))
+        #expect(StartupPolicy.showsWindowAfterWait(trayShown: false))
+    }
+
     @Test func trayMenuOffersOpenAddAndQuit() {
         #expect(TrayCommand.allCases.map(\.title) == ["Open Subbar", "Add subscription", "Quit"])
     }

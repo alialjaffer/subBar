@@ -27,11 +27,25 @@ package final class Shell {
         ClaudeHelperLocation(appFolder: folder.url).updateInstalledCopy()
     }
 
-    package func activate() {
-        if panel == nil {
-            build()
+    package func activate(startsInBackground: Bool) {
+        guard panel == nil else {
+            panel?.present()
+            return
         }
-        panel?.present()
+        build()
+        if StartupPolicy.showsWindowAtStart(background: startsInBackground) {
+            panel?.present()
+        } else {
+            presentIfNoTrayAppears()
+        }
+    }
+
+    private func presentIfNoTrayAppears() {
+        Task { [weak self] in
+            try? await Task.sleep(for: StartupPolicy.trayWait)
+            guard let self, StartupPolicy.showsWindowAfterWait(trayShown: self.tray?.isShown ?? false) else { return }
+            self.panel?.present()
+        }
     }
 
     private func build() {
