@@ -10,16 +10,29 @@ struct LimitDial: View {
     let subscription: Subscription
     let timeLeft: Double?
     let turns: Double
-    let isBlocked: Bool
+    let blockedFor: String?
+    let isLow: Bool
 
     @Environment(\.palette) private var palette
 
     var body: some View {
         SubscriptionIcon(subscription, size: Self.iconSize, isRound: true)
-            .saturation(isBlocked ? 0 : 1)
-            .opacity(isBlocked ? 0.6 : 1)
+            .overlay { if let blockedFor { wait(blockedFor) } }
             .frame(width: Self.size, height: Self.size)
             .background { ring.rotationEffect(.degrees(360 * turns)) }
+    }
+
+    private func wait(_ time: String) -> some View {
+        Circle()
+            .fill(palette.background.opacity(0.8))
+            .overlay {
+                Text(time)
+                    .themedFigure(size: 13)
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 3)
+            }
     }
 
     @ViewBuilder
@@ -28,13 +41,13 @@ struct LimitDial: View {
             let lit = Int((timeLeft * Double(Self.tickCount)).rounded(.up))
             ForEach(0..<Self.tickCount, id: \.self) { tick in
                 Capsule()
-                    .fill(Self.tickCount - tick <= lit ? (isBlocked ? palette.critical : palette.accent) : palette.softTrack)
+                    .fill(Self.tickCount - tick <= lit ? (blockedFor == nil ? palette.accent : palette.critical) : palette.softTrack)
                     .frame(width: 1.8, height: 5)
                     .offset(y: 2.5 - Self.size / 2)
                     .rotationEffect(.degrees(Double(tick) * 360 / Double(Self.tickCount)))
             }
         } else {
-            Circle().strokeBorder(palette.softTrack, lineWidth: 1.8).padding(4)
+            Circle().strokeBorder(isLow ? palette.warning : palette.softTrack, lineWidth: 1.8).padding(4)
         }
     }
 }

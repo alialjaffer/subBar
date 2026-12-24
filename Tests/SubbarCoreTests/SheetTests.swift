@@ -14,6 +14,7 @@ import Testing
             endDate: CalendarDay(year: 2027, month: 1, day: 1), appID: 42, usage: .openCodeGo, toolLocation: "/a b;c", signIn: "cred_1")
         item.category = .news
         item.clock = .weekly
+        item.warnBelow = Decimal(string: "7.5")
         item.paymentMarks = [
             PaymentMark(day: CalendarDay(year: 2025, month: 2, day: 28), isPaid: false),
             PaymentMark(day: CalendarDay(year: 2027, month: 2, day: 28), isPaid: true),

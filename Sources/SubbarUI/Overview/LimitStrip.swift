@@ -106,7 +106,8 @@ private struct LimitRow: View {
         LimitDial(
             subscription: plan, timeLeft: report(for: plan)?.timeLeft(on: plan.clock, at: now),
             turns: open == nil || reduceMotion ? 0 : -1,
-            isBlocked: report(for: plan)?.blockingMeter(at: now) != nil)
+            blockedFor: report(for: plan)?.blockingMeter(at: now)?.timeLeftLabel(at: now),
+            isLow: report(for: plan).map(plan.isLow) ?? false)
             .scaleEffect(isShown || reduceMotion ? 1 : 0.7)
             .position(center)
             .animation(reduceMotion ? nil : Motion.fan, value: open == nil)
@@ -134,7 +135,8 @@ private struct LimitRow: View {
             if let balance = report.balance {
                 Text(currency.format.string(balance.amount, in: balance.currency))
                     .themedFigure(size: 11)
-                    .foregroundStyle(balance.amount <= 0 ? palette.criticalText : palette.text)
+                    .foregroundStyle(
+                        balance.amount <= 0 ? palette.criticalText : plan.isLow(report) ? palette.warningText : palette.text)
             } else if let meter = report.lowestMeter(at: now) {
                 HStack(spacing: 3) {
                     Text(meter.window.shortLabel).themedText(size: 10.5).foregroundStyle(palette.mutedText)

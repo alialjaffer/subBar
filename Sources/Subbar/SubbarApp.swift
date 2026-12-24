@@ -14,6 +14,7 @@ struct SubbarApp: App {
     private let refresh: BackgroundRefresh
     private let widgets: WidgetPublisher
     private let updates: UpdateModel
+    private let alerts: LowBalanceAlerts
 
     init() {
         let secrets = KeychainStore()
@@ -27,16 +28,19 @@ struct SubbarApp: App {
         refresh = BackgroundRefresh(store: store, icons: icons, usage: usage, currency: currency)
         widgets = WidgetPublisher(store: store, usage: usage, currency: currency, themes: themes)
         updates = UpdateModel(checkout: SourceCheckout(info: Bundle.main.infoDictionary ?? [:]))
+        alerts = LowBalanceAlerts(store: store, usage: usage, currency: currency, notifier: SystemNotifier())
         ClaudeHelper.updateInstalledCopy()
         refresh.start()
         widgets.start()
         updates.start()
+        alerts.start()
     }
 
     var body: some Scene {
         MenuBarExtra("Subbar", systemImage: "calendar.badge.clock") {
             PanelView(
-                store: store, icons: icons, usage: usage, currency: currency, themes: themes, updates: updates)
+                store: store, icons: icons, usage: usage, currency: currency, themes: themes, updates: updates,
+                alerts: alerts)
         }
         .menuBarExtraStyle(.window)
     }

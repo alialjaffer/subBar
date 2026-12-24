@@ -171,6 +171,9 @@ private struct SheetRow {
         }) {
             result.clock = clock ?? .fiveHour
         }
+        if let amount = try optional(.warnBelow, expected: "a number such as 5", parse: { Decimal(sheetText: $0) }) {
+            result.warnBelow = amount
+        }
         if let appID = try optional(.appID, expected: "a number", parse: { Int($0) }) { result.appID = appID }
         try setMarks(isPaid: true, from: .paid, in: &result)
         try setMarks(isPaid: false, from: .unpaid, in: &result)

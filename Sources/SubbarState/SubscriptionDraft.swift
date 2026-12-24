@@ -21,6 +21,7 @@ package struct SubscriptionDraft {
     package var toolLocation: String
     package var signIn: String
     package var clock: LimitClock
+    package var warnBelow: Decimal?
     package var apiKey = ""
     package private(set) var appID: Int?
     package private(set) var listing: AppListing?
@@ -48,6 +49,7 @@ package struct SubscriptionDraft {
         toolLocation = subscription?.toolLocation ?? ""
         signIn = subscription?.signIn ?? ""
         clock = subscription?.clock ?? .fiveHour
+        warnBelow = subscription?.warnBelow
         appID = subscription?.appID
         usage = subscription?.usage
         hasChosenIcon = subscription != nil
@@ -86,6 +88,7 @@ package struct SubscriptionDraft {
         subscription.category = category
         subscription.clock = usageAccount == nil ? .fiveHour : clock
         subscription.hasCharges = showsCharges
+        subscription.warnBelow = usageAccount?.provider.profile.access == .apiKey ? warnBelow.flatMap { $0 > 0 ? $0 : nil } : nil
         return subscription
     }
 
@@ -125,6 +128,7 @@ package struct SubscriptionDraft {
         toolLocation = ""
         signIn = ""
         clock = .fiveHour
+        warnBelow = nil
         apiKey = ""
         suggestCategory()
     }

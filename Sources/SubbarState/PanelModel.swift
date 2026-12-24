@@ -18,12 +18,16 @@ package final class PanelModel {
     }
 
     package var screen = Screen.overview {
-        didSet { hasUnsavedSubscription = false }
+        didSet {
+            hasUnsavedSubscription = false
+            if screen != oldValue { editorHeight = 0 }
+        }
     }
     package var hasUnsavedSubscription = false
     package private(set) var sidePanel: SidePanel?
     private var overviewHeight: CGFloat = 0
     private var themesHeight: CGFloat = 0
+    private var editorHeight: CGFloat = 0
 
     package let overview: OverviewModel
     package let themes: ThemeModel
@@ -34,14 +38,22 @@ package final class PanelModel {
     }
 
     package var minimumHeight: CGFloat {
-        guard screen == .overview else { return overviewHeight }
+        guard screen == .overview else { return max(overviewHeight, editorHeight) }
         return sidePanel == .themes ? themesHeight : 0
     }
 
     package func heightChanged(to height: CGFloat) {
+        if isEditing { editorHeight = max(editorHeight, height) }
         guard screen == .overview else { return }
         overviewHeight = height
         if sidePanel == .themes { themesHeight = max(themesHeight, height) }
+    }
+
+    private var isEditing: Bool {
+        switch screen {
+        case .adding, .editor: true
+        case .overview, .all, .statistics: false
+        }
     }
 
     package var closesOnOutsideClick: Bool {
