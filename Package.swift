@@ -22,7 +22,7 @@ let platformTargets: [Target] = [
     .target(name: "SubbarLinuxStyle", dependencies: ["SubbarCore"]),
     .testTarget(
         name: "SubbarLinuxStyleTests", dependencies: ["SubbarLinuxStyle", "SubbarCore"],
-        exclude: ["csscheck.py", "render_sample.py"]),
+        exclude: ["csscheck.py", "render_sample.py", "render_sample.sh"]),
     .systemLibrary(
         name: "CGtk", pkgConfig: "gtk4",
         providers: [.apt(["libgtk-4-dev"]), .yum(["gtk4-devel"])]),
@@ -38,7 +38,8 @@ let platformTargets: [Target] = [
     .executableTarget(name: "SubbarLinux", dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarLinuxServices"]),
     .testTarget(
         name: "SubbarLinuxUITests",
-        dependencies: ["SubbarLinuxUI", "CGtk", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxServices", "SubbarLinuxStyle"]),
+        dependencies: ["SubbarLinuxUI", "CGtk", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxServices", "SubbarLinuxStyle"],
+        exclude: ["run_tray_menu_clicks.sh", "tray_menu_clicks.py"]),
     .executableTarget(
         name: "LinuxPreview",
         dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"]),

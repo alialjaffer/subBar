@@ -50,6 +50,10 @@ public final class Application {
     public func quit() {
         g_application_quit(appPointer)
     }
+
+    public func isRunningElsewhere() -> Bool {
+        g_application_register(appPointer, nil, nil) != 0 && g_application_get_is_remote(appPointer) != 0
+    }
 }
 
 @MainActor

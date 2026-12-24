@@ -15,7 +15,6 @@ package final class PanelWindow {
     private let quit: @MainActor () -> Void
     private var column: Box?
     private var swipe = SwipeTracker()
-    private var lastSwipeOffset = 0.0
     private var measuredHeight = -1
     private var windowIsVisible = false
     private var dayWatch: Task<Void, Never>?
@@ -32,6 +31,7 @@ package final class PanelWindow {
         self.quit = quit
         panel = PanelModel(overview: OverviewModel(today: CalendarDay(.now)), themes: context.themes)
         window = Window(title: "Subbar")
+            .accessibleLabel("Subbar")
             .css("subbar-window")
             .defaultSize(width: PanelMetrics.width, height: PanelMetrics.height)
             .resizable(false)
@@ -39,7 +39,7 @@ package final class PanelWindow {
         _ = window.onEscape { [weak self] in self?.escape() ?? false }
         _ = window.onFocusChange { [weak self] focused in self?.focusChanged(focused) }
         _ = window.onVisibility { [weak self] visible in self?.visibilityChanged(visible) }
-        startMeasuring()
+        window.onSignal("realize") { [weak self] in self?.observeLayout() }
         startDayWatch()
     }
 
@@ -50,6 +50,14 @@ package final class PanelWindow {
     package func show(_ screen: PanelModel.Screen) {
         panel.screen = screen
         window.present()
+    }
+
+    package func toggleSidePanel(_ kind: PanelModel.SidePanel) {
+        panel.toggle(kind)
+    }
+
+    package func closeSidePanel() {
+        panel.closeSidePanel()
     }
 
     package func addSubscription() {
@@ -66,24 +74,28 @@ package final class PanelWindow {
 
     private func makeRoot() -> Widget {
         let side = Live { [weak self] in self?.sideWidget() ?? Box() }
-        return Box(.horizontal, children: [side, mainColumn()])
+        return Box(.horizontal, children: [side, mainColumn()]).vexpand()
     }
 
     private func mainColumn() -> Widget {
         let banner = Live { [weak self] in self?.bannerWidget() ?? Box() }
         let screen = Live { [weak self] in self?.screenWidget() ?? Box() }
-        let scroll = ScrollArea(screen).bind { [weak self] widget in
+        let scroll = ScrollArea(screen, maxHeight: maximumHeight()).bind { [weak self] widget in
             guard let self, let area = widget as? ScrollArea else { return }
-            _ = area.maxHeight(PanelMetrics.maximumHeight(trackedCount: self.context.store.trackedSubscriptions.count))
+            _ = area.maxHeight(self.maximumHeight())
         }
         let content = Box(.vertical, children: [banner, scroll])
+            .onSwipe { [weak self] dx, dy, phase in self?.swiped(dx, dy, phase) }
+        column = content
+        return Overlay(child: content, overlays: [scrim()])
             .bind { [weak self] widget in
                 guard let self else { return }
                 _ = widget.sizeRequest(width: PanelMetrics.width, height: Int(self.panel.minimumHeight))
             }
-            .onSwipe { [weak self] offset, phase in self?.swiped(offset, phase) }
-        column = content
-        return Overlay(child: content, overlays: [scrim()])
+    }
+
+    private func maximumHeight() -> Int {
+        PanelMetrics.maximumHeight(trackedCount: context.store.trackedSubscriptions.count)
     }
 
     private func scrim() -> Widget {
@@ -137,19 +149,16 @@ package final class PanelWindow {
         )
     }
 
-    private func swiped(_ offset: Double, _ phase: SwipePhase) {
+    private func swiped(_ dx: Double, _ dy: Double, _ phase: SwipePhase) {
         switch phase {
         case .began:
             swipe.begin()
-            lastSwipeOffset = 0
         case .changed:
-            let delta = offset - lastSwipeOffset
-            lastSwipeOffset = offset
-            if let direction = swipe.move(x: delta, y: 0) {
+            if let direction = swipe.move(x: dx, y: dy) {
                 panel.swiped(direction)
             }
         case .ended:
-            lastSwipeOffset = 0
+            break
         }
     }
 
@@ -175,19 +184,18 @@ package final class PanelWindow {
         quit()
     }
 
-    private func startMeasuring() {
-        _ = gtk_widget_add_tick_callback(window.pointer, { _, _, data in
-            guard let data else { return 1 }
-            MainActor.assumeIsolated {
-                Unmanaged<PanelWindow>.fromOpaque(data).takeUnretainedValue().measure()
-            }
-            return 1
-        }, Unmanaged.passUnretained(self).toOpaque(), nil)
+    private func observeLayout() {
+        guard let surface = gtk_native_get_surface(OpaquePointer(window.pointer)) else { return }
+        window.onSignal("layout", on: UnsafeMutableRawPointer(surface)) { [weak self] in self?.measure() }
+        measure()
     }
 
     private func measure() {
         guard let column else { return }
-        let height = Int(gtk_widget_get_height(column.pointer))
+        var minimum: Int32 = 0
+        var natural: Int32 = 0
+        gtk_widget_measure(column.pointer, GTK_ORIENTATION_VERTICAL, -1, &minimum, &natural, nil, nil)
+        let height = Int(natural)
         guard height > 0, height != measuredHeight else { return }
         measuredHeight = height
         panel.heightChanged(to: CGFloat(height))

@@ -18,6 +18,15 @@ import Testing
         #expect(swipe([(10, 0), (10, 0), (-15, 0)]).isEmpty)
     }
 
+    @Test func verticalTwoFingerScrollNeverFires() {
+        #expect(swipe(Array(repeating: (1, 20), count: 60)).isEmpty)
+        #expect(swipe(Array(repeating: (-3, -25), count: 40)).isEmpty)
+    }
+
+    @Test func horizontalSwipeWithSomeDriftStillFires() {
+        #expect(swipe(Array(repeating: (12, 4), count: 20)) == [.right])
+    }
+
     @Test func eachGestureStartsAgain() {
         var tracker = SwipeTracker()
         tracker.begin()
