@@ -169,7 +169,7 @@ func limitDial(
     .sizeRequest(width: pixelSize, height: pixelSize)
 
     let iconWidget = limitDialIcon(plan: plan, size: iconPixels, context: context)
-    let center: Widget
+    var center: Widget
     if let wait {
         let cover = Canvas { cr, width, height in
             let radius = min(width, height) / 2
@@ -186,6 +186,12 @@ func limitDial(
     } else {
         center = iconWidget
     }
+    if let badge = plan.badge, !badge.isEmpty {
+        center = Overlay(
+            child: center,
+            overlays: [Label(badge).css("day-badge", "text-8-bold").align(horizontal: .end, vertical: .start)]
+        )
+    }
 
     return Overlay(child: ring, overlays: [center.align(horizontal: .center, vertical: .center)])
         .sizeRequest(width: pixelSize, height: pixelSize)
@@ -197,14 +203,9 @@ private func limitDialIcon(plan: Subscription, size: Int, context: AppContext) -
     if let image = plan.appID.flatMap({ context.icons.image(for: $0, tint: followsTheme ? context.iconTint : nil) }),
        let masked = circleMaskedIcon(image),
        let picture = Picture(rgba: masked.rgba, width: masked.width, height: masked.height) {
-        let base = picture.sizeRequest(width: size, height: size)
-        guard let badge = plan.badge, !badge.isEmpty else { return base }
-        return Overlay(
-            child: base,
-            overlays: [Label(badge).css("day-badge", "text-8-bold").align(horizontal: .end, vertical: .start)]
-        )
+        return picture.sizeRequest(width: size, height: size)
     }
-    return subscriptionIcon(plan, size: size, context: context)
+    return subscriptionIcon(plan, size: size, context: context, showsBadge: false)
 }
 
 private func circleMaskedIcon(_ icon: PixelIcon) -> PixelIcon? {

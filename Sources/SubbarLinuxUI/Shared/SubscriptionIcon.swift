@@ -194,12 +194,13 @@ private func letterClass(for size: Int) -> String {
 
 @MainActor
 public func subscriptionIcon(
-    _ subscription: Subscription, size: Int, context: AppContext, isRound: Bool = false
+    _ subscription: Subscription, size: Int, context: AppContext, isRound: Bool = false,
+    showsBadge: Bool = true
 ) -> SubscriptionIcon {
     let followsTheme = UserDefaults.standard.bool(forKey: PreferenceKey.iconsFollowTheme)
     let image = subscription.appID.flatMap { context.icons.image(for: $0, tint: followsTheme ? context.iconTint : nil) }
     let roundness = context.palette?.style.iconRoundness ?? ThemeStyle().iconRoundness
     return SubscriptionIcon(
-        name: subscription.name, image: image, badge: subscription.badge, size: size,
+        name: subscription.name, image: image, badge: showsBadge ? subscription.badge : nil, size: size,
         themed: followsTheme, roundness: roundness, isRound: isRound)
 }

@@ -299,6 +299,34 @@ final class LimitViewsTests: XCTestCase {
         }
     }
 
+    func testLimitDialRendersBadgeAboveWaitOverlay() throws {
+        try MainActor.assumeIsolated {
+            guard limitHasDisplay() else { throw XCTSkip("needs a display") }
+            let now = Date(timeIntervalSince1970: 1_700_000_000)
+            let plan = Subscription(
+                name: "Claude", badge: "WRK", price: 20, currency: "USD",
+                cycle: .monthly, firstCharge: CalendarDay(now), usage: .claude)
+            let blockedReport = UsageReport(meters: [
+                UsageMeter(window: .fiveHour, percent: 100, resetsAt: now.addingTimeInterval(3600)),
+            ])
+            let context = overviewFixtureContext(subscriptions: [plan])
+            let dial = limitDial(
+                plan: plan,
+                report: blockedReport,
+                now: now,
+                palette: context.palette,
+                context: context
+            )
+            let overlay = try XCTUnwrap(gtk_widget_get_last_child(dial.pointer))
+            let badgeLabel = try XCTUnwrap(gtk_widget_get_last_child(overlay))
+            XCTAssertEqual(gtk_label_get_text(OpaquePointer(badgeLabel)).map { String(cString: $0) }, "WRK")
+            let inner = try XCTUnwrap(gtk_widget_get_first_child(overlay))
+            let innerLabels = collectLabels(in: inner)
+            XCTAssertTrue(innerLabels.contains { $0.contains("1h") || $0.contains("60m") })
+            XCTAssertFalse(innerLabels.contains("WRK"))
+        }
+    }
+
     func testLimitDetailsDisplaysBalanceMetersAndCredits() throws {
         try MainActor.assumeIsolated {
             guard limitHasDisplay() else { throw XCTSkip("needs a display") }
