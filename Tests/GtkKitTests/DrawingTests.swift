@@ -68,7 +68,7 @@ final class DrawingTests: XCTestCase {
         }
     }
 
-    func testCanvasDrawsWhenShown() throws {
+    func testCanvasDrawsWhenShown() {
         MainActor.assumeIsolated {
             XCTAssertTrue(requireGtk())
             var drawnWidth = 0.0
