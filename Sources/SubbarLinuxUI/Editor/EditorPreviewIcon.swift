@@ -16,6 +16,6 @@ func editorPreviewIcon(model: EditorModel) -> Widget {
             .css("day-badge", "text-14-semibold")
             .align(horizontal: .end, vertical: .end)
         let rotated = RotatedScaled(icon, angleDegrees: -tilt)
-        return Overlay(child: rotated, overlays: [day]).sizeRequest(width: 58, height: 58)
+        return Overlay(child: rotated, overlays: [day])
     }
 }

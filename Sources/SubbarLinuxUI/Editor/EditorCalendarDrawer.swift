@@ -12,7 +12,7 @@ final class EditorCalendarDrawer: Box {
     private let onPick: @MainActor (CalendarDay) -> Void
     private let content = Box(.vertical, spacing: 4)
     private let title = Label("").css("text-13-semibold")
-    private let chevron = RotatedScaled(Icon(IconName.chevronDown.resourceName, pixelSize: 9).css("secondary"))
+    private let chevron = RotatedScaled(Icon(IconName.chevronDown.resourceName, pixelSize: 9).css("secondary")).align(vertical: .center)
     private var month: CalendarMonth
     private var isPickingMonth = false
 
@@ -34,7 +34,7 @@ final class EditorCalendarDrawer: Box {
     }
 
     private func header() -> Widget {
-        let monthButton = Button(child: Box(.horizontal, spacing: 5, children: [title, chevron]), onClick: { [weak self] in
+        let monthButton = Button(child: Box(.horizontal, spacing: 5, children: [title, chevron]).align(vertical: .center), onClick: { [weak self] in
             self?.togglePicker()
         })
         .css("calendar-month-button")

@@ -19,7 +19,7 @@ final class EditorCurrencyDrawer: Box {
             .accessibleLabel("Search currencies")
         search.onChange { [weak self] text in self?.search(text) }
         append(search)
-        append(ScrollArea(list).maxHeight(158))
+        append(ScrollArea(list).sizeRequest(height: 158))
         rebuild()
     }
 

@@ -25,6 +25,10 @@ struct EditorPreviewCatalog: AppCatalog {
     }
 }
 
+func log(_ message: String) {
+    FileHandle.standardError.write(Data("editor-preview: \(message)\n".utf8))
+}
+
 @MainActor
 enum EditorPreview {
     static func build(_ context: AppContext) -> Widget {
@@ -49,8 +53,9 @@ enum EditorPreview {
             mainCurrency: "USD",
             context: editing,
             bundledHelper: AppFolder.current.helper,
-            onSave: { _, _ in },
-            onDelete: { _ in },
-            onClose: {})
+            onChange: { changed in log("changed \(changed)") },
+            onSave: { subscription, key in log("saved \(subscription.name) \(subscription.price) key \(key ?? "none")") },
+            onDelete: { _ in log("deleted") },
+            onClose: { log("closed") })
     }
 }

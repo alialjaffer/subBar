@@ -2,8 +2,10 @@ import CGtk
 import Foundation
 import GtkKit
 import SubbarCore
-import SubbarLinuxUI
+@testable import SubbarLinuxUI
 import SubbarState
+
+let editorTestDay = CalendarDay(year: 2026, month: 11, day: 3)
 
 @MainActor private var editorGtkReady = false
 
@@ -62,4 +64,18 @@ func makeEditorContext(subscriptions: Int = 0) -> AppContext {
         currency: CurrencyModel(cache: ExchangeRateCache(), defaults: defaults, detected: "USD"),
         themes: ThemeModel(library: ThemeLibrary(stockFolder: folder, customFolder: folder), defaults: defaults),
         updates: UpdateModel(checkout: nil))
+}
+
+@MainActor
+func editorTestScreen(_ context: AppContext, _ subscription: Subscription? = nil) -> EditorScreen {
+    EditorScreen(
+        subscription: subscription, day: editorTestDay, mainCurrency: "USD", context: context,
+        bundledHelper: URL(filePath: "/nonexistent/subbar-statusline"),
+        onSave: { _, _ in }, onDelete: { _ in }, onClose: {})
+}
+
+@MainActor
+func makeEditorModel(_ subscription: Subscription? = nil) -> EditorModel {
+    ensureEditorGtk()
+    return EditorModel(subscription: subscription, day: editorTestDay, mainCurrency: "USD", context: makeEditorContext())
 }

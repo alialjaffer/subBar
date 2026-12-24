@@ -9,7 +9,7 @@ func editorDrawerButton(
     action: @escaping @MainActor () -> Void
 ) -> Button {
     let title = Label("").css("text-13-medium").ellipsize(.end).xalign(0).hexpand()
-    let chevron = RotatedScaled(Icon(IconName.chevronDown.resourceName, pixelSize: 9).css("secondary"))
+    let chevron = RotatedScaled(Icon(IconName.chevronDown.resourceName, pixelSize: 9).css("secondary")).align(vertical: .center)
     let content = Box(.horizontal, spacing: 6, children: [title, chevron]).align(vertical: .center)
     let button = Button(child: content, onClick: action)
         .css("dropdown-button")

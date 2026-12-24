@@ -11,7 +11,7 @@ func editorDetailsRow(model: EditorModel, bundledHelper: URL, submit: @escaping 
     let more = Button(child: Box(.horizontal, spacing: 6, children: [
         Label("More details").css("text-12-medium"),
         chevron,
-    ]).align(horizontal: .start)) { model.toggleDetails() }
+    ]).align(horizontal: .start, vertical: .center)) { model.toggleDetails() }
         .css("flat", "secondary")
         .accessibleLabel("More details")
     let details = Box(.vertical, spacing: 14, children: [
