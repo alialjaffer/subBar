@@ -74,11 +74,9 @@ private func dropping(_ button: Button, on day: CalendarDay, actions: OverviewAc
 
 @MainActor
 private func chargeIconStack(_ charges: [Charge], tilt: Double, context: AppContext) -> (Widget, RotatedScaled) {
-    let primary = RotatedScaled(
-        subscriptionIcon(charges[0].subscription, size: 27, context: context), angleDegrees: -tilt)
+    let primary = shadowedTile(charges[0].subscription, size: 27, context: context, angle: -tilt)
     guard charges.count > 1 else { return (primary, primary) }
-    let second = RotatedScaled(
-        subscriptionIcon(charges[1].subscription, size: 27, context: context), angleDegrees: tilt * 1.6)
+    let second = shadowedTile(charges[1].subscription, size: 27, context: context, angle: tilt * 1.6)
         .margin(top: 0, leading: 4, bottom: 0, trailing: 0)
     let stack = Overlay(child: second, overlays: [primary.align(horizontal: .start, vertical: .start)])
     return (stack, primary)
