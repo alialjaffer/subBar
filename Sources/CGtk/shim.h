@@ -105,11 +105,3 @@ static inline void gtkkit_touch_main_queue(void) {
 static inline void gtkkit_emit(gpointer instance, const gchar *signal) {
     g_signal_emit_by_name((GObject *)instance, signal);
 }
-
-extern char _dispatch_main_q[];
-static inline unsigned long long gtkkit_debug_main_handle_field(void) {
-    unsigned long long value = 0;
-    __builtin_memcpy(&value, _dispatch_main_q + 0x20, sizeof value);
-    return value;
-}
-static inline int gtkkit_getpid(void) { return (int)getpid(); }
