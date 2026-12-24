@@ -11,6 +11,7 @@ enum PreviewCases {
         ("messages", MessagesPreview.build),
         ("rows", RowsPreview.build),
         ("overview", OverviewPreview.build),
+        ("overview-tinted", OverviewPreview.buildTinted),
     ]
 
     static var names: [String] { builders.map(\.name) }
