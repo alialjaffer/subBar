@@ -3,13 +3,21 @@ import PackageDescription
 
 #if os(Linux)
 let products: [Product] = [
+    .library(name: "GtkKit", targets: ["GtkKit"]),
+    .executable(name: "GtkGallery", targets: ["GtkGallery"]),
     .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
 ]
 let coreDependencies: [Target.Dependency] = ["CLibSecret"]
 let platformTargets: [Target] = [
     .systemLibrary(
         name: "CLibSecret", pkgConfig: "libsecret-1",
-        providers: [.apt(["libsecret-1-dev"]), .yum(["libsecret-devel"])])
+        providers: [.apt(["libsecret-1-dev"]), .yum(["libsecret-devel"])]),
+    .systemLibrary(
+        name: "CGtk", pkgConfig: "gtk4",
+        providers: [.apt(["libgtk-4-dev"]), .yum(["gtk4-devel"])]),
+    .target(name: "GtkKit", dependencies: ["CGtk"]),
+    .executableTarget(name: "GtkGallery", dependencies: ["GtkKit"]),
+    .testTarget(name: "GtkKitTests", dependencies: ["GtkKit"])
 ]
 #else
 let products: [Product] = [
