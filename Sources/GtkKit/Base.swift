@@ -273,19 +273,23 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?) {
     }
 
     @discardableResult
-    public func onSwipe(_ action: @escaping @MainActor (Double, SwipePhase) -> Void) -> Self {
-        guard let drag = gtk_gesture_drag_new() else { return self }
-        gtkkit_gesture_set_button(UnsafeMutableRawPointer(drag), 1)
-        connectClosure(UnsafeMutableRawPointer(drag), "drag-begin") { _, _ in action(0, .began) }
-        connectClosure(UnsafeMutableRawPointer(drag), "drag-update") { _, params in
-            guard let params else { return }
-            action(gtkkit_param_double(params, 1), .changed)
+    public func onSwipe(_ action: @escaping @MainActor (Double, Double, SwipePhase) -> Void) -> Self {
+        guard let scroll = gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES) else { return self }
+        let session = TwoFingerSession()
+        connectClosure(UnsafeMutableRawPointer(scroll), "scroll-begin") { _, _ in
+            session.isActive = true
+            action(0, 0, .began)
         }
-        connectClosure(UnsafeMutableRawPointer(drag), "drag-end") { _, params in
-            guard let params else { return }
-            action(gtkkit_param_double(params, 1), .ended)
+        connectClosure(UnsafeMutableRawPointer(scroll), "scroll") { _, params in
+            guard session.isActive, let params else { return }
+            action(gtkkit_param_double(params, 1), gtkkit_param_double(params, 2), .changed)
         }
-        gtkkit_add_controller(pointer, UnsafeMutableRawPointer(drag))
+        connectClosure(UnsafeMutableRawPointer(scroll), "scroll-end") { _, _ in
+            guard session.isActive else { return }
+            session.isActive = false
+            action(0, 0, .ended)
+        }
+        gtkkit_add_controller(pointer, UnsafeMutableRawPointer(scroll))
         return self
     }
 

@@ -81,7 +81,7 @@ package final class PanelWindow {
                 guard let self else { return }
                 _ = widget.sizeRequest(width: PanelMetrics.width, height: Int(self.panel.minimumHeight))
             }
-            .onSwipe { [weak self] offset, phase in self?.swiped(offset, phase) }
+            .onSwipe { [weak self] dx, dy, phase in self?.swiped(dx, dy, phase) }
         column = content
         return Overlay(child: content, overlays: [scrim()])
     }
@@ -137,19 +137,16 @@ package final class PanelWindow {
         )
     }
 
-    private func swiped(_ offset: Double, _ phase: SwipePhase) {
+    private func swiped(_ dx: Double, _ dy: Double, _ phase: SwipePhase) {
         switch phase {
         case .began:
             swipe.begin()
-            lastSwipeOffset = 0
         case .changed:
-            let delta = offset - lastSwipeOffset
-            lastSwipeOffset = offset
-            if let direction = swipe.move(x: delta, y: 0) {
+            if let direction = swipe.move(x: dx, y: dy) {
                 panel.swiped(direction)
             }
         case .ended:
-            lastSwipeOffset = 0
+            break
         }
     }
 
