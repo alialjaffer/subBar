@@ -11,6 +11,7 @@ final class ChildLifetimeTests: XCTestCase {
                 weakChild = child
                 return RotatedScaled(child, angleDegrees: 10, scale: 1.1)
             }()
+            XCTAssertNotNil(parent)
             XCTAssertNotNil(weakChild)
             parent = nil
             XCTAssertNil(weakChild)
@@ -44,6 +45,7 @@ final class ChildLifetimeTests: XCTestCase {
                 weakMarker = marker
                 return Canvas { _, _, _ in _ = marker }
             }()
+            XCTAssertNotNil(canvas)
             XCTAssertNotNil(weakMarker)
             canvas = nil
             XCTAssertNil(weakMarker)
