@@ -110,19 +110,41 @@ When you add a subscription, the name you type goes to the App Store search, and
 
 ## Install it
 
-subBar has no download. You build it on your own Mac, which takes about a minute and avoids the warnings that macOS shows for apps from unknown developers.
+subBar has no signed download. You build it on your own Mac, which takes about a minute and avoids the warnings that macOS shows for apps from unknown developers.
+
+If you use a coding agent, give it this prompt:
+
+```text
+Install subBar from https://github.com/alialjaffer/subBar following AGENTS.md.
+```
+
+[AGENTS.md](AGENTS.md) tells it what to run and what to leave alone.
+
+Or run the install script, which checks for macOS 14 or later and the Xcode Command Line Tools, clones the repository into `~/subBar` (or `SUBBAR_DIR`), and runs `make install`. If that folder already has a clean checkout of subBar, it pulls the latest commits instead of overwriting your changes.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alialjaffer/subBar/main/install.sh | bash
+```
+
+To read the script first:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alialjaffer/subBar/main/install.sh -o install.sh
+less install.sh
+bash install.sh
+```
+
+To do it yourself (macOS 14 or later only):
 
 1. Install the Xcode Command Line Tools with `xcode-select --install`.
-2. Clone this repository.
-3. Run `make install` in it.
+2. Clone `https://github.com/alialjaffer/subBar`.
+3. Run `make install` in the folder you cloned.
 
 The app goes to `/Applications` and opens. Keep the folder you cloned, because subBar uses it to update itself.
 
 subBar looks for new commits once a day and shows a dot on the settings button when it finds some. Click **Update and restart** in **Settings** to pull them, build them and replace the app. It never overwrites changes you made to the code, and if the build fails you keep the version you have. You can also pull and run `make install` yourself.
 
 To remove the app, run `make uninstall`.
-
-If you use a coding agent, you can ask it to install subBar. [AGENTS.md](AGENTS.md) tells it what to run and what to leave alone.
 
 ## Work on it
 
