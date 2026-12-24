@@ -1,0 +1,35 @@
+{
+  "name": "Nord",
+  "light": {
+    "background": "#E5E9F0",
+    "card": "#ECEFF4",
+    "cardEdge": "#D8DEE9",
+    "border": "#D8DEE9",
+    "control": "#D8DEE9",
+    "badge": "#ECEFF4",
+    "text": "#2E3440",
+    "secondaryText": "#4C566A",
+    "mutedText": "#5E81AC",
+    "accent": "#4C566A",
+    "accentText": "#ECEFF4",
+    "good": "#A3BE8C",
+    "warning": "#D08770",
+    "critical": "#BF616A"
+  },
+  "dark": {
+    "background": "#2E3440",
+    "card": "#3B4252",
+    "cardEdge": "#434C5E",
+    "border": "#4C566A",
+    "control": "#434C5E",
+    "badge": "#4C566A",
+    "text": "#ECEFF4",
+    "secondaryText": "#D8DEE9",
+    "mutedText": "#81A1C1",
+    "accent": "#88C0D0",
+    "accentText": "#2E3440",
+    "good": "#A3BE8C",
+    "warning": "#EBCB8B",
+    "critical": "#BF616A"
+  }
+}

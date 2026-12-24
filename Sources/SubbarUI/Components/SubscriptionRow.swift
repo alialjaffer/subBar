@@ -7,6 +7,7 @@ struct SubscriptionRow: View {
 
     @Environment(CurrencyModel.self) private var currency
     @State private var isHovered = false
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: 10) {
@@ -17,17 +18,17 @@ struct SubscriptionRow: View {
                     .lineLimit(1)
                 Text(detail)
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.secondaryText)
             }
             Spacer()
             prices
             if isHovered {
-                Image(systemName: "pencil").font(.system(size: 11)).foregroundStyle(.secondary)
+                Image(systemName: "pencil").font(.system(size: 11)).foregroundStyle(palette.secondaryText)
             }
         }
         .padding(.horizontal, 8)
         .frame(height: 42)
-        .background(isHovered ? Theme.control : .clear, in: .rect(cornerRadius: 10))
+        .background(isHovered ? palette.control : .clear, in: .rect(cornerRadius: 10))
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .help("Edit \(subscription.name)")
@@ -40,7 +41,7 @@ struct SubscriptionRow: View {
             Text(converted.map { currency.format.string($0, in: currency.main) } ?? original)
                 .font(.system(size: 13, weight: .semibold))
             if converted != nil, subscription.currency != currency.main {
-                Text(original).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(original).font(.system(size: 11)).foregroundStyle(palette.secondaryText)
             }
         }
         .monospacedDigit()

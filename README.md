@@ -9,7 +9,7 @@ A macOS menu bar app that shows your subscriptions on a calendar. It needs macOS
 3. Click an icon in the calendar, or a row in any list, to edit a subscription.
 4. Drag an icon or a row to another day to change its billing date. Subbar asks you to confirm.
 
-The list button shows every subscription, including those with no charge this month.
+The list button shows every subscription, including those with no charge this month. To see the next charges under the calendar, turn on **Show upcoming** in **Settings**.
 
 - **Label:** add up to 3 characters to tell apart two subscriptions to the same app.
 - **Icon:** search for another app if you want to use its icon.
@@ -17,6 +17,12 @@ The list button shows every subscription, including those with no charge this mo
 - **Currency:** each subscription has its own currency. Totals use your main currency.
 
 Subbar picks your main currency from the time zone of your Mac. You can change it in **Settings**.
+
+## Themes
+
+Choose a theme in **Settings**. Subbar comes with its own theme and five others: Catppuccin, Dracula, Gruvbox, Nord, and Solarized. Their colors come from those projects, which use the MIT license.
+
+A theme is a JSON file. To make one, copy a file from `Resources/Themes`, change the name and the hex codes, and click **Add theme…** in **Settings**. A theme can have a `light` section, a `dark` section, or both. Right-click a theme that you added to remove it.
 
 ## AI limits
 

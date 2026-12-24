@@ -10,13 +10,14 @@ struct UsageSection: View {
     let onEdit: (Subscription) -> Void
 
     @Environment(UsageMonitor.self) private var usage
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("AI limits").font(.system(size: 16, weight: .semibold))
                 Spacer()
-                Text("Remaining").font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
+                Text("Remaining").font(.system(size: 11.5, weight: .medium)).foregroundStyle(palette.secondaryText)
             }
             .frame(height: Self.headerHeight)
             ScrollView {
@@ -28,7 +29,7 @@ struct UsageSection: View {
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: CGFloat(Self.visibleRows(for: subscriptions.count)) * Self.rowHeight)
         }
-        .padding(.horizontal, Theme.margin)
+        .padding(.horizontal, Layout.margin)
     }
 
     static func height(for count: Int) -> CGFloat {
@@ -64,7 +65,7 @@ struct UsageSection: View {
         case .problem(let message):
             Text(message)
                 .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case nil:
             ProgressView().controlSize(.small).frame(maxWidth: .infinity, alignment: .leading)
@@ -76,13 +77,14 @@ private struct BalanceView: View {
     let balance: UsageReport.Balance
 
     @Environment(CurrencyModel.self) private var currency
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Balance").font(.system(size: 10.5)).foregroundStyle(.secondary)
+            Text("Balance").font(.system(size: 10.5)).foregroundStyle(palette.secondaryText)
             Text(currency.format.string(balance.amount, in: balance.currency))
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(balance.amount <= 0 ? .red : .primary)
+                .foregroundStyle(balance.amount <= 0 ? palette.critical : palette.text)
                 .monospacedDigit()
         }
         .lineLimit(1)
@@ -93,23 +95,25 @@ private struct BalanceView: View {
 private struct MeterView: View {
     let meter: UsageMeter
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 0) {
-                Text(meter.window.label).foregroundStyle(.secondary)
+                Text(meter.window.label).foregroundStyle(palette.secondaryText)
                 Spacer(minLength: 2)
                 Text(meter.remainingPercent / 100, format: .percent.precision(.fractionLength(0)))
                     .fontWeight(.semibold)
-                    .foregroundStyle(meter.remainingPercent <= 10 ? .red : .primary)
+                    .foregroundStyle(meter.remainingPercent <= 10 ? palette.critical : palette.text)
                     .monospacedDigit()
             }
             .font(.system(size: 10.5))
             GeometryReader { proxy in
-                Capsule().fill(Theme.control)
+                Capsule().fill(palette.control)
                 Capsule().fill(tint).frame(width: proxy.size.width * meter.remainingPercent / 100)
             }
             .frame(height: 5)
-            Text(resetCaption).font(.system(size: 9)).foregroundStyle(.tertiary)
+            Text(resetCaption).font(.system(size: 9)).foregroundStyle(palette.mutedText)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity)
@@ -125,9 +129,9 @@ private struct MeterView: View {
 
     private var tint: Color {
         switch meter.remainingPercent {
-        case ...10: .red
-        case ...30: .orange
-        default: .green
+        case ...10: palette.critical
+        case ...30: palette.warning
+        default: palette.good
         }
     }
 }

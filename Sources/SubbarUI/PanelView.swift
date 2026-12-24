@@ -15,18 +15,22 @@ public struct PanelView: View {
     private let icons: IconLibrary
     private let usage: UsageMonitor
     private let currency: CurrencyModel
+    private let themes: ThemeModel
+    @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
 
     public init(
         store: SubscriptionStore,
         icons: IconLibrary,
         usage: UsageMonitor,
         currency: CurrencyModel,
+        themes: ThemeModel,
         today: CalendarDay = CalendarDay(.now)
     ) {
         self.store = store
         self.icons = icons
         self.usage = usage
         self.currency = currency
+        self.themes = themes
         _overview = State(initialValue: OverviewModel(today: today))
     }
 
@@ -37,8 +41,9 @@ public struct PanelView: View {
             }
             content
         }
-        .frame(width: Theme.panelSize.width, height: height)
-        .background(Theme.panel)
+        .frame(width: Layout.panelSize.width, height: height)
+        .modifier(ThemedSurface(theme: themes.current))
+        .environment(themes)
         .animation(.snappy(duration: 0.25), value: screen)
         .environment(icons)
         .environment(usage)
@@ -65,8 +70,9 @@ public struct PanelView: View {
         Set(store.subscriptions.map(\.currency) + [currency.main])
     }
 
-    private var height: CGFloat {
-        Theme.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
+    private var height: CGFloat? {
+        if screen == .overview, !showsUpcoming { return nil }
+        return Layout.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
     }
 
     private var appIDs: Set<Int> {

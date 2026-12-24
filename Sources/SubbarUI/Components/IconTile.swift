@@ -6,6 +6,8 @@ struct IconTile: View {
     let image: Image?
     let size: CGFloat
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         artwork
             .frame(width: size, height: size)

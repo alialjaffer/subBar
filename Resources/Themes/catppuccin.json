@@ -1,0 +1,35 @@
+{
+  "name": "Catppuccin",
+  "light": {
+    "background": "#E6E9EF",
+    "card": "#EFF1F5",
+    "cardEdge": "#DCE0E8",
+    "border": "#CCD0DA",
+    "control": "#CCD0DA",
+    "badge": "#EFF1F5",
+    "text": "#4C4F69",
+    "secondaryText": "#6C6F85",
+    "mutedText": "#8C8FA1",
+    "accent": "#8839EF",
+    "accentText": "#EFF1F5",
+    "good": "#40A02B",
+    "warning": "#FE640B",
+    "critical": "#D20F39"
+  },
+  "dark": {
+    "background": "#1E1E2E",
+    "card": "#313244",
+    "cardEdge": "#181825",
+    "border": "#45475A",
+    "control": "#45475A",
+    "badge": "#585B70",
+    "text": "#CDD6F4",
+    "secondaryText": "#A6ADC8",
+    "mutedText": "#7F849C",
+    "accent": "#CBA6F7",
+    "accentText": "#11111B",
+    "good": "#A6E3A1",
+    "warning": "#FAB387",
+    "critical": "#F38BA8"
+  }
+}

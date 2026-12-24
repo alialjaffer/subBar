@@ -6,6 +6,12 @@ struct ChargeList: View {
     let charges: [Charge]
     let onEdit: (Subscription) -> Void
 
+    static func compactHeight(for count: Int) -> CGFloat {
+        40 + CGFloat(min(count, 4)) * 42
+    }
+
+    @Environment(\.palette) private var palette
+
     var body: some View {
         VStack(spacing: 4) {
             HStack {
@@ -19,12 +25,12 @@ struct ChargeList: View {
                 }
             }
             .frame(height: 26)
-            .padding(.horizontal, Theme.margin)
+            .padding(.horizontal, Layout.margin)
 
             if charges.isEmpty {
                 Text(emptyMessage)
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.secondaryText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 rows
@@ -57,7 +63,7 @@ struct ChargeList: View {
                         }
                 }
             }
-            .padding(.horizontal, Theme.margin - 8)
+            .padding(.horizontal, Layout.margin - 8)
             .padding(.bottom, 10)
         }
         .scrollIndicators(.never)

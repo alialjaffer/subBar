@@ -7,6 +7,7 @@ struct OverviewView: View {
     let navigate: (PanelView.Screen) -> Void
 
     @Environment(CurrencyModel.self) private var currency
+    @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
 
     var body: some View {
         let charges = store.subscriptions.charges(in: model.month)
@@ -25,7 +26,7 @@ struct OverviewView: View {
                 model: model, charges: charges,
                 onEdit: { navigate(.editor($0)) },
                 onDrop: { model.proposeMove(of: $0, to: $1, in: store.subscriptions) })
-                .padding(.horizontal, Theme.margin)
+                .padding(.horizontal, Layout.margin)
                 .padding(.top, 22)
             if !tracked.isEmpty {
                 UsageSection(subscriptions: tracked) { navigate(.editor($0)) }
@@ -36,15 +37,19 @@ struct OverviewView: View {
                     onAdd: { navigate(.editor(nil)) },
                     onAddExamples: { store.addExamples(in: model.today.calendarMonth) })
             } else {
-                ChargeList(model: model, charges: model.listedCharges(from: charges, using: currency.converter)) {
-                    navigate(.editor($0))
+                if showsUpcoming || model.selectedDay != nil {
+                    let listed = model.listedCharges(from: charges, using: currency.converter)
+                    ChargeList(model: model, charges: listed) { navigate(.editor($0)) }
+                        .frame(height: showsUpcoming ? nil : ChargeList.compactHeight(for: listed.count))
+                        .padding(.top, tracked.isEmpty ? 26 : 12)
                 }
-                .padding(.top, tracked.isEmpty ? 26 : 12)
                 if store.hasExamples {
                     ExamplesNotice { store.removeExamples() }
+                        .padding(.top, showsUpcoming ? 0 : 22)
                 }
             }
         }
+        .padding(.bottom, showsUpcoming || store.hasExamples ? 0 : 24)
         .overlay {
             if let move = model.pendingMove {
                 MoveConfirmation(
@@ -66,6 +71,7 @@ private struct MonthTotal: View {
     let total: ChargeTotal
 
     @Environment(CurrencyModel.self) private var currency
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: 2) {
@@ -78,9 +84,9 @@ private struct MonthTotal: View {
                 .animation(.snappy, value: total)
             Text(caption)
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.secondaryText)
         }
-        .padding(.horizontal, Theme.margin)
+        .padding(.horizontal, Layout.margin)
         .accessibilityElement(children: .combine)
     }
 
@@ -94,17 +100,19 @@ private struct MonthTotal: View {
 private struct ExamplesNotice: View {
     let onRemove: () -> Void
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         HStack {
             Text("Includes example subscriptions")
                 .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.secondaryText)
             Spacer()
             Button("Remove examples", action: onRemove).buttonStyle(PillButtonStyle())
         }
-        .padding(.horizontal, Theme.margin)
+        .padding(.horizontal, Layout.margin)
         .padding(.vertical, 10)
-        .overlay(alignment: .top) { Theme.hairline.frame(height: 1) }
+        .overlay(alignment: .top) { palette.border.frame(height: 1) }
     }
 }
 
@@ -120,6 +128,6 @@ private struct EmptyLibrary: View {
                 Button("Load examples", action: onAddExamples)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 130, maxHeight: .infinity)
     }
 }

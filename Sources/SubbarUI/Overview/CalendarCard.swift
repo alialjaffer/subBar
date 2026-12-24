@@ -9,6 +9,7 @@ struct CalendarCard: View {
 
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: 10) {
@@ -33,7 +34,7 @@ struct CalendarCard: View {
             Button { model.show(model.today.calendarMonth) } label: {
                 HStack(spacing: 5) {
                     Text(model.month.name)
-                    Text(String(model.month.year)).foregroundStyle(.tertiary)
+                    Text(String(model.month.year)).foregroundStyle(palette.mutedText)
                 }
                 .font(.system(size: 16, weight: .semibold))
             }
@@ -55,7 +56,7 @@ struct CalendarCard: View {
             ForEach(WeekdayLabels.short(startingOn: firstWeekday), id: \.self) { label in
                 Text(label)
                     .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(palette.mutedText)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -69,11 +70,13 @@ struct CalendarCard: View {
 }
 
 private struct StackedPages: View {
+    @Environment(\.palette) private var palette
+
     var body: some View {
         ZStack {
-            page(Theme.cardUnderlay).padding(.horizontal, 7).offset(y: 8)
-            page(Theme.cardUnderlay).padding(.horizontal, 3).offset(y: 4)
-            page(Theme.card)
+            page(palette.cardEdge).padding(.horizontal, 7).offset(y: 8)
+            page(palette.cardEdge).padding(.horizontal, 3).offset(y: 4)
+            page(palette.card)
         }
         .compositingGroup()
         .shadow(color: .black.opacity(0.09), radius: 12, y: 6)
@@ -81,7 +84,7 @@ private struct StackedPages: View {
 
     private func page(_ fill: Color) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        return shape.fill(fill).overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
+        return shape.fill(fill).overlay(shape.strokeBorder(palette.border, lineWidth: 1))
     }
 }
 

@@ -14,7 +14,7 @@ struct HeaderBar<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .padding(.horizontal, Theme.margin - 6)
+        .padding(.horizontal, Layout.margin - 6)
         .padding(.top, 14)
     }
 }
@@ -25,14 +25,15 @@ struct IconButton: View {
     let action: () -> Void
 
     @State private var isHovered = false
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isHovered ? .primary : .secondary)
+                .foregroundStyle(isHovered ? palette.text : palette.secondaryText)
                 .frame(width: 28, height: 28)
-                .background(isHovered ? Theme.control : .clear, in: .circle)
+                .background(isHovered ? palette.control : .clear, in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)

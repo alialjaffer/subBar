@@ -5,8 +5,10 @@ struct SettingsView: View {
 
     @Environment(CurrencyModel.self) private var currency
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
+    @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
+    @Environment(\.palette) private var palette
 
     var body: some View {
         @Bindable var currency = currency
@@ -27,25 +29,29 @@ struct SettingsView: View {
                         ForEach([7, 1, 2], id: \.self) { Text(WeekdayLabels.full($0)).tag($0) }
                     }
                 }
+                LabeledContent("Show upcoming") {
+                    Toggle("Show upcoming", isOn: $showsUpcoming).toggleStyle(.switch).controlSize(.small)
+                }
                 LabeledContent("Open at login") {
                     Toggle("Open at login", isOn: launchBinding).toggleStyle(.switch).controlSize(.small)
                 }
                 if let loginError {
-                    Text(loginError).font(.system(size: 11)).foregroundStyle(.red)
+                    Text(loginError).font(.system(size: 11)).foregroundStyle(palette.critical)
                 }
             }
             .labeledContentStyle(FieldRowStyle())
-            .padding(Theme.margin)
-            Spacer()
+            .padding(Layout.margin)
+            ThemePicker().padding(.horizontal, Layout.margin)
             Button("Quit Subbar") { NSApplication.shared.terminate(nil) }
                 .controlSize(.large)
+                .padding(.top, 12)
             VStack(spacing: 2) {
                 Text("Subbar \(version)")
                 Link("Exchange rates from Frankfurter", destination: URL(string: "https://frankfurter.dev")!)
             }
             .font(.system(size: 11))
-            .foregroundStyle(.secondary)
-            .padding(Theme.margin)
+            .foregroundStyle(palette.secondaryText)
+            .padding(Layout.margin)
         }
         .onExitCommand(perform: onClose)
     }

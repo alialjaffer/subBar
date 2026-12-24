@@ -6,12 +6,13 @@ struct ClaudeConnectionRow: View {
 
     @State private var connection = ClaudeCodeInstall.Connection.disconnected
     @State private var errorMessage: String?
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack {
             Text(errorMessage ?? status)
                 .font(.system(size: 10.5))
-                .foregroundStyle(errorMessage == nil ? Color.secondary : .red)
+                .foregroundStyle(errorMessage == nil ? palette.secondaryText : palette.critical)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
             if connection == .disconnected {

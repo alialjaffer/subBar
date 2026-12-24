@@ -7,6 +7,8 @@ struct UsageAccountFields: View {
     @Binding var location: String
     @Binding var apiKey: String
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         switch account.provider.profile.access {
         case .apiKey:
@@ -31,14 +33,14 @@ struct UsageAccountFields: View {
                 .help("Leave empty to use \(standard)")
         }
         if !account.locationExists {
-            note("\(account.provider.profile.service) was not found at this location.", style: .red)
+            note("\(account.provider.profile.service) was not found at this location.", color: palette.critical)
         }
     }
 
-    private func note(_ text: String, style: Color = .secondary) -> some View {
+    private func note(_ text: String, color: Color? = nil) -> some View {
         Text(text)
             .font(.system(size: 10.5))
-            .foregroundStyle(style)
+            .foregroundStyle(color ?? palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

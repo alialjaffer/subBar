@@ -1,0 +1,35 @@
+{
+  "name": "Gruvbox",
+  "light": {
+    "background": "#FBF1C7",
+    "card": "#F9F5D7",
+    "cardEdge": "#EBDBB2",
+    "border": "#D5C4A1",
+    "control": "#EBDBB2",
+    "badge": "#F9F5D7",
+    "text": "#3C3836",
+    "secondaryText": "#665C54",
+    "mutedText": "#7C6F64",
+    "accent": "#076678",
+    "accentText": "#FBF1C7",
+    "good": "#79740E",
+    "warning": "#AF3A03",
+    "critical": "#9D0006"
+  },
+  "dark": {
+    "background": "#282828",
+    "card": "#3C3836",
+    "cardEdge": "#32302F",
+    "border": "#504945",
+    "control": "#504945",
+    "badge": "#665C54",
+    "text": "#EBDBB2",
+    "secondaryText": "#BDAE93",
+    "mutedText": "#A89984",
+    "accent": "#FABD2F",
+    "accentText": "#282828",
+    "good": "#B8BB26",
+    "warning": "#FE8019",
+    "critical": "#FB4934"
+  }
+}

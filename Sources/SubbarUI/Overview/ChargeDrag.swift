@@ -38,12 +38,14 @@ extension View {
 private struct SubscriptionDragPreview: View {
     let name: String
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         Text(name)
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(Theme.primaryButtonLabel)
+            .foregroundStyle(palette.accentText)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(Theme.primaryButton, in: .capsule)
+            .background(palette.accent, in: .capsule)
     }
 }

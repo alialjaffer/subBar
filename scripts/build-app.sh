@@ -22,6 +22,7 @@ strip -Sx "$app/Contents/MacOS/Subbar" "$app/Contents/Helpers/subbar-statusline"
 
 cp Resources/Info.plist "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+cp -R Resources/Themes "$app/Contents/Resources/Themes"
 
 options=(--force --options runtime --sign "$identity")
 if [[ "$identity" != "-" ]]; then

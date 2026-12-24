@@ -8,6 +8,7 @@ struct SubbarApp: App {
     @State private var currency: CurrencyModel
     @State private var usage: UsageMonitor
     @State private var icons: IconLibrary
+    @State private var themes = ThemeModel()
 
     init() {
         let currency = CurrencyModel()
@@ -24,7 +25,7 @@ struct SubbarApp: App {
 
     var body: some Scene {
         MenuBarExtra("Subbar", systemImage: "calendar.badge.clock") {
-            PanelView(store: store, icons: icons, usage: usage, currency: currency)
+            PanelView(store: store, icons: icons, usage: usage, currency: currency, themes: themes)
         }
         .menuBarExtraStyle(.window)
     }

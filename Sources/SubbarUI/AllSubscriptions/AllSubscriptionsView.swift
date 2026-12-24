@@ -24,7 +24,7 @@ struct AllSubscriptionsView: View {
                             .accessibilityAction { onEdit(subscription) }
                     }
                 }
-                .padding(.horizontal, Theme.margin - 8)
+                .padding(.horizontal, Layout.margin - 8)
             }
             .scrollIndicators(.never)
         }

@@ -4,6 +4,8 @@ struct BadgeOverlay: ViewModifier {
     let text: String?
     let iconSize: CGFloat
 
+    @Environment(\.palette) private var palette
+
     func body(content: Content) -> some View {
         content.overlay(alignment: .topTrailing) {
             if let text, !text.isEmpty {
@@ -11,11 +13,11 @@ struct BadgeOverlay: ViewModifier {
                     .font(.system(size: fontSize, weight: .bold))
                     .lineLimit(1)
                     .fixedSize()
-                    .foregroundStyle(Theme.primaryButtonLabel)
+                    .foregroundStyle(palette.accentText)
                     .padding(.horizontal, fontSize * 0.45)
                     .frame(minWidth: fontSize * 1.6, minHeight: fontSize * 1.6)
-                    .background(Theme.primaryButton, in: .capsule)
-                    .overlay(Capsule().strokeBorder(Theme.panel, lineWidth: 1))
+                    .background(palette.accent, in: .capsule)
+                    .overlay(Capsule().strokeBorder(palette.background, lineWidth: 1))
                     .offset(x: fontSize * 0.85, y: fontSize * -0.65)
             }
         }

@@ -63,6 +63,7 @@ private struct DayCell: View {
 
     @State private var isHovered = false
     @State private var isTargeted = false
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Group {
@@ -78,7 +79,7 @@ private struct DayCell: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 36)
-        .background(isTargeted ? Theme.control : .clear, in: .rect(cornerRadius: 10))
+        .background(isTargeted ? palette.border : .clear, in: .rect(cornerRadius: 10))
         .contentShape(.rect)
         .dropDestination(for: ChargeDrag.self) { drags, _ in
             drags.first.map(onDrop) ?? false
@@ -94,9 +95,9 @@ private struct DayCell: View {
     private var plainDay: some View {
         Text(String(day.day))
             .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(isToday ? AnyShapeStyle(Theme.panel) : AnyShapeStyle(isInMonth ? .primary : .quaternary))
+            .foregroundStyle(isToday ? palette.accentText : isInMonth ? palette.text : palette.mutedText.opacity(0.55))
             .frame(width: 26, height: 26)
-            .background(isToday ? Color.primary : .clear, in: .circle)
+            .background(isToday ? palette.accent : .clear, in: .circle)
     }
 
     private var chargeDay: some View {
@@ -120,10 +121,10 @@ private struct DayCell: View {
         let isInverted = isToday || isSelected
         return Text(String(day.day))
             .font(.system(size: 8.5, weight: .semibold))
-            .foregroundStyle(isInverted ? Theme.panel : .primary)
+            .foregroundStyle(isInverted ? palette.accentText : palette.text)
             .padding(.horizontal, 3.5)
             .frame(minWidth: 14, minHeight: 13)
-            .background(isInverted ? Color.primary : Theme.badge, in: .capsule)
+            .background(isInverted ? palette.accent : palette.badge, in: .capsule)
             .shadow(color: .black.opacity(0.16), radius: 1.5, y: 0.5)
     }
 }

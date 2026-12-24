@@ -6,6 +6,8 @@ struct MoveConfirmation: View {
     let onConfirm: () -> Void
     let onCancel: () -> Void
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.35).contentShape(.rect).onTapGesture(perform: onCancel)
@@ -15,7 +17,7 @@ struct MoveConfirmation: View {
                 Text("\(move.from.longLabel) → \(move.to.longLabel)").font(.system(size: 13, weight: .medium))
                 Text("This changes the billing date for all \(move.subscription.cycle.rawValue) charges.")
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.secondaryText)
                 HStack {
                     Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
                     Button("Move", action: onConfirm)
@@ -30,7 +32,7 @@ struct MoveConfirmation: View {
             .frame(width: 290)
             .background {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Theme.card)
+                    .fill(palette.card)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
             }
         }

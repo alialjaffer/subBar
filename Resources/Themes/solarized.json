@@ -1,0 +1,35 @@
+{
+  "name": "Solarized",
+  "light": {
+    "background": "#FDF6E3",
+    "card": "#FDF6E3",
+    "cardEdge": "#EEE8D5",
+    "border": "#EEE8D5",
+    "control": "#EEE8D5",
+    "badge": "#FDF6E3",
+    "text": "#073642",
+    "secondaryText": "#586E75",
+    "mutedText": "#839496",
+    "accent": "#073642",
+    "accentText": "#FDF6E3",
+    "good": "#859900",
+    "warning": "#CB4B16",
+    "critical": "#DC322F"
+  },
+  "dark": {
+    "background": "#002B36",
+    "card": "#073642",
+    "cardEdge": "#073642",
+    "border": "#586E75",
+    "control": "#073642",
+    "badge": "#002B36",
+    "text": "#EEE8D5",
+    "secondaryText": "#93A1A1",
+    "mutedText": "#839496",
+    "accent": "#B58900",
+    "accentText": "#002B36",
+    "good": "#859900",
+    "warning": "#CB4B16",
+    "critical": "#DC322F"
+  }
+}

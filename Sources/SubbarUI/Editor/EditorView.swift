@@ -30,6 +30,8 @@ struct EditorView: View {
             initialValue: SubscriptionDraft(subscription, today: today, mainCurrency: mainCurrency))
     }
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         VStack(spacing: 0) {
             HeaderBar(title: subscription == nil ? "New subscription" : "Edit subscription") {
@@ -119,7 +121,7 @@ struct EditorView: View {
         .environment(\.calendar, Calendar(identifier: .gregorian))
         .labeledContentStyle(FieldRowStyle())
         .textFieldStyle(.roundedBorder)
-        .padding(.horizontal, Theme.margin)
+        .padding(.horizontal, Layout.margin)
     }
 
     private var usageBinding: Binding<UsageProvider?> {
@@ -133,7 +135,7 @@ struct EditorView: View {
                     if isConfirmingDelete { onDelete(subscription.id) }
                     isConfirmingDelete = true
                 }
-                .foregroundStyle(.red)
+                .foregroundStyle(palette.critical)
             }
             Spacer()
             Button("Save") {
@@ -144,7 +146,7 @@ struct EditorView: View {
             .disabled(draft.subscription == nil)
         }
         .controlSize(.large)
-        .padding(.horizontal, Theme.margin)
+        .padding(.horizontal, Layout.margin)
         .padding(.vertical, 14)
     }
 }
