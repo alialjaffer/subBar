@@ -40,7 +40,8 @@ private func quitLoopCallback(_ data: UnsafeMutableRawPointer?) -> Int32 {
 }
 
 final class GtkKitTests: XCTestCase {
-    @MainActor func testMainLoopResumesTaskWhileLoopIsIdle() {
+    func testMainLoopResumesTaskWhileLoopIsIdle() {
+        MainActor.assumeIsolated {
         ensureGtk()
         let label = Label("before")
         let loop = g_main_loop_new(nil, 0)!
@@ -54,16 +55,20 @@ final class GtkKitTests: XCTestCase {
         g_source_remove(timeout)
         g_main_loop_unref(loop)
         XCTAssertEqual(label.text, "after")
+        }
     }
 
-    @MainActor func testIdleCPUStaysLow() {
+    func testIdleCPUStaysLow() {
+        MainActor.assumeIsolated {
         ensureGtk()
         let start = processCPUTime()
         runLoop(milliseconds: 400)
         XCTAssertLessThan(processCPUTime() - start, 0.05)
+        }
     }
 
-    @MainActor func testLiveRebuildsOncePerTurn() {
+    func testLiveRebuildsOncePerTurn() {
+        MainActor.assumeIsolated {
         ensureGtk()
         let model = Model()
         var builds = 0
@@ -81,9 +86,11 @@ final class GtkKitTests: XCTestCase {
         runLoop()
         XCTAssertEqual(builds, 3)
         _ = live
+        }
     }
 
-    @MainActor func testLiveStopsWhenDestroyed() {
+    func testLiveStopsWhenDestroyed() {
+        MainActor.assumeIsolated {
         ensureGtk()
         let model = Model()
         var builds = 0
@@ -97,9 +104,11 @@ final class GtkKitTests: XCTestCase {
         runLoop()
         XCTAssertEqual(builds, 1)
         _ = live
+        }
     }
 
-    @MainActor func testBindUpdatesInPlaceOncePerTurn() {
+    func testBindUpdatesInPlaceOncePerTurn() {
+        MainActor.assumeIsolated {
         ensureGtk()
         let model = Model()
         var updates = 0
@@ -114,9 +123,11 @@ final class GtkKitTests: XCTestCase {
         runLoop()
         XCTAssertEqual(updates, 2)
         XCTAssertEqual(gtk_widget_get_opacity(label.pointer), 0.4, accuracy: 0.001)
+        }
     }
 
-    @MainActor func testEntryKeepsCursorWhenModelChanges() {
+    func testEntryKeepsCursorWhenModelChanges() {
+        MainActor.assumeIsolated {
         ensureGtk()
         let model = Model()
         let entry = Entry(placeholder: "name", get: { model.title }, set: { model.title = $0 })
@@ -130,9 +141,11 @@ final class GtkKitTests: XCTestCase {
         entry.text = "typed"
         XCTAssertEqual(model.title, "typed")
         XCTAssertEqual(gtk_editable_get_position(editable), 2)
+        }
     }
 
-    @MainActor func testClosureAndWidgetReleasedOnce() {
+    func testClosureAndWidgetReleasedOnce() {
+        MainActor.assumeIsolated {
         ensureGtk()
         final class Marker {}
         weak var weakClosure: Marker?
@@ -151,9 +164,11 @@ final class GtkKitTests: XCTestCase {
         label = nil
         XCTAssertNil(weakClosure)
         XCTAssertNil(weakKeep)
+        }
     }
 
-    @MainActor func testSignalHandlerRunsOncePerEmission() {
+    func testSignalHandlerRunsOncePerEmission() {
+        MainActor.assumeIsolated {
         ensureGtk()
         var clicks = 0
         let button = Button("go", onClick: { clicks += 1 })
@@ -161,5 +176,6 @@ final class GtkKitTests: XCTestCase {
         XCTAssertEqual(clicks, 1)
         gtkkit_emit(UnsafeMutableRawPointer(button.pointer), "clicked")
         XCTAssertEqual(clicks, 2)
+        }
     }
 }
