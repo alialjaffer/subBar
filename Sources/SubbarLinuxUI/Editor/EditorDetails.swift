@@ -3,7 +3,7 @@ import GtkKit
 import SubbarLinuxStyle
 
 @MainActor
-func editorDetailsRow(model: EditorModel, bundledHelper: URL, submit: @escaping @MainActor () -> Void) -> Widget {
+func editorDetailsRow(model: EditorModel, submit: @escaping @MainActor () -> Void) -> Widget {
     let chevron = RotatedScaled(Icon(IconName.chevronDown.resourceName, pixelSize: 9))
     chevron.bind { [weak chevron] _ in
         chevron?.setTransform(angleDegrees: model.shape.showsDetails ? 180 : 0, scale: 1)
@@ -16,8 +16,6 @@ func editorDetailsRow(model: EditorModel, bundledHelper: URL, submit: @escaping 
         .accessibleLabel("More details")
     let details = Box(.vertical, spacing: 14, children: [
         editorCategoryRow(model: model),
-        editorUsageChoices(model: model),
-        editorUsageFields(model: model, bundledHelper: bundledHelper, submit: submit),
         editorLabelRow(model: model, submit: submit),
         editorIconSearchRow(model: model, submit: submit),
     ])
