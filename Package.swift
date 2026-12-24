@@ -3,10 +3,6 @@ import PackageDescription
 
 #if os(Linux)
 let products: [Product] = [
-    .executable(name: "subbar-statusline", targets: ["StatusLineHelper"]),
-    .library(name: "SubbarTray", targets: ["SubbarTray"]),
-    .library(name: "GtkKit", targets: ["GtkKit"]),
-    .executable(name: "GtkGallery", targets: ["GtkGallery"]),
     .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
 ]
 let coreDependencies: [Target.Dependency] = ["CLibSecret"]
