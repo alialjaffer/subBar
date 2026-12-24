@@ -51,25 +51,10 @@ struct CurrencyDrawer: View {
     }
 
     private var codes: [String] {
-        guard query.isEmpty else {
-            return Locale.commonISOCurrencyCodes.filter {
-                $0.localizedCaseInsensitiveContains(query) || name(of: $0).localizedCaseInsensitiveContains(query)
-            }
-        }
-        let first = [currency.main, "USD", "EUR", "GBP"].reduce(into: [String]()) { codes, code in
-            if !codes.contains(code) { codes.append(code) }
-        }
-        return first + Locale.commonISOCurrencyCodes.filter { !first.contains($0) }
+        CurrencyOptions.codes(main: currency.main, query: query)
     }
 
     private func name(of code: String) -> String {
-        Locale.current.localizedString(forCurrencyCode: code) ?? code
-    }
-}
-
-extension MoneyFormat {
-    func menuLabel(for code: String) -> String {
-        let symbol = symbol(for: code)
-        return symbol == code || symbol.isEmpty ? code : "\(symbol) \(code)"
+        CurrencyOptions.name(of: code)
     }
 }

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 public protocol ExchangeRateSource: Sendable {
     func ratesPerDollar() async throws -> [String: Decimal]

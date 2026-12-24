@@ -12,8 +12,7 @@ import Testing
     private func tool(_ script: String) throws -> CommandLineTool {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = folder.appending(path: "tool")
-        try Data(("#!/bin/bash\ncd '\(folder.path)'\n" + script).utf8).write(to: file)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
+        try ToolScript.write("cd '\(folder.path)'\n" + script, to: file)
         return try #require(CommandLineTool(at: file.path))
     }
 
@@ -25,6 +24,12 @@ import Testing
         let pid = try #require(Int32(String(contentsOf: folder.appending(path: "pid"), encoding: .utf8).trimmingCharacters(in: .newlines)))
         for _ in 0..<50 where kill(pid, 0) == 0 { try await Task.sleep(for: .milliseconds(50)) }
         #expect(kill(pid, 0) != 0)
+    }
+
+    @Test func aToolCanCleanUpWhenItIsStopped() async throws {
+        let tool = try tool("trap 'touch stopped; exit' TERM\nwhile true; do sleep 0.1; done")
+        await #expect(throws: ToolError.timedOut("tool")) { try await tool.run([], timeLimit: 4) }
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "stopped").path))
     }
 
     @Test func aLeftoverChildDoesNotHoldUpTheAnswer() async throws {

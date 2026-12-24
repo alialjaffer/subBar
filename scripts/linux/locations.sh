@@ -1,0 +1,8 @@
+data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+app_dir="$HOME/.local/lib/subbar"
+bin_dir="$HOME/.local/bin"
+applications_dir="$data_home/applications"
+icons_dir="$data_home/icons/hicolor"
+desktop_file="$applications_dir/com.subbar.app.desktop"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+autostart_file="$config_home/autostart/com.subbar.app.desktop"

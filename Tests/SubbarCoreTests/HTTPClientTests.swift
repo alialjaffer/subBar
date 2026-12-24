@@ -1,12 +1,14 @@
 import Foundation
-import os
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Testing
 @testable import SubbarCore
 
 private final class Stub: URLProtocol, @unchecked Sendable {
     enum Reply: Sendable { case status(Int, [String: String] = [:]), failure(URLError.Code) }
 
-    private static let state = OSAllocatedUnfairLock<[String: (replies: [Reply], calls: Int)]>(initialState: [:])
+    private static let state = Locked<[String: (replies: [Reply], calls: Int)]>([:])
 
     static func script(_ replies: [Reply]) -> URL {
         let host = "\(UUID().uuidString.lowercased()).test"

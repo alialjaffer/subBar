@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [[ "$(uname)" != Darwin ]]; then
+    exec swift "$@"
+fi
+
 command="$1"
 shift
 

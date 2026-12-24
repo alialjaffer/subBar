@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ "$(uname -s)" == Linux ]]; then
+    exec ./scripts/linux/install-app.sh "$@"
+fi
 trap '' HUP
 
 folder="${DESTINATION:-/Applications}"

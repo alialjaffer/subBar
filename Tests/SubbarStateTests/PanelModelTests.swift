@@ -82,7 +82,7 @@ import Testing
     @Test func aPreviewEndsWithTheWindowsFocus() async throws {
         let other = try #require(themes.themes.last)
         themes.hoverChanged(over: other, isInside: true)
-        try await Task.sleep(for: .milliseconds(250))
+        for _ in 0..<100 where themes.current != other { try await Task.sleep(for: .milliseconds(50)) }
         #expect(themes.current == other)
         panel.windowLostFocus()
         #expect(themes.current == themes.selected)

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 struct HTTPClient: Sendable {
     static let connectionsPerHost = 6

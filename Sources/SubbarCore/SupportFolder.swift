@@ -2,6 +2,6 @@ import Foundation
 
 extension URL {
     public static var subbarSupport: URL {
-        .applicationSupportDirectory.appending(path: "Subbar")
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "Subbar")
     }
 }

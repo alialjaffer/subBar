@@ -1,5 +1,4 @@
 import Foundation
-import os
 
 struct CommandLineTool: Sendable {
     struct Result: Sendable {
@@ -13,12 +12,15 @@ struct CommandLineTool: Sendable {
         case finish
     }
 
-    static let standardFolders = [
-        "/opt/homebrew/bin", "/usr/local/bin", "~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin",
-    ]
+    #if os(Linux)
+    private static let systemFolders = ["/usr/local/bin", "/usr/bin", "/home/linuxbrew/.linuxbrew/bin"]
+    #else
+    private static let systemFolders = ["/opt/homebrew/bin", "/usr/local/bin"]
+    #endif
+    static let standardFolders = systemFolders + ["~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin"]
     private static let timeLimit: TimeInterval = 45
 
-    private static let knownCommands = OSAllocatedUnfairLock<Set<Version>>(initialState: [])
+    private static let knownCommands = Locked<Set<Version>>([])
 
     private struct Version: Hashable {
         let path: String
@@ -84,17 +86,17 @@ struct CommandLineTool: Sendable {
             let input = Pipe()
             let output = Pipe()
             let writer = input.fileHandleForWriting
-            _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
+            ProcessSignals.ignoreBrokenPipes(on: writer)
             let process = makeProcess(arguments, environment, input: input, output: output)
             let running = try RunningProcess(process, output: output, timeLimit: Self.timeLimit)
             defer {
                 try? writer.close()
                 running.stop()
             }
-            func send(_ messages: [Data]) throws {
-                for message in messages { try writer.write(contentsOf: message + Data("\n".utf8)) }
+            func send(_ messages: [Data]) {
+                for message in messages { try? writer.write(contentsOf: message + Data("\n".utf8)) }
             }
-            try send(opening)
+            send(opening)
             var buffer = Data()
             while let chunk = try running.nextChunk() {
                 buffer.append(chunk)
@@ -103,7 +105,7 @@ struct CommandLineTool: Sendable {
                     buffer = Data(buffer[buffer.index(after: end)...])
                     switch onLine(line) {
                     case .wait: continue
-                    case .send(let messages): try send(messages)
+                    case .send(let messages): send(messages)
                     case .finish: return
                     }
                 }

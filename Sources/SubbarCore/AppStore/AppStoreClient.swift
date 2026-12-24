@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 public protocol AppCatalog: Sendable {
     func search(_ term: String) async throws -> [AppListing]

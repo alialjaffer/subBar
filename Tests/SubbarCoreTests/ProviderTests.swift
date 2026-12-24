@@ -22,8 +22,7 @@ private struct MemorySecrets: SecretStore {
         }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let tool = folder.appending(path: provider.rawValue)
-        try Data(("#!/bin/bash\n" + script).utf8).write(to: tool)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
+        try ToolScript.write(script, to: tool)
         return UsageAccount(provider: provider, location: tool.path, subscriptionID: UUID())
     }
 

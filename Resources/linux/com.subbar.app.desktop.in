@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=subBar
+Comment=Subscriptions on a calendar
+Exec=@EXEC@
+Icon=com.subbar.app
+Terminal=false
+Categories=Office;Finance;
+Keywords=subscriptions;finance;calendar;
+StartupNotify=false
+StartupWMClass=com.subbar.app

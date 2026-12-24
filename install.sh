@@ -12,27 +12,33 @@ fail() {
 main() {
     export GIT_TERMINAL_PROMPT=0
 
-    if [[ "$(uname -s)" != "Darwin" ]]; then
-        fail "subBar requires macOS."
-    fi
-
-    local version major
-    version="$(sw_vers -productVersion)"
-    major="${version%%.*}"
-    if [[ ! "$major" =~ ^[0-9]+$ ]] || (( major < 14 )); then
-        fail "subBar requires macOS 14 or later (found ${version:-unknown})."
-    fi
-
-    if ! xcode-select -p > /dev/null 2>&1; then
-        fail "Xcode Command Line Tools are required. Run 'xcode-select --install', wait for it to finish, then run this script again."
-    fi
-
-    local cmd
-    for cmd in git make; do
-        if ! command -v "$cmd" > /dev/null 2>&1; then
-            fail "$cmd was not found. Run 'xcode-select --install', wait for it to finish, then run this script again."
+    local os
+    os="$(uname -s)"
+    if [[ "$os" == "Darwin" ]]; then
+        local version major
+        version="$(sw_vers -productVersion)"
+        major="${version%%.*}"
+        if [[ ! "$major" =~ ^[0-9]+$ ]] || (( major < 14 )); then
+            fail "subBar requires macOS 14 or later (found ${version:-unknown})."
         fi
-    done
+
+        if ! xcode-select -p > /dev/null 2>&1; then
+            fail "Xcode Command Line Tools are required. Run 'xcode-select --install', wait for it to finish, then run this script again."
+        fi
+
+        local cmd
+        for cmd in git make; do
+            if ! command -v "$cmd" > /dev/null 2>&1; then
+                fail "$cmd was not found. Run 'xcode-select --install', wait for it to finish, then run this script again."
+            fi
+        done
+    elif [[ "$os" == "Linux" ]]; then
+        if ! command -v git > /dev/null 2>&1; then
+            fail "git was not found. Install git and run this script again."
+        fi
+    else
+        fail "subBar supports macOS and Linux."
+    fi
 
     if [[ -e "$dir" || -L "$dir" ]]; then
         if [[ ! -d "$dir" || ! -e "$dir/.git" ]]; then
@@ -57,9 +63,16 @@ main() {
 
     printf 'Building and installing subBar...\n'
     cd "$dir"
+    if [[ "$os" == "Linux" ]]; then
+        ./scripts/linux/check-tools.sh || fail "Install the missing packages above and run this script again."
+    fi
     make install < /dev/null
 
-    printf 'subBar is installed in /Applications and running. Keep %s so subBar can update itself.\n' "$dir"
+    if [[ "$os" == "Darwin" ]]; then
+        printf 'subBar is installed in /Applications and running. Keep %s so subBar can update itself.\n' "$dir"
+    else
+        printf 'subBar is installed in ~/.local/lib/subbar (linked in ~/.local/bin) and running. Keep %s so subBar can update itself.\n' "$dir"
+    fi
 }
 
 main "$@"

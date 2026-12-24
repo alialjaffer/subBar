@@ -40,7 +40,7 @@ extension UsageProvider {
                 appID: 6_737_597_349,
                 searchTerm: "DeepSeek",
                 access: .apiKey,
-                note: "Kept in your keychain and sent only to DeepSeek.",
+                note: "Kept in your \(SecretStorage.name) and sent only to DeepSeek.",
                 source: { account, secrets in DeepSeekUsage(account: account, secrets: secrets) })
         case .gemini:
             ProviderProfile(
@@ -91,7 +91,7 @@ extension UsageProvider {
                 appID: nil,
                 searchTerm: nil,
                 access: .apiKey,
-                note: "Kept in your keychain and sent only to OpenRouter.",
+                note: "Kept in your \(SecretStorage.name) and sent only to OpenRouter.",
                 source: { account, secrets in OpenRouterUsage(account: account, secrets: secrets) })
         }
     }

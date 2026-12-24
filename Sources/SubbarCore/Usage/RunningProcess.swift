@@ -24,14 +24,14 @@ final class RunningProcess {
         self.output = output.fileHandleForReading
         deadline = Date.now + timeLimit
         process.terminationHandler = { [exited] _ in exited.signal() }
-        try process.run()
+        try ProcessSignals.withDefaultMask { try process.run() }
     }
 
     func nextChunk() throws -> Data? {
         while true {
             let left = try timeLeft()
             var descriptor = pollfd(fd: output.fileDescriptor, events: Int16(POLLIN), revents: 0)
-            let hadExited = !process.isRunning
+            let hadExited = process.exitStatus != nil
             let ready = poll(&descriptor, 1, Int32(min(left, Self.pollInterval) * 1000))
             if ready > 0 {
                 let chunk = output.availableData
@@ -48,18 +48,21 @@ final class RunningProcess {
     }
 
     func waitForExit() throws -> Int32 {
-        while process.isRunning {
+        while true {
+            if let status = process.exitStatus { return status }
             _ = exited.wait(timeout: .now() + min(try timeLeft(), Self.pollInterval))
         }
-        return process.terminationStatus
     }
 
     func stop() {
-        guard process.isRunning else { return }
-        process.terminate()
-        let limit = Date.now + Self.stopGrace
-        while process.isRunning, Date.now < limit { _ = exited.wait(timeout: .now() + 0.05) }
-        if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+        if process.exitStatus == nil {
+            process.terminate()
+            let limit = Date.now + Self.stopGrace
+            while process.exitStatus == nil, Date.now < limit { _ = exited.wait(timeout: .now() + 0.05) }
+            if process.exitStatus == nil { kill(process.processIdentifier, SIGKILL) }
+        }
+        let reapLimit = Date.now + Self.stopGrace
+        while process.isRunning, Date.now < reapLimit { _ = exited.wait(timeout: .now() + 0.05) }
     }
 
     private func timeLeft() throws -> TimeInterval {

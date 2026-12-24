@@ -25,14 +25,15 @@ struct AllSubscriptionsView: View {
                     YearSummary(forecast: YearForecast(subscriptions, from: today, using: currency.converter))
                         .padding(.horizontal, Metrics.margin)
                     LazyVStack(spacing: 0) {
-                        ForEach(plans, id: \.subscription.id) { subscription, yearAhead in
+                        ForEach(plans) { plan in
+                            let detail = PlanOrdering.detail(for: plan.subscription, today: today)
                             SubscriptionRow(
-                                subscription: subscription, detail: detail(for: subscription), yearAhead: yearAhead)
-                                .help("Edit \(subscription.name)")
-                                .onTapGesture { onEdit(subscription) }
+                                subscription: plan.subscription, detail: detail, yearAhead: plan.yearAhead)
+                                .help("Edit \(plan.subscription.name)")
+                                .onTapGesture { onEdit(plan.subscription) }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityAddTraits(.isButton)
-                                .accessibilityAction { onEdit(subscription) }
+                                .accessibilityAction { onEdit(plan.subscription) }
                         }
                     }
                     .padding(.horizontal, Metrics.margin - 8)
@@ -45,15 +46,8 @@ struct AllSubscriptionsView: View {
         .onExitCommand(perform: onClose)
     }
 
-    private var plans: [(subscription: Subscription, yearAhead: Decimal)] {
-        subscriptions
-            .map { ($0, YearForecast([$0], from: today, using: currency.converter).total) }
-            .sorted { ($0.1, $1.0.name) > ($1.1, $0.0.name) }
-    }
-
-    private func detail(for subscription: Subscription) -> String {
-        guard let next = subscription.nextCharge(from: today) else { return "Ended" }
-        return "\(subscription.cycle.label) · \(next.relativeLabel(to: today))"
+    private var plans: [PlanEntry] {
+        PlanOrdering.plans(subscriptions, today: today, converter: currency.converter)
     }
 }
 

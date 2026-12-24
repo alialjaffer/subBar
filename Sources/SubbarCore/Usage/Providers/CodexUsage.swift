@@ -1,11 +1,10 @@
 import Foundation
-import os
 
 struct CodexUsage: UsageSource {
     let account: UsageAccount
 
     func report() async throws -> UsageReport {
-        let answer = OSAllocatedUnfairLock<Data?>(initialState: nil)
+        let answer = Locked<Data?>(nil)
         let environment = try account.signInEnvironment()
         try await account.tool().converse(["app-server"], environment: environment, opening: [Self.initialize]) { line in
             switch try? JSONDecoder().decode(Envelope.self, from: line).id {

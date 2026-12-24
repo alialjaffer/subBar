@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-subBar is a macOS menu bar app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 14 or later.
+subBar is a macOS and Linux menu bar / system tray app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 14 or later, or Linux with GTK 4.14 or later.
 
 ![The subBar panel in its light and dark themes, with subscriptions on a December calendar](docs/screenshots/calendar.webp)
 
@@ -86,7 +86,7 @@ To connect Claude, subBar adds a `statusLine` entry to the `settings.json` file 
 
 ![Small, medium and large widgets for charges and AI limits](docs/screenshots/widgets.webp)
 
-Right-click the desktop, choose **Edit Widgets**, and search for subBar. One widget shows what is due this month, and at the large size it shows the calendar. The other shows the clocks of your AI plans, or the bars if your theme uses the list. Both follow your theme.
+Right-click the desktop, choose **Edit Widgets**, and search for subBar. One widget shows what is due this month, and at the large size it shows the calendar. The other shows the clocks of your AI plans, or the bars if your theme uses the list. Both follow your theme. Desktop widgets are macOS-only.
 
 ## Themes
 
@@ -145,6 +145,25 @@ The app goes to `/Applications` and opens. Keep the folder you cloned, because s
 subBar looks for new commits once a day and shows a dot on the settings button when it finds some. Click **Update and restart** in **Settings** to pull them, build them and replace the app. It never overwrites changes you made to the code, and if the build fails you keep the version you have. You can also pull and run `make install` yourself.
 
 To remove the app, run `make uninstall`.
+
+### Linux
+
+subBar runs on Linux using GTK 4 and libsecret (desktop widgets are macOS-only).
+
+Prerequisites:
+
+- **Fedora:** `sudo dnf install -y swift-lang pkgconf-pkg-config gtk4-devel libsecret-devel make` (the installed binary links against `swift-lang-runtime`).
+- **Ubuntu / Debian:** `sudo apt install -y pkg-config libgtk-4-dev libsecret-1-dev make`, plus [Swift 6](https://www.swift.org/install/linux/).
+
+Run `./scripts/linux/check-tools.sh` to check what is missing. To build and install from a clone:
+
+1. Clone `https://github.com/alialjaffer/subBar`.
+2. Run `make test` to run the test suite.
+3. Run `make install` to install into `~/.local/lib/subbar`, link `subbar` and `subbar-statusline` in `~/.local/bin`, add the desktop entry and icon, and start the app.
+
+The install script (`install.sh`) also supports Linux: it clones or updates `~/subBar` (or `SUBBAR_DIR`), runs `./scripts/linux/check-tools.sh`, and runs `make install`.
+
+To remove it on Linux, run `make uninstall`. Subscriptions are kept in `$XDG_DATA_HOME/Subbar` (`~/.local/share/Subbar` by default), and API keys are stored in your Secret Service keyring.
 
 ## Work on it
 

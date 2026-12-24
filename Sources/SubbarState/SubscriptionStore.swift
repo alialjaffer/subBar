@@ -114,7 +114,7 @@ public final class SubscriptionStore {
         do {
             try change()
         } catch {
-            errorMessage = "The keychain could not be updated. \(error.localizedDescription)"
+            errorMessage = "The \(SecretStorage.name) could not be updated. \(error.localizedDescription)"
         }
     }
 

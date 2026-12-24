@@ -1,6 +1,6 @@
 # Instructions for agents
 
-subBar is a macOS menu bar app written in Swift. People install it by building it from this repository. There is no signed download and no Apple Developer account.
+subBar is a macOS menu bar and Linux GTK 4 app written in Swift. People install it by building it from this repository. There is no signed download and no Apple Developer account.
 
 ## Install it for a user
 
@@ -12,6 +12,16 @@ subBar is a macOS menu bar app written in Swift. People install it by building i
 6. Check that it runs: `pgrep -x Subbar`. If the user cannot see the icon, ask whether they use a menu bar manager such as Bartender, because those hide new icons.
 
 A local build has no quarantine flag, so macOS does not block it. If macOS does block the app, the copy did not come from this build. Do not clear the flag. Build the app again from source.
+
+## Install it for a user (Linux)
+
+1. Run `./scripts/linux/check-tools.sh`. It checks for Swift 6, `pkg-config`, GTK 4.14+ (`libgtk-4-dev` / `gtk4-devel`), `libsecret` (`libsecret-1-dev` / `libsecret-devel`), and `make`, and prints the exact install command if anything is missing. On Fedora, the installed binary also needs `swift-lang-runtime`.
+2. Read `Makefile` and the files in `scripts/linux` before you run them, and tell the user what they do.
+3. Run `make test`. Stop if a test fails, and show the user the output.
+4. Run `make install`. It builds release binaries, installs into `~/.local/lib/subbar`, symlinks `subbar` and `subbar-statusline` into `~/.local/bin`, writes the `.desktop` file and app icon, and starts `subbar`.
+5. Check that it runs: `pgrep -x subbar`.
+
+To remove it on Linux, run `make uninstall`. Ask before deleting `$XDG_DATA_HOME/Subbar` (`~/.local/share/Subbar`).
 
 ## Do not do these things
 
@@ -42,8 +52,19 @@ Run `make uninstall`. If the user connected Claude Code, tell them to remove the
 | `SubbarWidgetUI`, `SubbarWidget` | The widgets, and the extension that contains them |
 | `StatusLineHelper` | The command that Claude Code runs to share its limits |
 | `MakeIcon` | Draws the app icon |
+| `GtkKit`, `CGtk` | Swift layer over GTK 4 (Linux) |
+| `SubbarTray`, `CGio` | StatusNotifierItem tray icon and D-Bus menu (Linux) |
+| `SubbarLinuxStyle` | Themes as GTK CSS and icon names (Linux) |
+| `SubbarLinuxServices` | Install folder, build metadata, and autostart entry (Linux) |
+| `SubbarLinuxUI` | Shared components, window shell, notifications, and screens (Linux) |
+| `SubbarLinux` | The `subbar` executable (Linux) |
+| `LinuxPreview` | Renders individual Linux screens with sample data |
 
-- Build with `scripts/swiftpm.sh`, not with `swift` directly.
+- On macOS, build with `scripts/swiftpm.sh`, not with `swift` directly.
+- `SubbarCore` and `StatusLineHelper` also build on Linux. After you change them, run `scripts/test-linux.sh ubuntu:noble fedora:45`, which needs Docker.
+- On Linux, do not mark `XCTestCase` classes with `@MainActor` (it aborts XCTest on Fedora); use a plain class and wrap test bodies in `MainActor.assumeIsolated`.
+- Linux inherits a blocked signal mask into child processes; use `ProcessSignals` / `withDefaultSignalMask` when spawning helpers in tests.
+- Run headless Linux GTK tests with `xvfb-run -a dbus-run-session env GTK_A11Y=none swift test` (use `GTK_A11Y=test` for accessibility property tests).
 - Do not add code comments.
 - Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarState` go in `SubbarStateTests`.
 - Widgets run in a sandbox and can only read `~/Library/Application Support/Subbar`. The app writes `widget.json` there.
