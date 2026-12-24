@@ -23,7 +23,10 @@ struct OverviewView: View {
                 IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
                 IconButton(label: "Settings", systemImage: "gearshape") { onToggle(.settings) }
             }
-            MonthTotal(month: model.month, total: charges.total(using: currency.converter))
+            MonthBalanceText(
+                MonthBalance(charges, in: model.month, today: model.today, using: currency.converter),
+                format: currency.format, currency: currency.main, size: 42)
+                .padding(.horizontal, Metrics.margin)
                 .padding(.top, 16)
             CalendarCard(
                 model: model, charges: charges,
@@ -68,39 +71,6 @@ struct OverviewView: View {
             }
         }
         .animation(.snappy(duration: 0.2), value: model.pendingMove)
-    }
-}
-
-private struct MonthTotal: View {
-    let month: CalendarMonth
-    let total: ChargeTotal
-
-    @Environment(CurrencyModel.self) private var currency
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(currency.format.string(total.amount, in: currency.main))
-                .themedTitle(size: 42)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .contentTransition(.numericText(value: NSDecimalNumber(decimal: total.amount).doubleValue))
-                .animation(.snappy, value: total)
-            Text(caption)
-                .themedText(size: 13)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .foregroundStyle(palette.secondaryText)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, Metrics.margin)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var caption: String {
-        let due = "Due in \(month.name)"
-        guard total.unconvertedCount > 0 else { return due }
-        return "\(due), without \(total.unconvertedCount) in other currencies"
     }
 }
 

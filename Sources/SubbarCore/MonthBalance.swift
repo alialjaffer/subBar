@@ -1,0 +1,21 @@
+import Foundation
+
+public struct MonthBalance: Equatable, Sendable {
+    public let month: CalendarMonth
+    public let total: ChargeTotal
+    public let remaining: ChargeTotal
+
+    public init(_ charges: [Charge], in month: CalendarMonth, today: CalendarDay, using converter: CurrencyConverter) {
+        self.month = month
+        total = charges.total(using: converter)
+        remaining = charges.filter { $0.day >= today }.total(using: converter)
+    }
+
+    public var isFullyPaid: Bool {
+        total.amount > 0 && remaining.amount == 0 && remaining.unconvertedCount == 0
+    }
+
+    public var isPartlyPaid: Bool {
+        !isFullyPaid && remaining.amount < total.amount
+    }
+}

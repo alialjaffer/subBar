@@ -48,18 +48,13 @@ private struct MonthTotal: View {
     let snapshot: WidgetSnapshot
     let day: CalendarDay
 
-    @Environment(\.palette) private var palette
-
     var body: some View {
         let month = day.calendarMonth
-        let total = snapshot.subscriptions.charges(in: month).total(using: snapshot.converter)
-        VStack(alignment: .leading, spacing: 1) {
-            Text(MoneyFormat(main: snapshot.mainCurrency).string(total.amount, in: snapshot.mainCurrency))
-                .themedTitle(size: 22)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text("Due in \(month.name)").themedText(size: 11).foregroundStyle(palette.secondaryText)
-        }
+        MonthBalanceText(
+            MonthBalance(
+                snapshot.subscriptions.charges(in: month), in: month, today: day, using: snapshot.converter),
+            format: MoneyFormat(main: snapshot.mainCurrency), currency: snapshot.mainCurrency, size: 22,
+            alignment: .leading)
     }
 }
 
