@@ -1,6 +1,11 @@
 import GtkKit
 
 @MainActor
+func sectionInputs() -> Widget {
+    buildInputGallery()
+}
+
+@MainActor
 func buildInputGallery() -> Widget {
     let status = Label("Ready")
         .css("caption")
