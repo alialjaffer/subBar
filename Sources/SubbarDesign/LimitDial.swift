@@ -25,8 +25,10 @@ package struct LimitDial<Icon: View>: View {
 
     package var body: some View {
         let wait = report?.blockingMeter(at: now)?.timeLeftLabel(at: now)
-        icon(36 * scale)
+        let iconSize = 36 * scale
+        icon(iconSize)
             .overlay { if let wait { cover(wait) } }
+            .modifier(BadgeOverlay(text: plan.badge, iconSize: iconSize))
             .frame(width: size, height: size)
             .background { ring(isBlocked: wait != nil).rotationEffect(.degrees(360 * turns)) }
     }

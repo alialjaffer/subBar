@@ -27,9 +27,10 @@ struct SubscriptionIcon: View {
 }
 
 extension SubscriptionIcon {
-    init(_ subscription: Subscription, size: CGFloat, isRound: Bool = false) {
-        self.init(name: subscription.name, appID: subscription.appID, badge: subscription.badge, size: size,
-            isRound: isRound)
+    init(_ subscription: Subscription, size: CGFloat, isRound: Bool = false, showsBadge: Bool = true) {
+        self.init(
+            name: subscription.name, appID: subscription.appID, badge: showsBadge ? subscription.badge : nil,
+            size: size, isRound: isRound)
     }
 }
 

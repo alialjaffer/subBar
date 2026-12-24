@@ -103,7 +103,7 @@ private struct DialGrid: View {
     private func item(_ plan: LimitedPlan, dial: CGFloat) -> some View {
         VStack(spacing: 3) {
             LimitDial(plan: plan.subscription, report: plan.report, now: entry.date, size: dial) {
-                WidgetIcon(subscription: plan.subscription, entry: entry, size: $0, isRound: true)
+                WidgetIcon(subscription: plan.subscription, entry: entry, size: $0, isRound: true, showsBadge: false)
             }
             LimitCaption(plan: plan.subscription, report: plan.report, now: entry.date, format: format)
                 .lineLimit(1)
