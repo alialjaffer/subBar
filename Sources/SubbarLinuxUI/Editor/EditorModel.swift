@@ -17,6 +17,7 @@ final class EditorModel {
     let iconSearch = AppSearch()
     @ObservationIgnored private var nameTask: Task<Void, Never>?
     @ObservationIgnored private var iconTask: Task<Void, Never>?
+    @ObservationIgnored private var usageTask: Task<Void, Never>?
 
     init(subscription: Subscription?, day: CalendarDay, mainCurrency: String, context: AppContext) {
         let draft = SubscriptionDraft(subscription, day: day, mainCurrency: mainCurrency)
@@ -25,7 +26,8 @@ final class EditorModel {
         isNew = subscription == nil
         savedProvider = subscription?.usage
         shape = EditorShape(
-            showsDetails: subscription?.usage != nil, usage: draft.usageAccount?.provider, category: draft.category,
+            showsDetails: subscription?.usage != nil, kind: draft.kind, usage: draft.usageAccount?.provider,
+            hasCharges: draft.hasCharges, suggestedUsage: draft.suggestedUsage, category: draft.category,
             appID: draft.appID, hasEndDate: draft.hasEndDate)
     }
 
@@ -46,7 +48,10 @@ final class EditorModel {
         change(&draft)
         revision += 1
         update {
+            $0.kind = draft.kind
             $0.usage = draft.usageAccount?.provider
+            $0.hasCharges = draft.hasCharges
+            $0.suggestedUsage = draft.suggestedUsage
             $0.category = draft.category
             $0.appID = draft.appID
             $0.hasEndDate = draft.hasEndDate
@@ -64,7 +69,9 @@ final class EditorModel {
             $0.name = name
             $0.nameChanged()
         }
-        startNameSearch(for: name)
+        if draft.kind == .subscription {
+            startNameSearch(for: name)
+        }
     }
 
     func pick(_ listing: AppListing) {
@@ -91,6 +98,18 @@ final class EditorModel {
         edit { $0.choose(listing) }
     }
 
+    func chooseKind(_ kind: SubscriptionDraft.Kind) {
+        edit { $0.choose(kind) }
+        switch kind {
+        case .subscription:
+            usageTask?.cancel()
+            if !draft.name.isEmpty { startNameSearch(for: draft.name) }
+        case .usage:
+            nameTask?.cancel()
+            if let provider = draft.usage { loadUsageListing(for: provider) }
+        }
+    }
+
     func chooseUsage(_ provider: UsageProvider?) {
         edit {
             if let provider {
@@ -100,6 +119,24 @@ final class EditorModel {
                 $0.choose(.subscription)
             }
         }
+        if let provider {
+            nameTask?.cancel()
+            loadUsageListing(for: provider)
+        } else {
+            usageTask?.cancel()
+        }
+    }
+
+    func setHasCharges(_ value: Bool) {
+        edit { $0.setHasCharges(value) }
+    }
+
+    func chooseClock(_ clock: LimitClock) {
+        edit { $0.clock = clock }
+    }
+
+    func setWarning(_ amount: Decimal?) {
+        edit { $0.warnBelow = amount }
     }
 
     func chooseCategory(_ category: SubscriptionCategory) {
@@ -141,10 +178,24 @@ final class EditorModel {
         }
     }
 
+    private func loadUsageListing(for provider: UsageProvider) {
+        guard draft.kind == .usage, draft.listing == nil, let id = provider.profile.appID, draft.appID == id else { return }
+        usageTask?.cancel()
+        usageTask = Task { [weak self] in
+            guard let self else { return }
+            let listing = try? await self.context.icons.catalog.listings(for: [id]).first
+            guard !Task.isCancelled else { return }
+            if let listing {
+                self.edit { $0.show(listing) }
+            }
+            _ = await self.context.icons.load([id])
+        }
+    }
+
     private func refreshIcons() async {
-        var ids = context.store.appIDs.union(iconSearch.results.map(\.id))
+        var ids = Set(iconSearch.results.map(\.id))
         ids.formUnion(suggestions.map(\.id))
         if let appID = draft.appID { ids.insert(appID) }
-        _ = await context.icons.sync(with: ids)
+        _ = await context.icons.load(ids)
     }
 }

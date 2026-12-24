@@ -27,7 +27,13 @@ final class MemorySecrets: SecretStore {
     func delete(_ id: UUID) throws {}
 }
 
+let editorTestPNG = Data(
+    base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+)!
+
 struct FixtureCatalog: AppCatalog {
+    var artworkData = Data()
+
     func search(_ term: String) async throws -> [AppListing] {
         [AppListing(id: 7001, title: "Streamline: Movies", seller: "Sample", artwork: URL(filePath: "/dev/null"))]
     }
@@ -37,7 +43,7 @@ struct FixtureCatalog: AppCatalog {
     }
 
     func artwork(at url: URL) async throws -> Data {
-        Data()
+        artworkData
     }
 }
 
@@ -46,8 +52,12 @@ struct FixtureUsage: UsageSource {
 }
 
 @MainActor
-func makeEditorContext(subscriptions: Int = 0) -> AppContext {
-    let folder = FileManager.default.temporaryDirectory.appending(path: "subbar-editor-tests-\(UUID().uuidString)")
+func makeEditorContext(
+    subscriptions: Int = 0,
+    folder: URL? = nil,
+    artworkData: Data = Data()
+) -> AppContext {
+    let folder = folder ?? FileManager.default.temporaryDirectory.appending(path: "subbar-editor-tests-\(UUID().uuidString)")
     let suite = "subbar-editor-tests-\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suite) ?? .standard
     let store = SubscriptionStore(repository: MemoryRepository(), secrets: MemorySecrets())
@@ -57,9 +67,10 @@ func makeEditorContext(subscriptions: Int = 0) -> AppContext {
             firstCharge: CalendarDay(year: 2026, month: 1 + index % 12, day: 1 + index % 27),
             appID: index % 3 == 0 ? 8000 + index : nil))
     }
+    let catalog = FixtureCatalog(artworkData: artworkData)
     return AppContext(
         store: store,
-        icons: IconLibrary(catalog: FixtureCatalog(), cache: IconCache(folder: folder, catalog: FixtureCatalog())),
+        icons: IconLibrary(catalog: catalog, cache: IconCache(folder: folder, catalog: catalog)),
         usage: UsageMonitor { _ in FixtureUsage() },
         currency: CurrencyModel(cache: ExchangeRateCache(), defaults: defaults, detected: "USD"),
         themes: ThemeModel(library: ThemeLibrary(stockFolder: folder, customFolder: folder), defaults: defaults),

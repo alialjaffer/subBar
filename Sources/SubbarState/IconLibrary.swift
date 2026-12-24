@@ -49,9 +49,22 @@ public final class IconLibrary<Image: IconImage> {
         return ids.isSubset(of: images.keys)
     }
 
+    package func load(_ ids: Set<Int>) async -> Bool {
+        let missing = ids.subtracting(images.keys)
+        guard !missing.isEmpty else { return true }
+        add(await cache.stored(missing))
+        let unfetched = ids.subtracting(images.keys)
+        guard !unfetched.isEmpty else { return true }
+        guard let downloaded = try? await cache.download(unfetched) else { return false }
+        add(downloaded)
+        return ids.isSubset(of: images.keys)
+    }
+
     private func add(_ icons: [Int: Data]) {
         guard !icons.isEmpty else { return }
         tinted = TintedIcons<Image>()
-        images.merge(icons.compactMapValues(Image.init(data:))) { _, new in new }
+        for (id, data) in icons {
+            if let image = Image(data: data) { images[id] = image }
+        }
     }
 }

@@ -86,4 +86,114 @@ final class EditorModelTests: XCTestCase {
             XCTAssertEqual(model.draft.subscription?.id, original.id)
         }
     }
+
+    func testUsageWithoutRecurringPayment() {
+        MainActor.assumeIsolated {
+            let model = makeEditorModel()
+            model.chooseKind(.usage)
+            XCTAssertEqual(model.shape.kind, .usage)
+            XCTAssertNil(model.draft.subscription)
+            model.chooseUsage(.openRouter)
+            XCTAssertEqual(model.shape.usage, .openRouter)
+            XCTAssertFalse(model.shape.hasCharges)
+            XCTAssertFalse(model.read { $0.showsCharges })
+            let saved = model.draft.subscription
+            XCTAssertEqual(saved?.hasCharges, false)
+            XCTAssertEqual(saved?.price, 0)
+            model.setHasCharges(true)
+            XCTAssertTrue(model.shape.hasCharges)
+            XCTAssertTrue(model.read { $0.showsCharges })
+            XCTAssertNil(model.draft.subscription)
+            model.edit { $0.price = Decimal(12) }
+            XCTAssertEqual(model.draft.subscription?.price, Decimal(12))
+            XCTAssertEqual(model.draft.subscription?.hasCharges, true)
+        }
+    }
+
+    func testRecurringPaymentTogglePersistsAcrossProviderSwitch() {
+        MainActor.assumeIsolated {
+            let model = makeEditorModel()
+            model.chooseUsage(.claude)
+            XCTAssertTrue(model.shape.hasCharges)
+            model.setHasCharges(false)
+            XCTAssertFalse(model.shape.hasCharges)
+            XCTAssertEqual(model.draft.subscription?.hasCharges, false)
+            model.chooseUsage(.chatGPT)
+            XCTAssertFalse(model.shape.hasCharges)
+        }
+    }
+
+    func testLimitClockChoice() {
+        MainActor.assumeIsolated {
+            let model = makeEditorModel()
+            model.chooseUsage(.claude)
+            model.edit { $0.price = Decimal(20) }
+            XCTAssertEqual(model.draft.clock, .fiveHour)
+            let before = model.shape
+            model.chooseClock(.weekly)
+            XCTAssertEqual(model.shape, before)
+            XCTAssertEqual(model.draft.clock, .weekly)
+            XCTAssertEqual(model.draft.subscription?.clock, .weekly)
+            model.chooseClock(.off)
+            XCTAssertEqual(model.draft.subscription?.clock, .off)
+            model.chooseUsage(.chatGPT)
+            XCTAssertEqual(model.draft.clock, .fiveHour)
+            model.chooseClock(.monthly)
+            model.chooseUsage(nil)
+            XCTAssertEqual(model.draft.subscription?.clock, .fiveHour)
+        }
+    }
+
+    func testWarningLevelChoicesAndBalance() {
+        MainActor.assumeIsolated {
+            let model = makeEditorModel()
+            model.chooseUsage(.claude)
+            model.edit { $0.price = Decimal(20) }
+            XCTAssertNil(model.draft.warnBelow)
+            let before = model.shape
+            model.setWarning(Decimal(25))
+            XCTAssertEqual(model.shape, before)
+            XCTAssertEqual(model.draft.subscription?.warnBelow, Decimal(25))
+            model.setWarning(Decimal(0))
+            XCTAssertNil(model.draft.subscription?.warnBelow)
+            model.setWarning(nil)
+            XCTAssertNil(model.draft.warnBelow)
+            model.setWarning(Decimal(10))
+            model.chooseUsage(.openRouter)
+            XCTAssertNil(model.draft.warnBelow)
+            model.setWarning(Decimal(string: "5.5"))
+            XCTAssertEqual(model.draft.subscription?.warnBelow, Decimal(string: "5.5"))
+        }
+    }
+
+    func testIconSearchDoesNotWipeCachedIcons() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "subbar-editor-search-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let context = await MainActor.run {
+            ensureEditorGtk()
+            return makeEditorContext(folder: folder, artworkData: editorTestPNG)
+        }
+        let synced = await context.icons.sync(with: [9999])
+        XCTAssertTrue(synced)
+        let model = await MainActor.run {
+            EditorModel(subscription: nil, day: editorTestDay, mainCurrency: "USD", context: context)
+        }
+        await MainActor.run {
+            model.changeIconQuery("Stream")
+        }
+        var loaded = false
+        for _ in 0..<80 {
+            let hasSearchIcon = await MainActor.run { context.icons.images[7001] != nil }
+            if hasSearchIcon {
+                loaded = true
+                break
+            }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertTrue(loaded)
+        let keptExisting = await MainActor.run { context.icons.images[9999] != nil }
+        XCTAssertTrue(keptExisting)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appending(path: "9999.png").path()))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appending(path: "7001.png").path()))
+    }
 }

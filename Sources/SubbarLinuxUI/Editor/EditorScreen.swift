@@ -2,6 +2,7 @@ import Foundation
 import GtkKit
 import SubbarCore
 import SubbarLinuxStyle
+import SubbarState
 
 @MainActor
 public final class EditorScreen: Box {
@@ -30,13 +31,15 @@ public final class EditorScreen: Box {
         self.onDelete = onDelete
         self.onClose = onClose
         super.init(.vertical)
-        var trailing: [Widget] = []
-        if let subscription {
-            trailing.append(editorDeleteButton(model: model) { [weak self] in self?.deleteTapped(subscription.id) })
-        }
-        let back = iconButton(.chevronLeft, label: "Back") { [weak self] in self?.requestClose() }
-        append(headerBar(
-            title: subscription == nil ? "Add subscription" : "Edit subscription", leading: [back], trailing: trailing))
+        append(Live { [weak self] () -> Widget in
+            guard let self else { return Box(.vertical) }
+            var trailing: [Widget] = []
+            if let subscription {
+                trailing.append(editorDeleteButton(model: self.model) { [weak self] in self?.deleteTapped(subscription.id) })
+            }
+            let back = iconButton(.chevronLeft, label: "Back") { [weak self] in self?.requestClose() }
+            return headerBar(title: self.title(for: self.model.shape.kind), leading: [back], trailing: trailing)
+        })
         append(ScrollArea(EditorForm(model: model, bundledHelper: bundledHelper) { [weak self] in self?.save() }).vexpand())
         append(Live { [weak self] () -> Widget in self?.discardPrompt() ?? Box(.vertical) })
         append(saveButton())
@@ -53,6 +56,15 @@ public final class EditorScreen: Box {
         Task { await icons.loadPopular() }
     }
 
+    private func title(for kind: SubscriptionDraft.Kind) -> String {
+        switch (kind, model.isNew) {
+        case (.subscription, true): "Add subscription"
+        case (.subscription, false): "Edit subscription"
+        case (.usage, true): "Add AI usage"
+        case (.usage, false): "Edit AI usage"
+        }
+    }
+
     private func saveButton() -> Widget {
         let button = Button(model.isNew ? "Add to calendar" : "Save") { [weak self] in self?.save() }
             .buttonRole(.primary)
@@ -60,7 +72,10 @@ public final class EditorScreen: Box {
             .hexpand()
         let model = model
         button.bind { [weak button] _ in
-            _ = button?.sensitive(model.read { $0.subscription != nil })
+            guard let button else { return }
+            let kind = model.read { $0.kind }
+            let label = model.isNew ? (kind == .subscription ? "Add to calendar" : "Add AI usage") : "Save"
+            _ = button.title(label).sensitive(model.read { $0.subscription != nil })
         }
         return Box(.vertical, children: [button]).margin(top: 14, leading: 22, bottom: 14, trailing: 22)
     }

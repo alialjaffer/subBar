@@ -31,4 +31,24 @@ final class EditorScreenTests: XCTestCase {
             XCTAssertLessThan(elapsed, .seconds(2))
         }
     }
+
+    func testScreenBuildsForUsageModes() {
+        MainActor.assumeIsolated {
+            ensureEditorGtk()
+            let context = makeEditorContext()
+            var claude = Subscription(
+                name: "Claude", price: 20, currency: "USD", cycle: .monthly,
+                firstCharge: editorTestDay, usage: .claude)
+            claude.clock = .weekly
+            claude.warnBelow = 25
+            var openRouter = Subscription(
+                name: "OpenRouter", price: 0, currency: "USD", cycle: .monthly,
+                firstCharge: editorTestDay, usage: .openRouter)
+            openRouter.hasCharges = false
+            openRouter.warnBelow = Decimal(5)
+            let claudeScreen = editorTestScreen(context, claude)
+            let apiScreen = editorTestScreen(context, openRouter)
+            XCTAssertFalse(claudeScreen === apiScreen)
+        }
+    }
 }
