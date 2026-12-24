@@ -15,7 +15,7 @@ package final class Shell {
     private var theme: ThemeApplier?
 
     package init(application: Application, folder: AppFolder, screens: Screens) {
-        let context = makeAppContext(folder: folder)
+        let context = makeAppContext(folder: folder, application: application)
         self.application = application
         self.folder = folder
         self.screens = screens
@@ -23,6 +23,7 @@ package final class Shell {
         refresh = BackgroundRefresh(
             store: context.store, icons: context.icons, usage: context.usage, currency: context.currency)
         refresh.start()
+        context.alerts.start()
         context.updates.start()
         ClaudeHelperLocation(appFolder: folder.url).updateInstalledCopy()
     }

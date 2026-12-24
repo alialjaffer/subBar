@@ -10,7 +10,8 @@ func editorPreviewIcon(model: EditorModel) -> Widget {
             image: draft.appID.flatMap { model.image(for: $0) },
             badge: draft.badge,
             size: 58,
-            themed: model.followsTheme)
+            themed: model.followsTheme,
+            roundness: model.context.palette?.style.iconRoundness ?? ThemeStyle().iconRoundness)
         let tilt = model.context.palette?.style.iconTilt ?? 0
         let day = Label(String(CalendarDay(draft.firstCharge).day))
             .css("day-badge", "text-14-semibold")

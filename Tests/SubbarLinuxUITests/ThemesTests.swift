@@ -130,6 +130,23 @@ private func dropsThemeFiles() throws {
     importDroppedThemes([badFile], model: harness.model)
     XCTAssertNotNil(harness.model.errorMessage)
     XCTAssertEqual(harness.model.themes.count, initialCount + 2)
+
+    let liveContent = try harness.makeThemeContent(name: "Dropped Live") {
+        $0.style.radius = 16
+    }
+    let liveFile = try harness.writeThemeFile(named: "live.json", content: liveContent)
+    let dropTarget = try XCTUnwrap(gtkkit_find_drop_target(sidebar.pointer))
+    defer { g_object_unref(dropTarget) }
+    var fileValue = GValue()
+    let gfile = try XCTUnwrap(g_file_new_for_path(liveFile.path))
+    let fileList = try XCTUnwrap(gdk_file_list_new_from_list(g_slist_append(nil, UnsafeMutableRawPointer(gfile))))
+    g_value_init(&fileValue, gdk_file_list_get_type())
+    g_value_set_boxed(&fileValue, UnsafeRawPointer(fileList))
+    g_boxed_free(gdk_file_list_get_type(), UnsafeMutableRawPointer(fileList))
+    XCTAssertNotEqual(gtkkit_emit_drop(dropTarget, &fileValue), 0)
+    g_value_unset(&fileValue)
+    XCTAssertEqual(harness.model.themes.count, initialCount + 3)
+    XCTAssertEqual(harness.model.selected?.name, "Dropped Live")
 }
 
 @MainActor

@@ -25,7 +25,7 @@ def registered_item(log_path):
 
 def visible_windows():
     result = subprocess.run(
-        ["xdotool", "search", "--onlyvisible", "--name", "^Subbar$"], capture_output=True, text=True)
+        ["xdotool", "search", "--onlyvisible", "--name", "^subBar$"], capture_output=True, text=True)
     return result.stdout.split()
 
 
@@ -76,14 +76,14 @@ def main():
     menu = dbus.Interface(bus.get_object(name, menu_path, introspect=False), MENU)
     labels = menu_items(menu)
     print("MENU " + ", ".join(sorted(labels)), flush=True)
-    for label in ["Open Subbar", "Add subscription", "Quit"]:
+    for label in ["Open subBar", "Add subscription", "Quit"]:
         check("menu has " + label, label in labels)
     if failures:
         return 1
 
     check("window hidden before the first click", hide_window())
-    click(menu, labels["Open Subbar"])
-    check("Open Subbar shows the window", wait_for(lambda: bool(visible_windows())))
+    click(menu, labels["Open subBar"])
+    check("Open subBar shows the window", wait_for(lambda: bool(visible_windows())))
     check("window hidden again", hide_window())
     click(menu, labels["Add subscription"])
     check("Add subscription shows the window", wait_for(lambda: bool(visible_windows())))

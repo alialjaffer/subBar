@@ -30,8 +30,8 @@ package final class PanelWindow {
         self.trayShown = trayShown
         self.quit = quit
         panel = PanelModel(overview: OverviewModel(today: CalendarDay(.now)), themes: context.themes)
-        window = Window(title: "Subbar")
-            .accessibleLabel("Subbar")
+        window = Window(title: "subBar")
+            .accessibleLabel("subBar")
             .css("subbar-window")
             .defaultSize(width: PanelMetrics.width, height: PanelMetrics.height)
             .resizable(false)
@@ -141,11 +141,13 @@ package final class PanelWindow {
     private func makeRoute() -> ScreenRoute {
         ScreenRoute(
             context: context,
+            overview: panel.overview,
             today: panel.overview.today,
             show: { [weak self] screen in self?.panel.screen = screen },
             toggleSidePanel: { [weak self] kind in self?.panel.toggle(kind) },
             closeSidePanel: { [weak self] in self?.panel.closeSidePanel() },
-            setHasUnsavedSubscription: { [weak self] isUnsaved in self?.panel.hasUnsavedSubscription = isUnsaved }
+            setHasUnsavedSubscription: { [weak self] isUnsaved in self?.panel.hasUnsavedSubscription = isUnsaved },
+            quit: quit
         )
     }
 

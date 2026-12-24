@@ -91,9 +91,19 @@ private func editorWarningField(model: EditorModel, isBalance: Bool, submit: @es
         }
         control = choice
     }
-    let note = editorVisibility(
-        editorFieldNote("When you save, subBar asks if it can send notifications.")
-    ) { model.read { $0.warnBelow != nil } }
+    let alerts = model.context.alerts
+    Task { await alerts.updatePermission() }
+    let note = Live { () -> Widget in
+        guard model.read({ $0.warnBelow != nil }) else { return Box(.vertical) }
+        switch alerts.isAllowed {
+        case false?:
+            return editorFieldNote("Notifications are off for subBar.", critical: true)
+        case nil:
+            return editorFieldNote("When you save, subBar asks if it can send notifications.")
+        case true?:
+            return Box(.vertical)
+        }
+    }
     return Box(.vertical, spacing: 6, children: [stackedField(label, control), note])
 }
 

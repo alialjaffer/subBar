@@ -12,6 +12,7 @@ public final class AppContext {
     public let currency: CurrencyModel
     public let themes: ThemeModel
     public let updates: UpdateModel
+    public let alerts: LowLimitAlerts
     public var prefersDark = false
 
     public init(
@@ -20,7 +21,8 @@ public final class AppContext {
         usage: UsageMonitor,
         currency: CurrencyModel,
         themes: ThemeModel,
-        updates: UpdateModel
+        updates: UpdateModel,
+        alerts: LowLimitAlerts? = nil
     ) {
         self.store = store
         self.icons = icons
@@ -28,6 +30,8 @@ public final class AppContext {
         self.currency = currency
         self.themes = themes
         self.updates = updates
+        self.alerts = alerts ?? LowLimitAlerts(
+            store: store, usage: usage, currency: currency, notifier: UnavailableNotifier())
     }
 
     public var appearance: Theme.Appearance {
@@ -41,4 +45,10 @@ public final class AppContext {
     public var iconTint: IconTint? {
         palette.map { IconTint(shadow: $0.iconTintShadow, highlight: $0.iconTintHighlight) }
     }
+}
+
+private struct UnavailableNotifier: Notifier {
+    func isAllowed() async -> Bool? { nil }
+    func requestPermission() async -> Bool { false }
+    func send(id: String, title: String, body: String) async -> Bool { false }
 }

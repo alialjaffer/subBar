@@ -45,7 +45,7 @@ struct ShellRulesTests {
     }
 
     @Test func trayMenuOffersOpenAddAndQuit() {
-        #expect(TrayCommand.allCases.map(\.title) == ["Open Subbar", "Add subscription", "Quit"])
+        #expect(TrayCommand.allCases.map(\.title) == ["Open subBar", "Add subscription", "Quit"])
     }
 }
 

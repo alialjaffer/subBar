@@ -8,5 +8,6 @@ func editorListingIcon(model: EditorModel, listing: AppListing, size: Int) -> Wi
         image: model.image(for: listing.id),
         badge: nil,
         size: size,
-        themed: model.followsTheme)
+        themed: model.followsTheme,
+        roundness: model.context.palette?.style.iconRoundness ?? ThemeStyle().iconRoundness)
 }
