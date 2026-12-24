@@ -3,13 +3,15 @@ import SubbarCore
 
 @MainActor
 @Observable
-final class AppSearch {
-    private(set) var results: [AppListing] = []
-    private(set) var hasFailed = false
+package final class AppSearch {
+    package private(set) var results: [AppListing] = []
+    package private(set) var hasFailed = false
+
+    package init() {}
 
     private static let typingPause = Duration.milliseconds(400)
 
-    func update(for name: String, in catalog: any AppCatalog) async {
+    package func update(for name: String, in catalog: any AppCatalog) async {
         let term = name.trimmingCharacters(in: .whitespaces)
         guard term.count >= 2 else {
             results = []

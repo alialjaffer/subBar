@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SubbarCore
+import SubbarState
 import WidgetKit
 
 @MainActor

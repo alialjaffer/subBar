@@ -5,12 +5,12 @@ import SubbarCore
 @MainActor
 @Observable
 public final class UsageMonitor {
-    enum Reading: Equatable {
+    package enum Reading: Equatable {
         case report(UsageReport)
         case problem(String)
     }
 
-    private(set) var readings: [UsageAccount: Reading] = [:]
+    package private(set) var readings: [UsageAccount: Reading] = [:]
 
     private static let refreshInterval = Duration.seconds(300)
     private static let minimumGap: TimeInterval = 30
@@ -25,7 +25,7 @@ public final class UsageMonitor {
         self.source = source
     }
 
-    func keepFresh(_ accounts: Set<UsageAccount>) async {
+    package func keepFresh(_ accounts: Set<UsageAccount>) async {
         readings = readings.filter { accounts.contains($0.key) }
         newestRequest = newestRequest.filter { accounts.contains($0.key) }
         lastRefresh = lastRefresh.filter { accounts.contains($0.key) }
@@ -35,7 +35,7 @@ public final class UsageMonitor {
         }
     }
 
-    func refresh(_ accounts: Set<UsageAccount>, force: Bool = false) async {
+    package func refresh(_ accounts: Set<UsageAccount>, force: Bool = false) async {
         let now = Date.now
         let due = accounts.filter {
             force || now.timeIntervalSince(lastRefresh[$0] ?? .distantPast) >= Self.minimumGap

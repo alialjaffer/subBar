@@ -186,6 +186,59 @@ private struct MemorySecrets: SecretStore {
         #expect(try OpenCodeGoUsage.keys(from: Data(json.utf8)) == ["main", "spare"])
     }
 
+    private static let twoAccounts = """
+        [{"id": "a", "label": "OpenCode Go", "active": true, "value": {"type": "key", "key": "main"}},
+        {"id": "b", "label": "OpenCode Go", "active": false, "value": {"type": "key", "key": "spare"}},
+        {"id": "c", "label": "Web", "value": {"type": "oauth"}}]
+        """
+
+    @Test func openCodeListsItsAccounts() async throws {
+        let signIns = try await account(.openCodeGo, script: "echo '\(Self.twoAccounts)'").signIns()
+        #expect(signIns.map(\.id) == ["a", "b"])
+        #expect(signIns.map(\.label) == ["OpenCode Go", "OpenCode Go (2)"])
+    }
+
+    @Test func aChosenOpenCodeAccountNeverFallsBackToAnother() throws {
+        let export = data(Self.twoAccounts)
+        #expect(try OpenCodeGoUsage.keys(from: export, signIn: "b") == ["spare"])
+        #expect(throws: UsageError.accountMissing(.openCodeGo)) {
+            try OpenCodeGoUsage.keys(from: export, signIn: "gone")
+        }
+    }
+
+    @Test func eachCodexFolderIsItsOwnAccount() async throws {
+        let tool = try account(.chatGPT, script: #"""
+            read -r _; echo '{"id":0,"result":{}}'; read -r _; read -r _
+            echo '{"id":1,"result":{"rateLimits":{"primary":{"usedPercent":'"$(cat "$CODEX_HOME/percent")"',"windowDurationMins":300,"resetsAt":1}}}}'
+            """#)
+        var percents: [Double] = []
+        for percent in [12, 80] {
+            let home = folder.appending(path: "home \(percent)")
+            try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+            try data("\(percent)").write(to: home.appending(path: "percent"))
+            let mine = UsageAccount(
+                provider: .chatGPT, location: tool.location, signIn: home.path, subscriptionID: UUID())
+            percents += try await mine.source(secrets: MemorySecrets()).report().meters.map(\.percent)
+        }
+        #expect(percents == [12, 80])
+        let missing = UsageAccount(
+            provider: .chatGPT, location: tool.location, signIn: "/missing", subscriptionID: UUID())
+        #expect(!missing.signInFolderExists)
+        await #expect(throws: UsageError.accountMissing(.chatGPT)) {
+            try await missing.source(secrets: MemorySecrets()).report()
+        }
+    }
+
+    @Test func plansShareAReadingOnlyWithTheSameAccount() {
+        func account(_ provider: UsageProvider, _ signIn: String?) -> UsageAccount {
+            UsageAccount(provider: provider, signIn: signIn, subscriptionID: UUID())
+        }
+        #expect(account(.openCodeGo, "a") == account(.openCodeGo, "a"))
+        #expect(account(.openCodeGo, "a") != account(.openCodeGo, "b"))
+        #expect(account(.openCodeGo, "a") != account(.openCodeGo, nil))
+        #expect(account(.gemini, "a") == account(.gemini, nil))
+    }
+
     @Test func openCodeWithoutKeysAsksForSignIn() async throws {
         await #expect(throws: UsageError.notSignedIn(.openCodeGo)) {
             try await self.report(.openCodeGo, script: "echo '[]'")

@@ -1,16 +1,19 @@
 import AppKit
 import SubbarCore
+import SubbarState
 
 @MainActor
 struct SubscriptionTransfer {
-    let store: SubscriptionStore
-    let currency: CurrencyModel
-    let finder: AppFinder
+    private let transfer: SheetTransfer
+
+    init(store: SubscriptionStore, currency: CurrencyModel, finder: AppFinder) {
+        transfer = SheetTransfer(store: store, currency: currency, finder: finder)
+    }
 
     func exportFile() {
         FilePanels.save(.commaSeparatedText, name: "Subbar subscriptions.csv") { file in
             do {
-                try SubscriptionSheet.data(for: store.subscriptions).write(to: file, options: .atomic)
+                try transfer.exportData().write(to: file, options: .atomic)
             } catch {
                 explain("The file was not saved", error.localizedDescription)
             }
@@ -20,37 +23,41 @@ struct SubscriptionTransfer {
     func importFile() {
         FilePanels.open(.commaSeparatedText, message: "Choose a CSV file with subscriptions") { file in
             do {
-                let sheet = try SheetImport(
-                    Data(contentsOf: file), into: store.subscriptions, currency: currency.main)
-                guard sheet.hasChanges else {
+                let sheet = try transfer.read(Data(contentsOf: file))
+                guard transfer.hasAnythingToImport(sheet) else {
                     explain("Nothing to import", "Everything in this file is already in Subbar.")
                     return
                 }
-                if confirm(sheet), store.apply(sheet) { findApps(for: sheet.addedWithoutApp) }
+                if let chosen = confirm(sheet) { transfer.apply(chosen) }
             } catch {
                 explain("The file was not imported", error.localizedDescription)
             }
         }
     }
 
-    private func findApps(for names: [UUID: String]) {
-        Task {
-            await finder.find(Set(names.values)) { found in
-                await store.setApps(names.compactMapValues { found[$0] })
-            }
+    private func confirm(_ sheet: SheetImport) -> SheetImport? {
+        let choices = sheet.lookalikes.map { pair in
+            NSButton(
+                checkboxWithTitle: "Add \(transfer.plan(for: pair.new)). You have \(transfer.plan(for: pair.existing)).",
+                target: nil, action: nil)
         }
-    }
-
-    private func confirm(_ sheet: SheetImport) -> Bool {
         let alert = NSAlert()
-        alert.messageText = "Import these subscriptions?"
-        alert.informativeText = [
-            (sheet.addedCount, "will be added"), (sheet.updatedCount, "will be changed to match the file"),
-            (sheet.unchangedCount, "stay the same"),
-        ].filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: "\n")
+        alert.messageText = sheet.hasChanges ? "Import these subscriptions?" : "You already have these"
+        alert.informativeText = transfer.summary(for: sheet)
+        alert.accessoryView = choices.isEmpty ? nil : stack(choices)
         alert.addButton(withTitle: "Import")
         alert.addButton(withTitle: "Cancel")
-        return alert.runModal() == .alertFirstButtonReturn
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        let chosen = zip(sheet.lookalikes, choices).filter { $1.state == .on }.map(\.0.id)
+        return sheet.adding(Set(chosen))
+    }
+
+    private func stack(_ choices: [NSButton]) -> NSView {
+        let stack = NSStackView(views: choices)
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.setFrameSize(stack.fittingSize)
+        return stack
     }
 
     private func explain(_ title: String, _ detail: String) {

@@ -5,22 +5,22 @@ import SubbarCore
 @MainActor
 @Observable
 public final class UpdateModel {
-    enum Activity { case none, checking, installing }
+    package enum Activity { case none, checking, installing }
 
-    private(set) var activity = Activity.none
-    private(set) var changes: [String] = []
-    private(set) var message: String?
+    package private(set) var activity = Activity.none
+    package private(set) var changes: [String] = []
+    package private(set) var message: String?
 
     private static let checkInterval = Duration.seconds(24 * 60 * 60)
 
     private let checkout: SourceCheckout?
 
-    public init(checkout: SourceCheckout? = SourceCheckout(info: Bundle.main.infoDictionary ?? [:])) {
+    public init(checkout: SourceCheckout?) {
         self.checkout = checkout
     }
 
-    var canUpdate: Bool { checkout != nil }
-    var isAvailable: Bool { !changes.isEmpty }
+    package var canUpdate: Bool { checkout != nil }
+    package var isAvailable: Bool { !changes.isEmpty }
 
     public func start() {
         guard canUpdate else { return }
@@ -35,7 +35,7 @@ public final class UpdateModel {
     }
 
     @discardableResult
-    func check(isQuiet: Bool = false) async -> Bool {
+    package func check(isQuiet: Bool = false) async -> Bool {
         guard let checkout, activity == .none else { return true }
         activity = .checking
         message = nil
@@ -51,11 +51,11 @@ public final class UpdateModel {
         }
     }
 
-    func dismissMessage() {
+    package func dismissMessage() {
         message = nil
     }
 
-    func install() async {
+    package func install() async {
         guard let checkout, activity == .none else { return }
         activity = .installing
         message = nil

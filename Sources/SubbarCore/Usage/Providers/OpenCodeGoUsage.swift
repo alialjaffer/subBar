@@ -6,9 +6,17 @@ struct OpenCodeGoUsage: UsageSource {
     let account: UsageAccount
 
     func report() async throws -> UsageReport {
+        try await firstAccepted(of: Self.keys(from: export(), signIn: account.signIn))
+    }
+
+    func signIns() async throws -> [SignIn] {
+        try await Self.signIns(from: export())
+    }
+
+    private func export() async throws -> Data {
         let export = try await account.tool().run(["auth", "export", "opencode-go"])
         guard export.status == 0 else { throw UsageError.notSignedIn(.openCodeGo) }
-        return try await firstAccepted(of: Self.keys(from: export.output))
+        return export.output
     }
 
     func firstAccepted(of keys: [String]) async throws -> UsageReport {
@@ -24,8 +32,22 @@ struct OpenCodeGoUsage: UsageSource {
         throw rejection
     }
 
-    static func keys(from export: Data) throws -> [String] {
+    static func signIns(from export: Data) throws -> [SignIn] {
         let credentials = try JSONDecoder().decode([Credential].self, from: export)
+        return SignIn.numbered(credentials.compactMap { credential in
+            guard let id = credential.id, credential.value.key != nil else { return nil }
+            return SignIn(id: id, label: credential.label ?? "Account")
+        })
+    }
+
+    static func keys(from export: Data, signIn: String? = nil) throws -> [String] {
+        let credentials = try JSONDecoder().decode([Credential].self, from: export)
+        if let signIn {
+            guard let key = credentials.first(where: { $0.id == signIn })?.value.key else {
+                throw UsageError.accountMissing(.openCodeGo)
+            }
+            return [key]
+        }
         let active = credentials.filter { $0.active == true }
         let inactive = credentials.filter { $0.active != true }
         return (active + inactive).compactMap(\.value.key)
@@ -46,6 +68,8 @@ struct OpenCodeGoUsage: UsageSource {
 
     private struct Credential: Decodable {
         struct Value: Decodable { let key: String? }
+        let id: String?
+        let label: String?
         let active: Bool?
         let value: Value
     }

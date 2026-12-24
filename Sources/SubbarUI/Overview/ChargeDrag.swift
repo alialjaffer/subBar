@@ -1,19 +1,12 @@
 import CoreTransferable
 import SubbarCore
 import SubbarDesign
+import SubbarState
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct ChargeDrag: Codable, Transferable {
-    let subscriptionID: Subscription.ID
-    let day: CalendarDay
-
-    init(_ charge: Charge) {
-        subscriptionID = charge.subscription.id
-        day = charge.day
-    }
-
-    static var transferRepresentation: some TransferRepresentation {
+extension ChargeDrag: Transferable {
+    package static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: .subbarCharge)
     }
 }

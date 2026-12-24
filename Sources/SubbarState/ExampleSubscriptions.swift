@@ -1,6 +1,5 @@
 import Foundation
 import SubbarCore
-import SubbarDesign
 
 extension Subscription {
     var isExample: Bool {

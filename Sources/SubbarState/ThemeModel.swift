@@ -1,12 +1,12 @@
-import AppKit
+import Foundation
 import Observation
 import SubbarCore
 
 @MainActor
 @Observable
 public final class ThemeModel {
-    private(set) var themes: [Theme]
-    private(set) var errorMessage: String?
+    package private(set) var themes: [Theme]
+    package private(set) var errorMessage: String?
     private var selectedID: String {
         didSet { defaults.set(selectedID, forKey: PreferenceKey.theme) }
     }
@@ -14,7 +14,7 @@ public final class ThemeModel {
     private let library: ThemeLibrary
     private let defaults: UserDefaults
 
-    public init(library: ThemeLibrary = .bundled, defaults: UserDefaults = .standard) {
+    public init(library: ThemeLibrary, defaults: UserDefaults = .standard) {
         self.library = library
         self.defaults = defaults
         themes = Self.ordered(library.themes())
@@ -26,21 +26,21 @@ public final class ThemeModel {
     private var previewed: Theme?
     @ObservationIgnored private var hovered: Theme?
     @ObservationIgnored private var pendingPreview: Task<Void, Never>?
-    var draft: ThemeDraft?
+    package var draft: ThemeDraft?
     private var originalDraft: ThemeDraft?
-    var editedAppearance = Theme.Appearance.light
+    package var editedAppearance = Theme.Appearance.light
 
-    var current: Theme? { draft?.theme ?? previewed ?? selected }
+    package var current: Theme? { draft?.theme ?? previewed ?? selected }
 
-    var hasUnsavedEdits: Bool { draft != nil && draft != originalDraft }
+    package var hasUnsavedEdits: Bool { draft != nil && draft != originalDraft }
 
-    var forcedAppearance: Theme.Appearance? { draft == nil ? nil : editedAppearance }
+    package var forcedAppearance: Theme.Appearance? { draft == nil ? nil : editedAppearance }
 
-    var selected: Theme? {
+    package var selected: Theme? {
         themes.first { $0.id == selectedID } ?? themes.first { $0.id == PreferenceDefault.theme } ?? themes.first
     }
 
-    func hoverChanged(over theme: Theme, isInside: Bool) {
+    package func hoverChanged(over theme: Theme, isInside: Bool) {
         guard isInside || hovered == theme else { return }
         hovered = isInside ? theme : nil
         pendingPreview?.cancel()
@@ -51,18 +51,18 @@ public final class ThemeModel {
         }
     }
 
-    func endPreview() {
+    package func endPreview() {
         pendingPreview?.cancel()
         hovered = nil
         previewed = nil
     }
 
-    func select(_ theme: Theme) {
+    package func select(_ theme: Theme) {
         endPreview()
         selectedID = theme.id
     }
 
-    func startEditing(_ theme: Theme, in appearance: Theme.Appearance) {
+    package func startEditing(_ theme: Theme, in appearance: Theme.Appearance) {
         endPreview()
         errorMessage = nil
         editedAppearance = theme.onlyAppearance ?? appearance
@@ -70,12 +70,12 @@ public final class ThemeModel {
         originalDraft = draft
     }
 
-    func cancelEditing() {
+    package func cancelEditing() {
         draft = nil
         errorMessage = nil
     }
 
-    func saveEditing() {
+    package func saveEditing() {
         guard let draft else { return }
         perform {
             selectedID = try library.save(draft).id
@@ -83,18 +83,11 @@ public final class ThemeModel {
         }
     }
 
-    func choosePicture() {
-        FilePanels.open(.image, message: "Choose a picture for the background") { [weak self] file in
-            guard let picture = Self.compressedPicture(at: file) else { return }
-            self?.draft?.content.picture = picture
-        }
+    package func setPicture(_ data: Data) {
+        draft?.content.picture = data
     }
 
-    func chooseThemeFile() {
-        FilePanels.open(.json, message: "Choose a Subbar theme file") { [weak self] in self?.add(from: $0) }
-    }
-
-    func fileToShare(_ theme: Theme) -> URL? {
+    package func fileToShare(_ theme: Theme) -> URL? {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let file = folder.appending(path: Self.shareName(of: theme))
         var isWritten = false
@@ -106,38 +99,24 @@ public final class ThemeModel {
         return isWritten ? file : nil
     }
 
-    func export(_ theme: Theme) {
-        FilePanels.save(.json, name: Self.shareName(of: theme)) { [weak self] file in
-            self?.perform { try self?.library.export(theme, to: file) }
-        }
+    package func export(_ theme: Theme, to file: URL) {
+        perform { try library.export(theme, to: file) }
     }
 
-    func showInFinder(_ theme: Theme) {
-        guard let file = library.file(of: theme) else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([file])
+    package func file(of theme: Theme) -> URL? {
+        library.file(of: theme)
     }
 
-    func add(from file: URL) {
+    package func add(from file: URL) {
         perform { selectedID = try library.add(from: file).id }
     }
 
-    func remove(_ theme: Theme) {
+    package func remove(_ theme: Theme) {
         perform { try library.remove(theme) }
     }
 
-    private static func shareName(of theme: Theme) -> String {
+    package static func shareName(of theme: Theme) -> String {
         theme.name.replacing("/", with: "-") + ".json"
-    }
-
-    private static func compressedPicture(at file: URL) -> Data? {
-        let options = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 1600,
-        ] as CFDictionary
-        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options)
-        else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.75])
     }
 
     private func perform(_ change: () throws -> Void) {
@@ -153,11 +132,5 @@ public final class ThemeModel {
 
     private static func ordered(_ themes: [Theme]) -> [Theme] {
         themes.filter { $0.id == PreferenceDefault.theme } + themes.filter { $0.id != PreferenceDefault.theme }
-    }
-}
-
-extension ThemeLibrary {
-    public static var bundled: ThemeLibrary {
-        ThemeLibrary(stockFolder: Bundle.main.bundleURL.appending(path: "Contents/Resources/Themes"))
     }
 }

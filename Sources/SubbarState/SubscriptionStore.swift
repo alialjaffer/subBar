@@ -6,21 +6,21 @@ import SubbarCore
 @Observable
 public final class SubscriptionStore {
     public private(set) var subscriptions: [Subscription] = []
-    var errorMessage: String?
+    package var errorMessage: String?
 
-    var trackedSubscriptions: [Subscription] {
+    package var trackedSubscriptions: [Subscription] {
         subscriptions.filter { $0.usage != nil }
     }
 
-    var usageAccounts: Set<UsageAccount> {
+    package var usageAccounts: Set<UsageAccount> {
         Set(subscriptions.compactMap(\.usageAccount))
     }
 
-    var currencies: Set<String> {
+    package var currencies: Set<String> {
         Set(subscriptions.map(\.currency))
     }
 
-    var appIDs: Set<Int> {
+    package var appIDs: Set<Int> {
         Set(subscriptions.compactMap(\.appID))
     }
 
@@ -39,7 +39,7 @@ public final class SubscriptionStore {
         }
     }
 
-    func save(_ subscription: Subscription, apiKey: String? = nil, editedFrom original: Subscription? = nil) {
+    package func save(_ subscription: Subscription, apiKey: String? = nil, editedFrom original: Subscription? = nil) {
         var updated = subscriptions
         if let index = updated.firstIndex(where: { $0.id == subscription.id }) {
             updated[index] = original.map { subscription.rebased(from: $0, onto: updated[index]) } ?? subscription
@@ -54,17 +54,17 @@ public final class SubscriptionStore {
         }
     }
 
-    func togglePaid(_ charge: Charge, today: CalendarDay) {
+    package func togglePaid(_ charge: Charge, today: CalendarDay) {
         guard var subscription = subscriptions.first(where: { $0.id == charge.subscription.id }) else { return }
         subscription.setPaid(!charge.isPaid(today: today), on: charge.day, today: today)
         commit(subscriptions.map { $0.id == subscription.id ? subscription : $0 })
     }
 
-    var uncategorizedApps: Set<Int> {
+    package var uncategorizedApps: Set<Int> {
         Set(subscriptions.filter { $0.category == nil }.compactMap(\.appID))
     }
 
-    func fillCategories(from listings: [AppListing]) {
+    package func fillCategories(from listings: [AppListing]) {
         let genres = Dictionary(listings.map { ($0.id, $0.genre) }) { first, _ in first }
         let updated = subscriptions.map { subscription in
             guard subscription.category == nil else { return subscription }
@@ -77,11 +77,11 @@ public final class SubscriptionStore {
     }
 
     @discardableResult
-    func apply(_ sheet: SheetImport) -> Bool {
+    package func apply(_ sheet: SheetImport) -> Bool {
         commit(sheet.subscriptions)
     }
 
-    func setApps(_ apps: [UUID: AppListing]) {
+    package func setApps(_ apps: [UUID: AppListing]) {
         let updated = subscriptions.map { subscription in
             guard let app = apps[subscription.id], subscription.appID == nil else { return subscription }
             var filled = subscription
@@ -93,7 +93,7 @@ public final class SubscriptionStore {
         if updated != subscriptions { commit(updated) }
     }
 
-    func delete(_ id: Subscription.ID) {
+    package func delete(_ id: Subscription.ID) {
         guard commit(subscriptions.filter { $0.id != id }) else { return }
         updateSecret { try secrets.delete(id) }
     }
@@ -102,11 +102,11 @@ public final class SubscriptionStore {
         commit(subscriptions + Subscription.examples(in: month))
     }
 
-    var hasExamples: Bool {
+    package var hasExamples: Bool {
         subscriptions.contains(where: \.isExample)
     }
 
-    func removeExamples() {
+    package func removeExamples() {
         commit(subscriptions.filter { !$0.isExample })
     }
 

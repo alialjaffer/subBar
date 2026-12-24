@@ -6,10 +6,10 @@ import SubbarCore
 @Observable
 public final class CurrencyModel {
     public private(set) var detected: String
-    var chosen: String? {
+    package var chosen: String? {
         didSet { defaults.set(chosen, forKey: PreferenceKey.currency) }
     }
-    private(set) var rates: ExchangeRates?
+    package private(set) var rates: ExchangeRates?
 
     private static let checkInterval = Duration.seconds(60 * 60)
 
@@ -28,10 +28,10 @@ public final class CurrencyModel {
     }
 
     public var main: String { chosen ?? detected }
-    var converter: CurrencyConverter { CurrencyConverter(main: main, rates: rates) }
-    var format: MoneyFormat { MoneyFormat(main: main) }
+    package var converter: CurrencyConverter { CurrencyConverter(main: main, rates: rates) }
+    package var format: MoneyFormat { MoneyFormat(main: main) }
 
-    func keepFresh(for currencies: Set<String>) async {
+    package func keepFresh(for currencies: Set<String>) async {
         var failures = 0
         while !Task.isCancelled {
             let home = HomeCurrency.detect()

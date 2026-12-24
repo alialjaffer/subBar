@@ -1,14 +1,13 @@
-import AppKit
-import SubbarDesign
+import SubbarCore
 
-struct TintedIcons {
-    static let keptTints = 3
+package struct TintedIcons<Image: IconImage> {
+    package static var keptTints: Int { 3 }
 
-    private var byTint: [(tint: IconTint, images: [Int: NSImage])] = []
+    private var byTint: [(tint: IconTint, images: [Int: Image])] = []
 
-    var count: Int { byTint.map(\.images.count).reduce(0, +) }
+    package var count: Int { byTint.map(\.images.count).reduce(0, +) }
 
-    mutating func image(for id: Int, tint: IconTint, make: () -> NSImage) -> NSImage {
+    package mutating func image(for id: Int, tint: IconTint, make: () -> Image) -> Image {
         if let index = byTint.firstIndex(where: { $0.tint == tint }) {
             if let ready = byTint[index].images[id] { return ready }
             let image = make()

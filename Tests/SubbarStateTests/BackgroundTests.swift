@@ -1,8 +1,7 @@
 import Foundation
 import SubbarCore
 import Testing
-@testable import SubbarDesign
-@testable import SubbarUI
+@testable import SubbarState
 
 private struct CountedRates: ExchangeRateSource {
     let counts: Counts
@@ -27,7 +26,7 @@ private struct SlowLimits: UsageSource {
 @MainActor @Suite struct BackgroundTests {
     private let counts = Counts()
 
-    private func icons(_ shop: FakeShop) -> IconLibrary {
+    private func icons(_ shop: FakeShop) -> IconLibrary<FakeImage> {
         IconLibrary(catalog: shop, cache: IconCache(folder: scratchFolder(), catalog: shop))
     }
 
@@ -97,15 +96,15 @@ private struct SlowLimits: UsageSource {
     }
 
     @Test func onlyAFewTintsAreKept() {
-        var icons = TintedIcons()
+        var icons = TintedIcons<FakeImage>()
         var made = 0
         for step in 0..<50 {
             let tint = IconTint(shadow: HexColor(String(format: "#%06X", step))!, highlight: HexColor("#FFFFFF")!)
             for id in 1...4 {
-                for _ in 0..<2 { _ = icons.image(for: id, tint: tint) { made += 1; return .init() } }
+                for _ in 0..<2 { _ = icons.image(for: id, tint: tint) { made += 1; return FakeImage() } }
             }
         }
         #expect(made == 200)
-        #expect(icons.count == TintedIcons.keptTints * 4)
+        #expect(icons.count == TintedIcons<FakeImage>.keptTints * 4)
     }
 }
