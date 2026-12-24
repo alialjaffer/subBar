@@ -21,6 +21,7 @@ public final class ThemeEditor: Box {
             themeFontsSection(model),
             themeShapeSection(model),
             themeCalendarSection(model),
+            themeLimitsSection(model),
             themeBackdropSection(model),
         ])
         .margin(14)
