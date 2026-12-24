@@ -18,7 +18,15 @@ public struct ThemeLibrary: Sendable {
     public func add(from file: URL) throws -> Theme {
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= Self.sizeLimit else { throw ThemeError.tooLarge }
-        return try store(Theme(data: Data(contentsOf: file), origin: .custom))
+        var content = try ThemeContent(data: Data(contentsOf: file))
+        let existing = load(from: customFolder, origin: .custom)
+        if let same = existing.first(where: { $0.content.isSameLook(as: content) }) { return same }
+        content.name = unusedName(for: content.name, among: existing)
+        return try store(Theme(content: content, origin: .custom, fileName: unusedFileName(for: content.name)))
+    }
+
+    public func export(_ theme: Theme, to file: URL) throws {
+        try theme.content.encoded().write(to: file, options: .atomic)
     }
 
     public func save(_ draft: ThemeDraft) throws -> Theme {
@@ -35,6 +43,13 @@ public struct ThemeLibrary: Sendable {
         try FileManager.default.createDirectory(at: customFolder, withIntermediateDirectories: true)
         try theme.content.encoded().write(to: location(of: theme), options: .atomic)
         return theme
+    }
+
+    private func unusedName(for name: String, among themes: [Theme]) -> String {
+        let taken = Set(themes.map(\.name))
+        guard taken.contains(name) else { return name }
+        let base = name.prefix(ThemeContent.nameLimit - 4)
+        return (2..<1000).lazy.map { "\(base) \($0)" }.first { !taken.contains($0) } ?? name
     }
 
     private func unusedFileName(for name: String) -> String {

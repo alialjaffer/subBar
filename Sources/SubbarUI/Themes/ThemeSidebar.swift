@@ -27,6 +27,7 @@ struct ThemeSidebar: View {
                             onSelect: { model.select(theme) },
                             onHover: { model.hoverChanged(over: theme, isInside: $0) },
                             onRemove: theme.origin == .custom ? { model.remove(theme) } : nil,
+                            onExport: { model.export(theme) },
                             onShowFile: { model.showInFinder(theme) })
                     }
                 }
@@ -46,7 +47,14 @@ struct ThemeSidebar: View {
                 Text("Customize").frame(maxWidth: .infinity)
             }
             .buttonStyle(PrimaryButtonStyle())
-            Button("Add theme…", action: model.chooseThemeFile).buttonStyle(PillButtonStyle())
+            HStack(spacing: 6) {
+                Button("Add…", action: model.chooseThemeFile).help("Add a theme file")
+                Button("Export…") {
+                    if let theme = model.selected { model.export(theme) }
+                }
+                .help("Save this theme as a file to share")
+            }
+            .buttonStyle(PillButtonStyle())
         }
         .padding(14)
         .frame(width: Self.width)
@@ -64,6 +72,7 @@ private struct ThemeSwatch: View {
     let onSelect: () -> Void
     let onHover: (Bool) -> Void
     let onRemove: (() -> Void)?
+    let onExport: () -> Void
     let onShowFile: () -> Void
 
     @State private var isHovered = false
@@ -93,6 +102,7 @@ private struct ThemeSwatch: View {
             onHover(isInside)
         }
         .contextMenu {
+            Button("Export…", action: onExport)
             if let onRemove {
                 Button("Show in Finder", action: onShowFile)
                 Button("Remove theme", role: .destructive, action: onRemove)

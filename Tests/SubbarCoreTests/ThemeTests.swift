@@ -58,14 +58,35 @@ private let stockFolder = URL(filePath: #filePath)
         }
     }
 
-    @Test func addedThemesAreStoredReplacedAndRemoved() throws {
+    @Test func addedThemesAreStoredAndRemoved() throws {
         let first = try library.add(from: nord(replacing: "\"Nord\"", with: "\"My: Theme!\""))
         #expect(first.id == "custom/my-theme")
-        _ = try library.add(from: nord(replacing: "\"Nord\"", with: "\"My Theme\""))
-        let custom = library.themes().filter { $0.origin == .custom }
-        #expect(custom.map(\.name) == ["My Theme"])
-        try library.remove(custom[0])
+        #expect(try library.add(from: nord(replacing: "\"Nord\"", with: "\"My: Theme!\"")) == first)
+        #expect(library.themes().filter { $0.origin == .custom } == [first])
+        try library.remove(first)
         #expect(library.themes().allSatisfy { $0.origin == .stock })
+    }
+
+    @Test func aThemeFromAFriendNeverReplacesYours() throws {
+        let mine = try library.add(from: nord())
+        var draft = ThemeDraft(editing: mine)
+        draft.content.style.radius = 3
+        draft.content.picture = Data([1, 2, 3])
+        let shared = folder.appending(path: "shared.json")
+        try library.export(draft.theme, to: shared)
+        let theirs = try library.add(from: shared)
+        #expect(theirs.name == "Nord 2")
+        #expect(theirs.content.isSameLook(as: draft.content))
+        #expect(try library.add(from: shared) == theirs)
+        #expect(Set(library.themes().filter { $0.origin == .custom }) == [mine, theirs])
+    }
+
+    @Test func everyStockThemeCanBeShared() throws {
+        for theme in library.themes() {
+            let file = folder.appending(path: "export.json")
+            try library.export(theme, to: file)
+            #expect(try library.add(from: file).content == theme.content)
+        }
     }
 
     @Test func aNameCannotEscapeTheThemesFolder() throws {

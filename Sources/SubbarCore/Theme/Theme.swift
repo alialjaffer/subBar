@@ -1,6 +1,8 @@
 import Foundation
 
 public struct ThemeContent: Codable, Hashable, Sendable {
+    static let nameLimit = 40
+
     public var name: String
     public var style: ThemeStyle
     public var light: ThemeColors?
@@ -14,7 +16,7 @@ public struct ThemeContent: Codable, Hashable, Sendable {
             throw ThemeError(error)
         }
         name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name.count <= 40 else { throw ThemeError.badName }
+        guard !name.isEmpty, name.count <= Self.nameLimit else { throw ThemeError.badName }
         guard light != nil || dark != nil else { throw ThemeError.noColors }
     }
 
@@ -25,6 +27,12 @@ public struct ThemeContent: Codable, Hashable, Sendable {
         light = try values.decodeIfPresent(ThemeColors.self, forKey: .light)
         dark = try values.decodeIfPresent(ThemeColors.self, forKey: .dark)
         picture = try values.decodeIfPresent(Data.self, forKey: .picture)
+    }
+
+    func isSameLook(as other: ThemeContent) -> Bool {
+        var renamed = other
+        renamed.name = name
+        return self == renamed
     }
 
     func encoded() throws -> Data {
@@ -86,7 +94,7 @@ public struct ThemeDraft: Equatable, Sendable {
         content.light = content.light?.filled
         content.dark = content.dark?.filled
         replacing = theme.origin == .custom ? theme.fileName : nil
-        if theme.origin == .stock { content.name = String("My \(theme.name)".prefix(40)) }
+        if theme.origin == .stock { content.name = String("My \(theme.name)".prefix(ThemeContent.nameLimit)) }
     }
 
     public var theme: Theme {

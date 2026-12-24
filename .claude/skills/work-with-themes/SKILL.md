@@ -52,7 +52,7 @@ If people turn on **Subscription icons follow theme**, `IconTint` redraws each a
 2. If the theme follows a published palette, take the hex codes from its official repository and check its license. Do not write them from memory.
 3. Assign the roles. `card` must stand out from `background`, or `border` must show its edge. `control` must be visible on `background`.
 4. To ship it, save it in `Resources/Themes`, add its name and source to `README.md`, and run `make test`. The `stockThemesAreReadable` test checks contrast and names each pair that fails. Change the color, not the limit.
-5. To try it, click the palette at the top of the panel, click **Add theme…**, and choose the file. Look at the calendar, the editor, and the settings in both appearances.
+5. To try it, click the palette at the top of the panel, click **Add…**, and choose the file. Look at the calendar, the editor, and the settings in both appearances.
 
 ## Add a color role
 

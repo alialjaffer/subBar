@@ -94,6 +94,12 @@ public final class ThemeModel {
         FilePanels.open(.json, message: "Choose a Subbar theme file") { [weak self] in self?.add(from: $0) }
     }
 
+    func export(_ theme: Theme) {
+        FilePanels.save(.json, name: theme.name.replacing("/", with: "-") + ".json") { [weak self] file in
+            self?.perform { try self?.library.export(theme, to: file) }
+        }
+    }
+
     func showInFinder(_ theme: Theme) {
         guard let file = library.file(of: theme) else { return }
         NSWorkspace.shared.activateFileViewerSelecting([file])

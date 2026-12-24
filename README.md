@@ -67,7 +67,7 @@ Click the palette at the top of the panel to open the list, and point at a theme
 
 ![The theme editor with a color picker open beside the panel](docs/screenshots/customize.webp)
 
-Your themes are saved as JSON files. To share one, right-click it and choose **Show in Finder**. To use a theme from somebody else, click **Add theme…**. If it uses a font that you do not have, Subbar uses the system font instead.
+To share a theme, select it and click **Export…**. To use a theme from somebody else, click **Add…** and choose the file, or drop it on the list. Themes are JSON files, and a picture in the background travels with them. If a theme uses a font that you do not have, Subbar uses the system font instead.
 
 Turn on **Subscription icons follow theme** to redraw the app icons in the colors of the theme.
 
