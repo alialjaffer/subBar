@@ -10,7 +10,7 @@ public final class RotatedScaled: Widget {
         let fixedWidget = gtk_fixed_new()!
         self.fixed = UnsafeMutableRawPointer(fixedWidget).assumingMemoryBound(to: GtkFixed.self)
         super.init(fixedWidget)
-        keep(child)
+        adopt(child)
         gtk_fixed_put(fixed, child.pointer, 0, 0)
         setTransform(angleDegrees: angleDegrees, scale: scale)
     }

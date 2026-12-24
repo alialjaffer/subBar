@@ -10,6 +10,7 @@ func buildWindow() -> Window {
         sectionEntries(),
         sectionLayout(),
         buildInputGallery(),
+        drawingGallery(),
     ]).margin(20)
     return Window(title: "GtkGallery")
         .defaultSize(width: 880, height: 900)

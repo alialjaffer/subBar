@@ -22,7 +22,7 @@ import Foundation
     @MainActor
     public static var prefersDark: Bool {
         guard let settings = gtk_settings_get_default() else { return false }
-        let object = unsafeBitCast(settings, to: UnsafeMutablePointer<GObject>.self)
+        let object = UnsafeMutableRawPointer(settings).assumingMemoryBound(to: GObject.self)
         var prefer = GValue()
         g_value_init(&prefer, g_type_from_name("gboolean"))
         g_object_get_property(object, "gtk-application-prefer-dark-theme", &prefer)
