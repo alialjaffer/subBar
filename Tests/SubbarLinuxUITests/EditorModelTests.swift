@@ -29,6 +29,9 @@ final class EditorModelTests: XCTestCase {
         MainActor.assumeIsolated {
             let model = makeEditorModel()
             model.changeName("Claude")
+            XCTAssertEqual(model.draft.suggestedUsage, .claude)
+            XCTAssertNil(model.shape.usage)
+            model.chooseUsage(.claude)
             XCTAssertEqual(model.shape.usage, .claude)
             model.chooseUsage(nil)
             XCTAssertNil(model.shape.usage)

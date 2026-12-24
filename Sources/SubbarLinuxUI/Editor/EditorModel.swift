@@ -25,7 +25,7 @@ final class EditorModel {
         isNew = subscription == nil
         savedProvider = subscription?.usage
         shape = EditorShape(
-            showsDetails: subscription?.usage != nil, usage: draft.usage, category: draft.category,
+            showsDetails: subscription?.usage != nil, usage: draft.usageAccount?.provider, category: draft.category,
             appID: draft.appID, hasEndDate: draft.hasEndDate)
     }
 
@@ -46,7 +46,7 @@ final class EditorModel {
         change(&draft)
         revision += 1
         update {
-            $0.usage = draft.usage
+            $0.usage = draft.usageAccount?.provider
             $0.category = draft.category
             $0.appID = draft.appID
             $0.hasEndDate = draft.hasEndDate
@@ -62,7 +62,7 @@ final class EditorModel {
     func changeName(_ name: String) {
         edit {
             $0.name = name
-            $0.suggestUsage()
+            $0.nameChanged()
         }
         startNameSearch(for: name)
     }
@@ -70,7 +70,7 @@ final class EditorModel {
     func pick(_ listing: AppListing) {
         edit {
             $0.name = listing.brandName
-            $0.suggestUsage()
+            $0.nameChanged()
             $0.choose(listing)
         }
         startNameSearch(for: listing.brandName)
@@ -92,7 +92,14 @@ final class EditorModel {
     }
 
     func chooseUsage(_ provider: UsageProvider?) {
-        edit { $0.choose(provider) }
+        edit {
+            if let provider {
+                $0.choose(.usage)
+                $0.choose(provider)
+            } else {
+                $0.choose(.subscription)
+            }
+        }
     }
 
     func chooseCategory(_ category: SubscriptionCategory) {
