@@ -375,6 +375,6 @@ func gtkAlign(_ alignment: Alignment) -> GtkAlign {
     case .start: return GTK_ALIGN_START
     case .end: return GTK_ALIGN_END
     case .center: return GTK_ALIGN_CENTER
-    case .baseline: return GTK_ALIGN_BASELINE
+    case .baseline: return GTK_ALIGN_BASELINE_FILL
     }
 }
