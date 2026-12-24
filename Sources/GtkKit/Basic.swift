@@ -13,7 +13,7 @@ public enum EllipsizeMode {
 }
 
 @MainActor
-public final class Box: Widget {
+open class Box: Widget {
     public init(_ orientation: Orientation = .vertical, spacing: Int = 0, children: [Widget] = []) {
         let gtkOrientation = orientation == .vertical ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL
         super.init(gtk_box_new(gtkOrientation, Int32(spacing))!)
@@ -23,17 +23,19 @@ public final class Box: Widget {
     }
 
     private var boxPointer: UnsafeMutablePointer<GtkBox> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkBox>.self)
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkBox.self)
     }
 
     @discardableResult
     public func append(_ child: Widget) -> Self {
+        adopt(child)
         gtk_box_append(boxPointer, child.pointer)
         return self
     }
 
     @discardableResult
     public func prepend(_ child: Widget) -> Self {
+        adopt(child)
         gtk_box_prepend(boxPointer, child.pointer)
         return self
     }
@@ -52,6 +54,7 @@ public final class Box: Widget {
 
     public func removeAll() {
         while let child = gtk_widget_get_first_child(pointer) {
+            disownChild(child, from: pointer)
             gtk_box_remove(boxPointer, child)
         }
     }
@@ -146,6 +149,7 @@ public final class Button: Widget {
 
     public init(child: Widget, onClick: (@MainActor () -> Void)? = nil) {
         super.init(gtk_button_new()!)
+        adopt(child)
         gtk_button_set_child(buttonPointer, child.pointer)
         if let onClick {
             self.onClick(onClick)
@@ -153,7 +157,7 @@ public final class Button: Widget {
     }
 
     private var buttonPointer: UnsafeMutablePointer<GtkButton> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkButton>.self)
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkButton.self)
     }
 
     @discardableResult
@@ -170,6 +174,10 @@ public final class Button: Widget {
 
     @discardableResult
     public func child(_ child: Widget) -> Self {
+        if let old = gtk_button_get_child(buttonPointer) {
+            disownChild(old, from: pointer)
+        }
+        adopt(child)
         gtk_button_set_child(buttonPointer, child.pointer)
         return self
     }
@@ -214,6 +222,7 @@ public final class ScrollArea: Widget {
         } else {
             gtk_scrolled_window_set_policy(scrolledPointer, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC)
         }
+        adopt(child)
         gtk_scrolled_window_set_child(scrolledPointer, child.pointer)
         if let maxHeight {
             self.maxHeight(maxHeight)
@@ -233,6 +242,10 @@ public final class ScrollArea: Widget {
 
     @discardableResult
     public func child(_ child: Widget) -> Self {
+        if let old = gtk_scrolled_window_get_child(scrolledPointer) {
+            disownChild(old, from: pointer)
+        }
+        adopt(child)
         gtk_scrolled_window_set_child(scrolledPointer, child.pointer)
         return self
     }
@@ -268,9 +281,11 @@ public final class Overlay: Widget {
     public init(child: Widget? = nil, overlays: [Widget] = []) {
         super.init(gtk_overlay_new()!)
         if let child {
+            adopt(child)
             gtk_overlay_set_child(overlayPointer, child.pointer)
         }
         for overlay in overlays {
+            adopt(overlay)
             gtk_overlay_add_overlay(overlayPointer, overlay.pointer)
         }
     }
@@ -281,12 +296,17 @@ public final class Overlay: Widget {
 
     @discardableResult
     public func child(_ child: Widget) -> Self {
+        if let old = gtk_overlay_get_child(overlayPointer) {
+            disownChild(old, from: pointer)
+        }
+        adopt(child)
         gtk_overlay_set_child(overlayPointer, child.pointer)
         return self
     }
 
     @discardableResult
     public func addOverlay(_ child: Widget) -> Self {
+        adopt(child)
         gtk_overlay_add_overlay(overlayPointer, child.pointer)
         return self
     }
@@ -301,11 +321,12 @@ public final class Grid: Widget {
     }
 
     private var gridPointer: UnsafeMutablePointer<GtkGrid> {
-        unsafeBitCast(pointer, to: UnsafeMutablePointer<GtkGrid>.self)
+        UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkGrid.self)
     }
 
     @discardableResult
     public func attach(_ child: Widget, column: Int, row: Int, width: Int = 1, height: Int = 1) -> Self {
+        adopt(child)
         gtk_grid_attach(gridPointer, child.pointer, Int32(column), Int32(row), Int32(width), Int32(height))
         return self
     }
@@ -362,14 +383,19 @@ public final class FlowBox: Widget {
 
     @discardableResult
     public func append(_ child: Widget) -> Self {
+        adopt(child)
         gtk_flow_box_append(flowPointer, child.pointer)
         return self
     }
 
     @discardableResult
     public func removeAll() -> Self {
-        while let child = gtk_widget_get_first_child(pointer) {
-            gtk_flow_box_remove(flowPointer, child)
+        while let wrapper = gtk_widget_get_first_child(pointer) {
+            let flowChild = UnsafeMutableRawPointer(wrapper).assumingMemoryBound(to: GtkFlowBoxChild.self)
+            if let content = gtk_flow_box_child_get_child(flowChild) {
+                disownChild(content, from: pointer)
+            }
+            gtk_flow_box_remove(flowPointer, wrapper)
         }
         return self
     }
@@ -377,7 +403,6 @@ public final class FlowBox: Widget {
     @discardableResult
     public func onSelect(_ action: @escaping @MainActor (Int) -> Void) -> Self {
         gtk_flow_box_set_selection_mode(flowPointer, GTK_SELECTION_SINGLE)
-        let flow = flowPointer
         connectClosure(UnsafeMutableRawPointer(flowPointer), "child-activated") { _, params in
             guard let params, let child = gtkkit_param_object(params, 1) else { return }
             let index = gtk_flow_box_child_get_index(child.assumingMemoryBound(to: GtkFlowBoxChild.self))

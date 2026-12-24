@@ -72,7 +72,7 @@ open class Popover: Widget {
     public init(content: Widget) {
         let pointer = gtk_popover_new()!
         super.init(pointer)
-        keep(content)
+        adopt(content)
         gtk_popover_set_child(popoverPointer(pointer), content.pointer)
     }
 
@@ -103,7 +103,7 @@ open class MenuButton: Widget {
         let pointer = gtk_menu_button_new()!
         popover = Popover(content: content)
         super.init(pointer)
-        keep(popover)
+        adopt(popover)
         if let label, !label.isEmpty {
             gtk_menu_button_set_label(menuButtonPointer(pointer), label)
         } else if let icon, !icon.isEmpty {

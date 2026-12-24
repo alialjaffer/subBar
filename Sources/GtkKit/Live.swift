@@ -72,10 +72,14 @@ private final class LiveState {
             }
         }
         guard let child else { return }
-        let box = unsafeBitCast(container, to: UnsafeMutablePointer<GtkBox>.self)
-        if let current, gtk_widget_get_parent(current.pointer) == container {
-            gtk_box_remove(box, current.pointer)
+        let box = UnsafeMutableRawPointer(container).assumingMemoryBound(to: GtkBox.self)
+        if let current {
+            disownChild(current.pointer, from: container)
+            if gtk_widget_get_parent(current.pointer) == container {
+                gtk_box_remove(box, current.pointer)
+            }
         }
+        adoptChild(child, into: container)
         current = child
         gtk_box_append(box, child.pointer)
     }
@@ -86,6 +90,9 @@ private final class LiveState {
         if sourceID != 0 {
             g_source_remove(sourceID)
             sourceID = 0
+        }
+        if let current {
+            disownChild(current.pointer, from: container)
         }
         current = nil
     }
