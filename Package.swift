@@ -7,6 +7,7 @@ let products: [Product] = [
     .library(name: "SubbarTray", targets: ["SubbarTray"]),
     .library(name: "GtkKit", targets: ["GtkKit"]),
     .executable(name: "GtkGallery", targets: ["GtkGallery"]),
+    .executable(name: "linux-preview", targets: ["LinuxPreview"]),
     .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
 ]
 let coreDependencies: [Target.Dependency] = ["CLibSecret"]
@@ -30,7 +31,14 @@ let platformTargets: [Target] = [
         providers: [.apt(["libgtk-4-dev"]), .yum(["gtk4-devel"])]),
     .target(name: "GtkKit", dependencies: ["CGtk"]),
     .executableTarget(name: "GtkGallery", dependencies: ["GtkKit"]),
-    .testTarget(name: "GtkKitTests", dependencies: ["GtkKit"])
+    .testTarget(name: "GtkKitTests", dependencies: ["GtkKit"]),
+    .systemLibrary(
+        name: "CFontconfig", pkgConfig: "fontconfig",
+        providers: [.apt(["libfontconfig-dev"]), .yum(["fontconfig-devel"])]),
+    .target(name: "SubbarLinuxUI", dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
+    .executableTarget(
+        name: "LinuxPreview",
+        dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"])
 ]
 #else
 let products: [Product] = [
