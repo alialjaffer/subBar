@@ -1,8 +1,6 @@
 import Foundation
 
 public actor IconCache {
-    private static let concurrentDownloads = 6
-
     private let folder: URL
     private let catalog: any AppCatalog
 
@@ -43,21 +41,13 @@ public actor IconCache {
 
     private func fetchArtwork(for listings: [AppListing]) async -> [Int: Data] {
         let catalog = catalog
-        return await withTaskGroup(of: (Int, Data?).self) { group in
-            var remaining = listings.makeIterator()
-            func startNext() {
-                guard let listing = remaining.next() else { return }
-                group.addTask { (listing.id, try? await catalog.artwork(at: listing.artwork)) }
-            }
-            for _ in 0..<Self.concurrentDownloads { startNext() }
-
-            var icons: [Int: Data] = [:]
-            for await (id, data) in group {
-                icons[id] = data
-                startNext()
-            }
-            return icons
+        var icons: [Int: Data] = [:]
+        await listings.forEachResult(limit: HTTPClient.connectionsPerHost) { listing in
+            (listing.id, try? await catalog.artwork(at: listing.artwork))
+        } handle: { id, data in
+            icons[id] = data
         }
+        return icons
     }
 
     private func file(for id: Int) -> URL {

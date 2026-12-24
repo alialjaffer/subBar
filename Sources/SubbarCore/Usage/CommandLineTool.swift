@@ -20,6 +20,22 @@ struct CommandLineTool: Sendable {
     static let standardFolders = systemFolders + ["~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin"]
     private static let timeLimit: TimeInterval = 45
 
+    private static let knownCommands = Locked<Set<Version>>([])
+
+    private struct Version: Hashable {
+        let path: String
+        let modified: Date
+        let command: String
+
+        init?(executable: String, command: String) {
+            path = URL(filePath: executable).resolvingSymlinksInPath().path
+            self.command = command
+            let attributes = try? FileManager.default.attributesOfItem(atPath: path)
+            guard let modified = attributes?[.modificationDate] as? Date else { return nil }
+            self.modified = modified
+        }
+    }
+
     private let executable: String
 
     init?(at location: String) {
@@ -42,21 +58,24 @@ struct CommandLineTool: Sendable {
         try await inBackground {
             let output = Pipe()
             let process = makeProcess(arguments, environment, input: FileHandle.nullDevice, output: output)
-            return try withTimeLimit(timeLimit, on: process) {
-                let data = output.fileHandleForReading.readDataToEndOfFile()
-                process.waitUntilExit()
-                return Result(status: process.terminationStatus, output: data)
-            }
+            let running = try RunningProcess(process, output: output, timeLimit: timeLimit)
+            defer { running.stop() }
+            let data = try running.readToEnd()
+            return Result(status: try running.waitForExit(), output: data)
         }
     }
 
     func hasCommand(_ name: String, environment: [String: String] = [:]) async throws -> Bool {
+        let version = Version(executable: executable, command: name)
+        if let version, Self.knownCommands.withLock({ $0.contains(version) }) { return true }
         let help = try await run(["--help"], environment: environment)
-        return String(decoding: help.output, as: UTF8.self)
+        let isFound = String(decoding: help.output, as: UTF8.self)
             .split(whereSeparator: \.isNewline)
             .contains { line in
                 line.first?.isWhitespace == true && line.split(whereSeparator: \.isWhitespace).first == name[...]
             }
+        if isFound, let version { Self.knownCommands.withLock { _ = $0.insert(version) } }
+        return isFound
     }
 
     func converse(
@@ -68,27 +87,25 @@ struct CommandLineTool: Sendable {
             let writer = input.fileHandleForWriting
             ProcessSignals.ignoreBrokenPipes(on: writer)
             let process = makeProcess(arguments, [:], input: input, output: output)
-            try withTimeLimit(Self.timeLimit, on: process) {
-                defer {
-                    try? writer.close()
-                    process.terminate()
-                    process.waitUntilExit()
-                }
-                func send(_ messages: [Data]) throws {
-                    for message in messages { try writer.write(contentsOf: message + Data("\n".utf8)) }
-                }
-                try send(opening)
-                var buffer = Data()
-                while case let chunk = output.fileHandleForReading.availableData, !chunk.isEmpty {
-                    buffer.append(chunk)
-                    while let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {
-                        let line = Data(buffer[..<end])
-                        buffer = Data(buffer[buffer.index(after: end)...])
-                        switch onLine(line) {
-                        case .wait: continue
-                        case .send(let messages): try send(messages)
-                        case .finish: return
-                        }
+            let running = try RunningProcess(process, output: output, timeLimit: Self.timeLimit)
+            defer {
+                try? writer.close()
+                running.stop()
+            }
+            func send(_ messages: [Data]) {
+                for message in messages { try? writer.write(contentsOf: message + Data("\n".utf8)) }
+            }
+            send(opening)
+            var buffer = Data()
+            while let chunk = try running.nextChunk() {
+                buffer.append(chunk)
+                while let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {
+                    let line = Data(buffer[..<end])
+                    buffer = Data(buffer[buffer.index(after: end)...])
+                    switch onLine(line) {
+                    case .wait: continue
+                    case .send(let messages): send(messages)
+                    case .finish: return
                     }
                 }
             }
@@ -101,17 +118,6 @@ struct CommandLineTool: Sendable {
                 continuation.resume(with: Swift.Result(catching: work))
             }
         }
-    }
-
-    private func withTimeLimit<Value>(
-        _ limit: TimeInterval, on process: Process, _ work: () throws -> Value
-    ) throws -> Value {
-        try ProcessSignals.withDefaultMask { try process.run() }
-        let pid = process.processIdentifier
-        let timeout = DispatchWorkItem { kill(pid, SIGTERM) }
-        DispatchQueue.global().asyncAfter(deadline: .now() + limit, execute: timeout)
-        defer { timeout.cancel() }
-        return try work()
     }
 
     private func makeProcess(

@@ -25,15 +25,18 @@ public final class UpdateModel {
     public func start() {
         guard canUpdate else { return }
         Task { [weak self] in
-            while self != nil {
-                await self?.check(isQuiet: true)
-                try? await Task.sleep(for: Self.checkInterval)
+            var failures = 0
+            while let succeeded = await self?.check(isQuiet: true) {
+                failures = succeeded ? 0 : failures + 1
+                let pause = succeeded ? Self.checkInterval : RetryPolicy.background.delay(after: failures)
+                try? await Task.sleep(for: pause)
             }
         }
     }
 
-    func check(isQuiet: Bool = false) async {
-        guard let checkout, activity == .none else { return }
+    @discardableResult
+    func check(isQuiet: Bool = false) async -> Bool {
+        guard let checkout, activity == .none else { return true }
         activity = .checking
         message = nil
         defer { activity = .none }
@@ -41,8 +44,10 @@ public final class UpdateModel {
             let status = try await checkout.status()
             changes = if case .available(let changes) = status { changes } else { [] }
             message = isQuiet ? nil : Self.message(for: status)
+            return true
         } catch {
             if !isQuiet { message = error.localizedDescription }
+            return false
         }
     }
 

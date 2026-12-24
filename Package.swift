@@ -29,6 +29,7 @@ let platformTargets: [Target] = [
         dependencies: ["SubbarWidgetUI"],
         linkerSettings: [.unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain"])]),
     .executableTarget(name: "MakeIcon"),
+    .testTarget(name: "SubbarUITests", dependencies: ["SubbarUI"]),
 ]
 #endif
 

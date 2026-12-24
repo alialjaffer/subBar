@@ -5,8 +5,8 @@ import SwiftUI
 struct OverviewView: View {
     let store: SubscriptionStore
     let model: OverviewModel
-    let navigate: (PanelView.Screen) -> Void
-    let onToggle: (PanelView.SidePanel) -> Void
+    let navigate: (PanelModel.Screen) -> Void
+    let onToggle: (PanelModel.SidePanel) -> Void
 
     @Environment(CurrencyModel.self) private var currency
     @Environment(UpdateModel.self) private var updates
@@ -76,7 +76,7 @@ struct OverviewView: View {
                 MoveConfirmation(
                     move: move,
                     onConfirm: {
-                        store.save(move.result)
+                        store.save(move.result, editedFrom: move.subscription)
                         model.finishMove()
                     },
                     onCancel: { model.finishMove() })

@@ -55,6 +55,7 @@ struct UpdateSection: View {
                 Text("Update and restart").frame(maxWidth: .infinity)
             }
             .buttonStyle(PrimaryButtonStyle())
+            .disabled(model.activity != .none)
         } else if model.canUpdate {
             Button(model.activity == .checking ? "Checking…" : "Check for updates") { Task { await model.check() } }
                 .buttonStyle(PillButtonStyle())

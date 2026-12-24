@@ -1,12 +1,18 @@
 import Foundation
 
 public struct ExchangeRates: Codable, Equatable, Sendable {
+    private static let lifetime: TimeInterval = 24 * 60 * 60
+
     public let fetchedAt: Date
     let perDollar: [String: Decimal]
 
     public init(fetchedAt: Date, perDollar: [String: Decimal]) {
         self.fetchedAt = fetchedAt
         self.perDollar = perDollar.merging(["USD": 1]) { rate, _ in rate }
+    }
+
+    public func isFresh(at now: Date) -> Bool {
+        (0..<Self.lifetime).contains(now.timeIntervalSince(fetchedAt))
     }
 
     func convert(_ amount: Decimal, from source: String, to target: String) -> Decimal? {

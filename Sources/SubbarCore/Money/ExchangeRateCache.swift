@@ -10,16 +10,20 @@ public protocol ExchangeRateSource: Sendable {
 public struct FrankfurterClient: ExchangeRateSource {
     private static let endpoint = URL(string: "https://api.frankfurter.dev/v2/rates?base=USD")!
 
-    private let session: URLSession
+    private let http: HTTPClient
 
-    public init(session: URLSession = .shared) {
-        self.session = session
+    public init() {
+        self.init(http: .shared)
+    }
+
+    init(http: HTTPClient) {
+        self.http = http
     }
 
     public func ratesPerDollar() async throws -> [String: Decimal] {
-        let (data, response) = try await session.data(from: Self.endpoint)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return try Self.rates(from: data)
+        let response = try await http.get(Self.endpoint)
+        guard response.status == 200 else { throw URLError(.badServerResponse) }
+        return try Self.rates(from: response.data)
     }
 
     static func rates(from data: Data) throws -> [String: Decimal] {
@@ -34,11 +38,10 @@ public struct FrankfurterClient: ExchangeRateSource {
 }
 
 public actor ExchangeRateCache {
-    private static let lifetime: TimeInterval = 24 * 60 * 60
-
     private let file: URL
     private let source: any ExchangeRateSource
     private var loaded: ExchangeRates?
+    private var fetching: Task<[String: Decimal], Never>?
 
     public init(
         file: URL = .subbarSupport.appending(path: "exchange-rates.json"),
@@ -51,12 +54,21 @@ public actor ExchangeRateCache {
     public func rates(now: Date = .now) async -> ExchangeRates? {
         let saved = loaded ?? readFile()
         loaded = saved
-        if let saved, now.timeIntervalSince(saved.fetchedAt) < Self.lifetime { return saved }
-        guard let latest = try? await source.ratesPerDollar(), !latest.isEmpty else { return saved }
+        if let saved, saved.isFresh(at: now) { return saved }
+        let latest = await latestRates()
+        guard !latest.isEmpty else { return saved }
         let rates = ExchangeRates(fetchedAt: now, perDollar: latest)
         loaded = rates
         writeFile(rates)
         return rates
+    }
+
+    private func latestRates() async -> [String: Decimal] {
+        if let fetching { return await fetching.value }
+        let task = Task { [source] in (try? await source.ratesPerDollar()) ?? [:] }
+        fetching = task
+        defer { fetching = nil }
+        return await task.value
     }
 
     private func readFile() -> ExchangeRates? {

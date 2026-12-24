@@ -27,21 +27,13 @@ public struct AppFinder: Sendable {
 
     private func search(_ names: ArraySlice<String>) async -> [String: AppListing] {
         let catalog = catalog
-        return await withTaskGroup(of: (String, AppListing?).self) { group in
-            var remaining = names.makeIterator()
-            func startNext() {
-                guard let name = remaining.next() else { return }
-                group.addTask { (name, try? await catalog.search(forPlan: name).bestMatch(for: name)) }
-            }
-            for _ in 0..<Self.concurrentSearches { startNext() }
-
-            var found: [String: AppListing] = [:]
-            for await (name, listing) in group {
-                found[name] = listing
-                startNext()
-            }
-            return found
+        var found: [String: AppListing] = [:]
+        await names.forEachResult(limit: Self.concurrentSearches) { name in
+            (name, try? await catalog.search(forPlan: name).bestMatch(for: name))
+        } handle: { name, listing in
+            found[name] = listing
         }
+        return found
     }
 }
 

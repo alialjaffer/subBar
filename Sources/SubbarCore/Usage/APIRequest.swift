@@ -1,20 +1,15 @@
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 struct APIRequest: Sendable {
     let provider: UsageProvider
     let key: String
-    var session = URLSession(configuration: .ephemeral)
+    var http = HTTPClient.secret
 
     func get(_ url: URL) async throws -> Data {
-        var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await session.data(for: request)
-        switch (response as? HTTPURLResponse)?.statusCode {
-        case 200: return data
+        let response = try await http.get(
+            url, headers: ["Authorization": "Bearer \(key)", "Accept": "application/json"])
+        switch response.status {
+        case 200: return response.data
         case 401: throw UsageError.keyRejected(provider)
         case 403: throw UsageError.noAllowance(provider)
         default: throw UsageError.unavailable

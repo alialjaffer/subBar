@@ -2,28 +2,11 @@ import SubbarCore
 import SwiftUI
 
 public struct PanelView: View {
-    enum Screen: Equatable {
-        case overview
-        case adding(CalendarDay)
-        case editor(Subscription)
-        case all
-        case statistics
-    }
-
-    enum SidePanel {
-        case themes, settings
-    }
-
-    @State private var overview: OverviewModel
-    @State private var screen = Screen.overview
-    @State private var sidePanel: SidePanel?
-    @State private var hasUnsavedSubscription = false
-    @State private var overviewHeight: CGFloat = 0
+    @State private var panel: PanelModel
     private let store: SubscriptionStore
     private let icons: IconLibrary
     private let usage: UsageMonitor
     private let currency: CurrencyModel
-    private let themes: ThemeModel
     private let updates: UpdateModel
 
     public init(
@@ -39,13 +22,12 @@ public struct PanelView: View {
         self.icons = icons
         self.usage = usage
         self.currency = currency
-        self.themes = themes
         self.updates = updates
-        _overview = State(initialValue: OverviewModel(today: today))
+        _panel = State(initialValue: PanelModel(overview: OverviewModel(today: today), themes: themes))
     }
 
     public var body: some View {
-        FittedHeight(minimum: screen == .overview ? 0 : overviewHeight, maximum: maximumHeight) {
+        FittedHeight(minimum: panel.minimumHeight, maximum: maximumHeight) {
             VStack(spacing: 0) {
                 if let message = store.errorMessage {
                     ErrorBanner(message: message) { store.errorMessage = nil }
@@ -54,22 +36,20 @@ public struct PanelView: View {
             }
         }
         .frame(width: Metrics.panelSize.width)
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
-            if screen == .overview { overviewHeight = height }
-        }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height, action: panel.heightChanged)
         .overlay {
-            if closesOnOutsideClick {
-                Color.clear.contentShape(.rect).onTapGesture(perform: closeSidePanel)
+            if panel.closesOnOutsideClick {
+                Color.clear.contentShape(.rect).onTapGesture(perform: panel.closeSidePanel)
             }
         }
         .padding(.leading, sidePanelWidth)
         .overlay(alignment: .leading) { sidePanelContent }
         .background(PinnedWindow(restingWidth: Metrics.panelSize.width))
-        .onSwipe(perform: swiped)
-        .onExitCommand { if closesOnOutsideClick { closeSidePanel() } }
+        .onSwipe(perform: panel.swiped)
+        .onExitCommand { if panel.closesOnOutsideClick { panel.closeSidePanel() } }
         .modifier(ThemedSurface(theme: themes.current, appearance: themes.forcedAppearance))
         .environment(themes)
-        .animation(Motion.quick, value: screen)
+        .animation(Motion.quick, value: panel.screen)
         .animation(Motion.quick, value: sidePanelWidth)
         .animation(.easeOut(duration: 0.15), value: themes.current?.id)
         .environment(icons)
@@ -79,20 +59,25 @@ public struct PanelView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             Task { await usage.refresh(store.usageAccounts) }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+            panel.windowLostFocus()
+        }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .receive(on: DispatchQueue.main)
         ) { _ in
-            overview.dayChanged(to: CalendarDay(.now))
+            panel.overview.dayChanged(to: CalendarDay(.now))
         }
     }
+
+    private var themes: ThemeModel { panel.themes }
 
     private var maximumHeight: CGFloat {
         Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
     }
 
     private var sidePanelWidth: CGFloat {
-        switch sidePanel {
+        switch panel.sidePanel {
         case nil: 0
         case .settings: SettingsPanel.width
         case .themes: themes.draft == nil ? ThemeSidebar.width : ThemeEditor.width
@@ -101,13 +86,13 @@ public struct PanelView: View {
 
     @ViewBuilder
     private var sidePanelContent: some View {
-        switch sidePanel {
+        switch panel.sidePanel {
         case nil: EmptyView()
         case .settings:
             SettingsPanel(
                 transfer: SubscriptionTransfer(
                     store: store, currency: currency, finder: AppFinder(catalog: icons.catalog)),
-                onClose: closeSidePanel)
+                onClose: panel.closeSidePanel)
                 .background { SidePanelBackground() }
                 .transition(.move(edge: .leading))
         case .themes:
@@ -115,7 +100,7 @@ public struct PanelView: View {
                 if let draft = themes.draft {
                     ThemeEditor(model: themes, draft: Binding { themes.draft ?? draft } set: { themes.draft = $0 })
                 } else {
-                    ThemeSidebar(onClose: closeSidePanel)
+                    ThemeSidebar(onClose: panel.closeSidePanel)
                 }
             }
             .background { SidePanelBackground() }
@@ -123,41 +108,13 @@ public struct PanelView: View {
         }
     }
 
-    private var closesOnOutsideClick: Bool {
-        sidePanel != nil && !themes.hasUnsavedEdits
-    }
-
-    private func closeSidePanel() {
-        themes.cancelEditing()
-        sidePanel = nil
-    }
-
-    private func toggle(_ panel: SidePanel) {
-        let isOpen = sidePanel == panel
-        closeSidePanel()
-        if !isOpen { sidePanel = panel }
-    }
-
-    private func swiped(_ direction: SwipeTracker.Direction) {
-        switch (sidePanel, screen) {
-        case (.themes, _), (.settings, _):
-            if direction == .left, closesOnOutsideClick { closeSidePanel() }
-        case (nil, .overview):
-            overview.show(overview.month.adding(months: direction == .left ? 1 : -1))
-        case (nil, .all), (nil, .statistics):
-            if direction == .right { screen = .overview }
-        case (nil, .adding), (nil, .editor):
-            if direction == .right, !hasUnsavedSubscription { screen = .overview }
-        }
-    }
-
     @ViewBuilder
     private var content: some View {
-        switch screen {
+        switch panel.screen {
         case .overview:
             OverviewView(
-                store: store, model: overview, navigate: { screen = $0 },
-                onToggle: toggle)
+                store: store, model: panel.overview, navigate: { panel.screen = $0 },
+                onToggle: panel.toggle)
                 .transition(.opacity)
         case .adding(let day):
             editor(for: nil, on: day)
@@ -166,17 +123,17 @@ public struct PanelView: View {
         case .all:
             AllSubscriptionsView(
                 subscriptions: store.subscriptions,
-                today: overview.today,
-                onEdit: { screen = .editor($0) },
-                onAdd: { screen = .adding(overview.today) },
-                onClose: { screen = .overview })
+                today: panel.overview.today,
+                onEdit: { panel.screen = .editor($0) },
+                onAdd: { panel.screen = .adding(panel.overview.today) },
+                onClose: { panel.screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         case .statistics:
             StatisticsView(
                 subscriptions: store.subscriptions,
-                today: overview.today,
-                onEdit: { screen = .editor($0) },
-                onClose: { screen = .overview })
+                today: panel.overview.today,
+                onEdit: { panel.screen = .editor($0) },
+                onClose: { panel.screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         }
     }
@@ -186,16 +143,16 @@ public struct PanelView: View {
             subscription: subscription,
             day: day,
             mainCurrency: currency.main,
-            onChange: { hasUnsavedSubscription = $0 },
+            onChange: { panel.hasUnsavedSubscription = $0 },
             onSave: { saved, apiKey in
-                store.save(saved, apiKey: apiKey)
-                screen = .overview
+                store.save(saved, apiKey: apiKey, editedFrom: subscription)
+                panel.screen = .overview
                 if let account = saved.usageAccount {
                     Task { await usage.refresh([account], force: true) }
                 }
             },
-            onDelete: { store.delete($0); screen = .overview },
-            onClose: { screen = .overview })
+            onDelete: { store.delete($0); panel.screen = .overview },
+            onClose: { panel.screen = .overview })
             .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 }
