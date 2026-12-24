@@ -45,18 +45,13 @@ package struct MeterView: View {
                     .foregroundStyle(meter.remainingPercent <= 10 ? palette.critical : palette.text)
             }
             MeterBar(fraction: meter.remainingPercent / 100, tint: tint)
-            Text(resetCaption).themedText(size: 9).foregroundStyle(palette.mutedText)
+            Text(ResetCaption.text(resetsAt: meter.resetsAt, now: now))
+                .themedText(size: 9)
+                .foregroundStyle(palette.mutedText)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity)
         .help(meter.resetsAt.map { "Resets \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "")
-    }
-
-    private var resetCaption: String {
-        guard let resetsAt = meter.resetsAt else { return " " }
-        let timeLeft = Duration.seconds(max(60, resetsAt.timeIntervalSince(now))).formatted(
-            .units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 1))
-        return "Resets in \(timeLeft)"
     }
 
     private var tint: Color {

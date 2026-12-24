@@ -16,8 +16,8 @@ func monthBalanceView(context: AppContext, model: OverviewModel) -> Widget {
             let balance = MonthBalance(charges, in: model.month, today: model.today, using: context.currency.converter)
             let format = context.currency.format
             let currency = context.currency.main
-            amount.setText(MonthBalanceCaption.amount(balance) { format.string($0, in: currency) })
-            caption.setText(MonthBalanceCaption.text(balance) { format.string($0, in: currency) })
+            amount.setText(MonthBalanceCaption.title(balance, format: format, currency: currency))
+            caption.setText(MonthBalanceCaption.caption(balance, format: format, currency: currency))
             amount.cssClass("title-34", balance.isFullyPaid)
             amount.cssClass("title-42", !balance.isFullyPaid)
         }

@@ -12,7 +12,7 @@ func meterBox(_ meter: UsageMeter, palette: LinuxPalette?) -> Widget {
         Label(meter.window.label).css("text-10-5", "secondary").xalign(0).hexpand(),
         Label(percent).css(classes: isLow ? ["figure-10-5", "critical-text"] : ["figure-10-5"]),
     ])
-    let caption = Label(resetCaption(meter.resetsAt, now: .now)).css("text-9", "muted").xalign(0)
+    let caption = Label(ResetCaption.text(resetsAt: meter.resetsAt, now: .now)).css("text-9", "muted").xalign(0)
     return Box(.vertical, spacing: 3, children: [
         top,
         meterBar(fraction: fraction, tint: meterTint(meter.remainingPercent, palette: palette), palette: palette),

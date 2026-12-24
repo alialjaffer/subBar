@@ -16,19 +16,6 @@ final class OverviewLogicTests: XCTestCase {
         }
     }
 
-    func testResetCaptionWithoutDate() {
-        MainActor.assumeIsolated {
-            XCTAssertEqual(resetCaption(nil, now: .now), " ")
-        }
-    }
-
-    func testResetCaptionWithDate() {
-        MainActor.assumeIsolated {
-            let now = Date(timeIntervalSince1970: 0)
-            XCTAssertTrue(resetCaption(now.addingTimeInterval(7200), now: now).hasPrefix("Resets in "))
-        }
-    }
-
     func testChargeListHeightCapsAtFourRows() {
         MainActor.assumeIsolated {
             XCTAssertEqual(chargeListHeight(for: 0), 40)
