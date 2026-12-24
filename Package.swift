@@ -9,7 +9,9 @@ let coreDependencies: [Target.Dependency] = ["CLibSecret"]
 let platformTargets: [Target] = [
     .systemLibrary(
         name: "CLibSecret", pkgConfig: "libsecret-1",
-        providers: [.apt(["libsecret-1-dev"]), .yum(["libsecret-devel"])])
+        providers: [.apt(["libsecret-1-dev"]), .yum(["libsecret-devel"])]),
+    .target(name: "SubbarLinuxServices", dependencies: ["SubbarCore"]),
+    .testTarget(name: "SubbarLinuxServicesTests", dependencies: ["SubbarLinuxServices", "SubbarCore"]),
 ]
 #else
 let products: [Product] = [
