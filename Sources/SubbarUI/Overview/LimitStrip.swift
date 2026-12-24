@@ -106,7 +106,7 @@ private struct LimitRow: View {
         let center = open == nil ? CGPoint(x: slotCenter(slot), y: Self.dialSize / 2) : Self.dock
         LimitDial(
             plan: plan, report: report(for: plan), now: now, turns: open == nil || reduceMotion ? 0 : -1,
-            size: Self.dialSize) { SubscriptionIcon(plan, size: $0, isRound: true) }
+            size: Self.dialSize) { SubscriptionIcon(plan, size: $0, isRound: true, showsBadge: false) }
             .scaleEffect(isShown || reduceMotion ? 1 : 0.7)
             .position(center)
             .animation(reduceMotion ? nil : Motion.fan, value: open == nil)
