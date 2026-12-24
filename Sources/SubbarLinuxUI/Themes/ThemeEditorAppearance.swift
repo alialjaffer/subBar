@@ -21,17 +21,7 @@ func themeAppearanceSwitch(_ model: ThemeModel) -> KeyedSection<Versions> {
             model.editedAppearance = missing
         }
         .buttonRole(.pill)
+            .align(horizontal: .start)
         return [add]
-    }
-}
-
-struct Versions: Equatable {
-    let hasLight: Bool
-    let hasDark: Bool
-
-    @MainActor
-    init(_ model: ThemeModel) {
-        hasLight = model.draft?.content.light != nil
-        hasDark = model.draft?.content.dark != nil
     }
 }

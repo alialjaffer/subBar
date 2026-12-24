@@ -31,7 +31,7 @@ public final class ThemeColorRow: Box {
             Label(label).css("text-12-5").xalign(0).hexpand(),
             swatch,
         ])) { [weak self] in self?.toggle() }
-        .css("flat")
+        .css("theme-row")
         .accessibleLabel(label)
         _ = append(row)
         _ = append(drawer)

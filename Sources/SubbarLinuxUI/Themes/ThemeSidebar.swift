@@ -32,6 +32,7 @@ public final class ThemeSidebar: Box {
         .accessibleLabel("Customize theme")
         let add = Button("Add…") { ThemeFileActions.addThemes(model: model) }
             .buttonRole(.pill)
+            .hexpand()
             .tooltip("Add a theme file")
             .accessibleLabel("Add a theme file")
         let share = Button("Share…") {
@@ -39,6 +40,7 @@ public final class ThemeSidebar: Box {
             ThemeFileActions.saveAsFile(theme, model: model)
         }
         .buttonRole(.pill)
+        .hexpand()
         .tooltip("Send this theme to somebody, or save it as a file")
         .accessibleLabel("Share theme")
         let content = Box(.vertical, spacing: 10, children: [

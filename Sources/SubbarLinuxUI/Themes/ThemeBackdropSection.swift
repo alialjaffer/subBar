@@ -52,6 +52,7 @@ private func backdropDetails(
             ThemeFileActions.choosePicture(model: model, onFailure: report)
         }
         .buttonRole(.pill)
+            .align(horizontal: .start)
         return [
             choose,
             themeSliderRow(

@@ -28,14 +28,14 @@ public final class ThemeFontList: Box {
             .accessibleLabel("Search fonts")
             .onChange { [weak self] query in self?.showRows(matching: query) }
         _ = append(search)
-        _ = append(ScrollArea(rowBox).maxHeight(168))
+        _ = append(ScrollArea(rowBox).sizeRequest(height: 168))
         showRows(matching: "")
     }
 
     private func showRows(matching query: String) {
         rowBox.removeAll()
         rows = ThemeFontFamilies.filtered(families, query: query).map { name in
-            let button = Button(child: Label("").markup(ThemeFontFamilies.markup(for: name)).xalign(0).hexpand()) { [weak self] in
+            let button = Button(child: Label("").markup(ThemeFontFamilies.markup(for: name)).css("text-13").xalign(0).hexpand()) { [weak self] in
                 self?.choose(name)
             }
             .css("popover-row")
@@ -51,25 +51,5 @@ public final class ThemeFontList: Box {
         for row in rows {
             _ = row.button.cssClass("selected", enabled: row.name == name)
         }
-    }
-}
-
-enum ThemeFontFamilies {
-    static var all: [String] {
-        ThemeStyle.Fonts.builtIn + SystemFonts.installed.filter { !ThemeStyle.Fonts.builtIn.contains($0) }
-    }
-
-    static func filtered(_ families: [String], query: String) -> [String] {
-        query.isEmpty ? families : families.filter { $0.localizedCaseInsensitiveContains(query) }
-    }
-
-    static func markup(for family: String) -> String {
-        let escaped = family
-            .replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-            .replacingOccurrences(of: "\"", with: "&quot;")
-            .replacingOccurrences(of: "'", with: "&apos;")
-        return "<span font_family=\"\(escaped)\">\(escaped)</span>"
     }
 }

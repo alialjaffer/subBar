@@ -5,11 +5,6 @@ import SubbarLinuxStyle
 import SubbarState
 
 @MainActor
-final class SwatchMenuHandle {
-    var popover: Popover?
-}
-
-@MainActor
 func themeSwatch(_ theme: Theme, model: ThemeModel, appearance: Theme.Appearance) -> Button {
     let palette = LinuxPalette(theme: theme, appearance: appearance)
     let previewBox = Box(.vertical, children: [themePreviewCanvas(palette)]).css("theme-preview")

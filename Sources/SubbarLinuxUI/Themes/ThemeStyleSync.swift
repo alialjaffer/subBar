@@ -27,7 +27,7 @@ public final class ThemeStyleSync {
         }
         guard let palette, palette != applied else { return }
         applied = palette
-        Styles.load(css: SharedStyle.css(for: palette, picturePath: backdropPath(for: palette)))
+        Styles.load(css: SharedStyle.css(for: palette, picturePath: backdropPath(for: palette)) + "\n" + ThemeControlsCSS.rules)
     }
 
     private func backdropPath(for palette: LinuxPalette) -> String? {

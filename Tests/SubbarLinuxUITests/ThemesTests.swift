@@ -1,3 +1,6 @@
+import CGtk
+import Foundation
+import GtkKit
 import SubbarCore
 import XCTest
 @testable import SubbarLinuxUI
@@ -30,5 +33,18 @@ final class ThemesTests: XCTestCase {
 
     func testStockFontsComeFirst() {
         XCTAssertEqual(Array(ThemeFontFamilies.all.prefix(ThemeStyle.Fonts.builtIn.count)), ThemeStyle.Fonts.builtIn)
+    }
+
+    func testPictureIsScaledAndStoredAsJPEG() throws {
+        let source = FileManager.default.temporaryDirectory.appending(path: "picture-\(UUID().uuidString).png")
+        defer { try? FileManager.default.removeItem(at: source) }
+        let pixbuf = try XCTUnwrap(gdk_pixbuf_new(GDK_COLORSPACE_RGB, 0, 8, 2400, 1200))
+        var error: UnsafeMutablePointer<GError>? = nil
+        XCTAssertNotEqual(gdk_pixbuf_savev(pixbuf, source.path, "png", nil, nil, &error), 0)
+        let data = try XCTUnwrap(PictureImport.jpeg(from: source))
+        XCTAssertEqual(Array(data.prefix(2)), [0xFF, 0xD8])
+        let texture = try XCTUnwrap(Texture(data: data))
+        XCTAssertEqual(texture.width, 1600)
+        XCTAssertEqual(texture.height, 800)
     }
 }

@@ -50,9 +50,3 @@ enum ThemePickerDrawing {
         cr.stroke(color: .white, width: 2)
     }
 }
-
-extension RGBA {
-    func withAlpha(_ alpha: Double) -> RGBA {
-        RGBA(red: red, green: green, blue: blue, alpha: alpha)
-    }
-}
