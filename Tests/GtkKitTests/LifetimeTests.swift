@@ -44,7 +44,7 @@ final class LifetimeTests: XCTestCase {
             ensureGtk()
             let window = Window(title: "screen")
             var screen: Screen? = Screen()
-            weak var weakScreen = screen
+            weak let weakScreen = screen
             let button = screen!.increment
             window.content(screen!)
             screen = nil
@@ -61,7 +61,7 @@ final class LifetimeTests: XCTestCase {
             ensureGtk()
             let box = Box(.vertical)
             var child: Label? = Label("removed")
-            weak var weakChild = child
+            weak let weakChild = child
             box.append(child!)
             child = nil
             XCTAssertNotNil(weakChild)
@@ -112,7 +112,7 @@ final class LifetimeTests: XCTestCase {
             ensureGtk()
             let app = Application(id: "com.subbar.gtkkit.lifetime")
             var window: Window? = Window(title: "kept")
-            weak var weakWindow = window
+            weak let weakWindow = window
             app.add(window!)
             window = nil
             XCTAssertNotNil(weakWindow)
