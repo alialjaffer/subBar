@@ -12,7 +12,7 @@ struct PreviewIcon: View {
             .modifier(BadgeOverlay(text: draft.badge, iconSize: 58))
             .id(draft.appID)
             .transition(.scale(scale: 0.5).combined(with: .opacity))
-            .rotationEffect(.degrees(-6))
+            .rotationEffect(.degrees(-palette.style.iconTilt))
             .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
             .overlay(alignment: .bottomTrailing) {
                 Text(String(CalendarDay(draft.firstCharge).day))

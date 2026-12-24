@@ -24,14 +24,18 @@ struct CalendarCard: View {
                 .transition(pageTransition)
         }
         .padding(.horizontal, 14)
-        .padding(.top, palette.style.calendar == .notebook ? 20 : 12)
+        .padding(.top, hasRings ? 20 : 12)
         .padding(.bottom, 12)
         .clipped()
         .background { CardBackground() }
         .overlay(alignment: .top) {
-            if palette.style.calendar == .notebook { BindingRings().offset(y: -BindingRings.overhang) }
+            if hasRings { BindingRings().offset(y: -BindingRings.overhang) }
         }
         .animation(.spring(duration: 0.28, bounce: 0.12), value: model.month)
+    }
+
+    private var hasRings: Bool {
+        palette.style.calendar == .notebook && palette.style.rings != .none
     }
 
     private var monthBar: some View {

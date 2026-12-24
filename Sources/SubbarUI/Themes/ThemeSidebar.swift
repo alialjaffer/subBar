@@ -1,7 +1,6 @@
 import SubbarCore
 import SubbarDesign
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ThemeSidebar: View {
     static let width: CGFloat = 156
@@ -11,6 +10,7 @@ struct ThemeSidebar: View {
     @Environment(ThemeModel.self) private var model
     @AppStorage(PreferenceKey.iconsFollowTheme) private var iconsFollowTheme = false
     @Environment(\.palette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -26,7 +26,8 @@ struct ThemeSidebar: View {
                             theme: theme, isSelected: theme.id == model.selected?.id,
                             onSelect: { model.select(theme) },
                             onHover: { $0 ? model.preview(theme) : model.endPreview(of: theme) },
-                            onRemove: theme.origin == .custom ? { model.remove(theme) } : nil)
+                            onRemove: theme.origin == .custom ? { model.remove(theme) } : nil,
+                            onShowFile: { model.showInFinder(theme) })
                     }
                 }
                 .padding(1)
@@ -39,28 +40,21 @@ struct ThemeSidebar: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             ToggleRow(label: "Subscription icons follow theme", isOn: $iconsFollowTheme)
-            Button("Add theme…", action: chooseFile).buttonStyle(PillButtonStyle())
+            Button {
+                if let theme = model.selected { model.startEditing(theme, in: colorScheme == .dark ? .dark : .light) }
+            } label: {
+                Text("Customize").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            Button("Add theme…", action: model.chooseThemeFile).buttonStyle(PillButtonStyle())
         }
         .padding(14)
         .frame(width: Self.width)
-        .background(palette.card)
-        .overlay(alignment: .trailing) { palette.border.frame(width: 1) }
         .dropDestination(for: URL.self) { files, _ in
             files.forEach(model.add)
             return !files.isEmpty
         }
         .onDisappear { model.endPreview() }
-    }
-
-    private func chooseFile() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.json]
-        panel.message = "Choose a Subbar theme file"
-        NSApplication.shared.activate()
-        panel.begin { response in
-            guard response == .OK, let file = panel.url else { return }
-            model.add(from: file)
-        }
     }
 }
 
@@ -70,6 +64,7 @@ private struct ThemeSwatch: View {
     let onSelect: () -> Void
     let onHover: (Bool) -> Void
     let onRemove: (() -> Void)?
+    let onShowFile: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.palette) private var palette
@@ -91,14 +86,17 @@ private struct ThemeSwatch: View {
         .buttonStyle(.plain)
         .onHover(perform: onHover)
         .contextMenu {
-            if let onRemove { Button("Remove theme", role: .destructive, action: onRemove) }
+            if let onRemove {
+                Button("Show in Finder", action: onShowFile)
+                Button("Remove theme", role: .destructive, action: onRemove)
+            }
         }
         .accessibilityLabel(theme.name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var colors: Palette {
-        Palette(theme.colors(for: colorScheme == .dark ? .dark : .light), style: theme.style)
+        Palette(theme, colorScheme == .dark ? .dark : .light)
     }
 }
 

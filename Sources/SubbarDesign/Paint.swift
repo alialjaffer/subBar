@@ -122,8 +122,31 @@ package struct Paper: View {
 
     package var body: some View {
         palette.background.overlay {
-            if palette.isPainted {
-                GeometryReader { proxy in
+            switch palette.style.backdrop {
+            case .none: EmptyView()
+            case .gradient: LinearGradient(colors: palette.washes, startPoint: .topLeading, endPoint: .bottomTrailing)
+            case .picture: picture
+            case .paint: paint
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let picture = palette.picture {
+            GeometryReader { proxy in
+                picture
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+                    .overlay(palette.background.opacity(palette.style.pictureFade))
+            }
+        }
+    }
+
+    private var paint: some View {
+        GeometryReader { proxy in
                     ZStack {
                         wash(0, at: UnitPoint(x: 0, y: 0), reach: proxy.size.width)
                         wash(2, at: UnitPoint(x: 1, y: 0.35), reach: proxy.size.width)
@@ -133,8 +156,6 @@ package struct Paper: View {
                                 .opacity(palette.isLight ? 0.025 : 0.035)
                         }
                     }
-                }
-            }
         }
     }
 

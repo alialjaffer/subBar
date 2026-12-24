@@ -73,6 +73,44 @@ private let stockFolder = URL(filePath: #filePath)
         #expect(theme.id == "custom/evil")
     }
 
+    @Test func stylesFillInAndStayInRange() throws {
+        let theme = try library.add(from: nord(
+            replacing: "\"name\"", with: "\"style\": {\"radius\": 900, \"fonts\": {\"titles\": \"Futura\"}}, \"name\""))
+        #expect(theme.style.radius == ThemeStyle.radiusRange.upperBound)
+        #expect(theme.style.fonts.titles == "Futura")
+        #expect(theme.style.fonts.text == ThemeStyle.Fonts.system)
+        #expect(theme.style.rings == .metal)
+    }
+
+    @Test func editingAStockThemeMakesACopyAndEditingACopyKeepsIt() throws {
+        let stock = try #require(library.themes().first { $0.id == "stock/nord" })
+        var draft = ThemeDraft(editing: stock)
+        #expect(draft.content.name == "My Nord")
+        #expect(draft[.dark]?.washes?.count == 4)
+        draft[.dark]?.accent = try #require(HexColor("#123456"))
+        draft.content.picture = Data([1, 2, 3])
+        let saved = try library.save(draft)
+        #expect(try library.save(ThemeDraft(editing: stock)).id == "custom/my-nord-2")
+
+        var second = ThemeDraft(editing: saved)
+        second.content.name = "Renamed"
+        #expect(try library.save(second).id == saved.id)
+        let loaded = try #require(library.themes().first { $0.id == saved.id })
+        #expect(loaded.name == "Renamed")
+        #expect(loaded.colors(for: .dark).accent.text == "#123456")
+        #expect(loaded.content.picture == Data([1, 2, 3]))
+        second.content.name = "  "
+        #expect(throws: ThemeError.badName) { try library.save(second) }
+    }
+
+    @Test func colorsSurviveTheHueConversion() throws {
+        for text in ["#000000", "#FFFFFF", "#808080", "#FF0000", "#12AB34", "#7E3FF2", "#F4ACB7"] {
+            let color = try #require(HexColor(text))
+            let hsb = color.hsb
+            #expect(HexColor(hue: hsb.hue, saturation: hsb.saturation, brightness: hsb.brightness).text == text)
+        }
+    }
+
     @Test func mistakesAreExplained() throws {
         func error(_ file: URL) -> ThemeError? {
             do { _ = try library.add(from: file) } catch { return error as? ThemeError }
@@ -83,8 +121,8 @@ private let stockFolder = URL(filePath: #filePath)
         #expect(error(try file(#"{"name": " ", "dark": null}"#)) == .badName)
         #expect(error(try nord(replacing: "\"accent\"", with: "\"acent\"")) == .missing("light.accent"))
         #expect(error(try nord(replacing: "#2E3440", with: "blue")) == .badColor("light.text", value: "blue"))
-        #expect(error(try nord(replacing: "\"name\"", with: "\"style\": {\"corners\": \"wavy\"}, \"name\"")) == .badStyle("style.corners"))
-        #expect(error(try file(String(repeating: " ", count: 70_000))) == .tooLarge)
+        #expect(error(try nord(replacing: "\"name\"", with: "\"style\": {\"rings\": \"wavy\"}, \"name\"")) == .badStyle("style.rings"))
+        #expect(error(try file(String(repeating: " ", count: 5_000_000))) == .tooLarge)
         #expect(library.themes().allSatisfy { $0.origin == .stock })
     }
 }

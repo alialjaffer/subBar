@@ -116,11 +116,11 @@ private struct DayCell: View {
         ZStack {
             if charges.count > 1 {
                 SubscriptionIcon(charges[1].subscription, size: 27)
-                    .rotationEffect(.degrees(10))
+                    .rotationEffect(.degrees(palette.style.iconTilt * 1.6))
                     .offset(x: 4, y: -2)
             }
             SubscriptionIcon(charges[0].subscription, size: 27)
-                .rotationEffect(.degrees(-6))
+                .rotationEffect(.degrees(-palette.style.iconTilt))
                 .shadow(color: .black.opacity(0.14), radius: 3, y: 1.5)
         }
         .overlay(alignment: .bottomTrailing) { dayBadge.offset(x: 6, y: 4) }

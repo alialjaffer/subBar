@@ -1,55 +1,36 @@
 import Foundation
 
-public struct ThemeColors: Codable, Hashable, Sendable {
-    public let background: HexColor
-    public let card: HexColor
-    public let cardEdge: HexColor
-    public let border: HexColor
-    public let control: HexColor
-    public let badge: HexColor
-    public let text: HexColor
-    public let secondaryText: HexColor
-    public let mutedText: HexColor
-    public let accent: HexColor
-    public let accentText: HexColor
-    public let good: HexColor
-    public let warning: HexColor
-    public let critical: HexColor
-    public let highlight: HexColor?
-    public let highlightText: HexColor?
-    public let washes: [HexColor]?
-}
+public struct ThemeContent: Codable, Hashable, Sendable {
+    public var name: String
+    public var style: ThemeStyle
+    public var light: ThemeColors?
+    public var dark: ThemeColors?
+    public var picture: Data?
 
-public struct ThemeStyle: Codable, Hashable, Sendable {
-    public enum Corners: String, Codable, Sendable { case round, square }
-    public enum Typeface: String, Codable, Sendable { case system, serif }
-    public enum Calendar: String, Codable, Sendable { case notebook, panel }
-    public enum Backdrop: String, Codable, Sendable { case none, paint }
-
-    public static let standard = ThemeStyle()
-
-    public let corners: Corners
-    public let typeface: Typeface
-    public let calendar: Calendar
-    public let backdrop: Backdrop
-
-    init(
-        corners: Corners = .round, typeface: Typeface = .system, calendar: Calendar = .notebook,
-        backdrop: Backdrop = .none
-    ) {
-        self.corners = corners
-        self.typeface = typeface
-        self.calendar = calendar
-        self.backdrop = backdrop
+    init(data: Data) throws {
+        do {
+            self = try JSONDecoder().decode(ThemeContent.self, from: data)
+        } catch let error as DecodingError {
+            throw ThemeError(error)
+        }
+        name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name.count <= 40 else { throw ThemeError.badName }
+        guard light != nil || dark != nil else { throw ThemeError.noColors }
     }
 
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            corners: try values.decodeIfPresent(Corners.self, forKey: .corners) ?? .round,
-            typeface: try values.decodeIfPresent(Typeface.self, forKey: .typeface) ?? .system,
-            calendar: try values.decodeIfPresent(Calendar.self, forKey: .calendar) ?? .notebook,
-            backdrop: try values.decodeIfPresent(Backdrop.self, forKey: .backdrop) ?? .none)
+        name = try values.decode(String.self, forKey: .name)
+        style = try values.decodeIfPresent(ThemeStyle.self, forKey: .style) ?? ThemeStyle()
+        light = try values.decodeIfPresent(ThemeColors.self, forKey: .light)
+        dark = try values.decodeIfPresent(ThemeColors.self, forKey: .dark)
+        picture = try values.decodeIfPresent(Data.self, forKey: .picture)
+    }
+
+    func encoded() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(self)
     }
 }
 
@@ -58,63 +39,63 @@ public struct Theme: Identifiable, Hashable, Sendable {
         case stock, custom
     }
 
-    public enum Appearance: Sendable {
+    public enum Appearance: Sendable, CaseIterable {
         case light, dark
     }
 
     public let origin: Origin
-    public let name: String
-    public let style: ThemeStyle
+    public let content: ThemeContent
     let fileName: String
-    private let light: ThemeColors?
-    private let dark: ThemeColors?
 
     public var id: String { "\(origin.rawValue)/\(fileName)" }
+    public var name: String { content.name }
+    public var style: ThemeStyle { content.style }
 
     public var onlyAppearance: Appearance? {
-        if light == nil { return .dark }
-        return dark == nil ? .light : nil
+        if content.light == nil { return .dark }
+        return content.dark == nil ? .light : nil
     }
 
     public func colors(for appearance: Appearance) -> ThemeColors {
-        let preferred = appearance == .light ? light : dark
-        return (preferred ?? light ?? dark)!
+        let preferred = appearance == .light ? content.light : content.dark
+        return (preferred ?? content.light ?? content.dark)!
     }
 
     init(data: Data, origin: Origin, fileName: String? = nil) throws {
-        let file: File
-        do {
-            file = try JSONDecoder().decode(File.self, from: data)
-        } catch let error as DecodingError {
-            throw ThemeError(error)
-        }
-        let name = file.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name.count <= 40 else { throw ThemeError.badName }
-        guard file.light != nil || file.dark != nil else { throw ThemeError.noColors }
+        self.init(content: try ThemeContent(data: data), origin: origin, fileName: fileName)
+    }
+
+    init(content: ThemeContent, origin: Origin, fileName: String? = nil) {
+        self.content = content
         self.origin = origin
-        self.name = name
-        self.fileName = fileName ?? Self.slug(name)
-        style = file.style ?? .standard
-        light = file.light
-        dark = file.dark
+        self.fileName = fileName ?? Self.slug(content.name)
     }
 
-    func encoded() throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return try encoder.encode(File(name: name, style: style, light: light, dark: dark))
-    }
-
-    private static func slug(_ name: String) -> String {
+    static func slug(_ name: String) -> String {
         let words = name.lowercased().split { !$0.isLetter && !$0.isNumber }
         return words.isEmpty ? "theme" : words.joined(separator: "-")
     }
+}
 
-    private struct File: Codable {
-        let name: String
-        let style: ThemeStyle?
-        let light: ThemeColors?
-        let dark: ThemeColors?
+public struct ThemeDraft: Equatable, Sendable {
+    public var content: ThemeContent
+    let replacing: String?
+
+    public init(editing theme: Theme) {
+        content = theme.content
+        content.light = content.light?.filled
+        content.dark = content.dark?.filled
+        replacing = theme.origin == .custom ? theme.fileName : nil
+        if theme.origin == .stock { content.name = String("My \(theme.name)".prefix(40)) }
+    }
+
+    public var theme: Theme {
+        Theme(content: content, origin: .custom, fileName: replacing ?? "draft")
+    }
+
+    public subscript(appearance: Theme.Appearance) -> ThemeColors? {
+        get { appearance == .light ? content.light : content.dark }
+        set { if appearance == .light { content.light = newValue } else { content.dark = newValue } }
     }
 }
 

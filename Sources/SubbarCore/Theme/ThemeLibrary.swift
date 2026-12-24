@@ -1,7 +1,7 @@
 import Foundation
 
 public struct ThemeLibrary: Sendable {
-    private static let sizeLimit = 64 * 1024
+    private static let sizeLimit = 4 * 1024 * 1024
 
     private let stockFolder: URL
     private let customFolder: URL
@@ -18,10 +18,29 @@ public struct ThemeLibrary: Sendable {
     public func add(from file: URL) throws -> Theme {
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= Self.sizeLimit else { throw ThemeError.tooLarge }
-        let theme = try Theme(data: Data(contentsOf: file), origin: .custom)
+        return try store(Theme(data: Data(contentsOf: file), origin: .custom))
+    }
+
+    public func save(_ draft: ThemeDraft) throws -> Theme {
+        let content = try ThemeContent(data: draft.content.encoded())
+        let fileName = draft.replacing ?? unusedFileName(for: content.name)
+        return try store(Theme(content: content, origin: .custom, fileName: fileName))
+    }
+
+    public func file(of theme: Theme) -> URL? {
+        theme.origin == .custom ? location(of: theme) : nil
+    }
+
+    private func store(_ theme: Theme) throws -> Theme {
         try FileManager.default.createDirectory(at: customFolder, withIntermediateDirectories: true)
-        try theme.encoded().write(to: location(of: theme), options: .atomic)
+        try theme.content.encoded().write(to: location(of: theme), options: .atomic)
         return theme
+    }
+
+    private func unusedFileName(for name: String) -> String {
+        let base = Theme.slug(name)
+        let taken = Set(load(from: customFolder, origin: .custom).map(\.fileName))
+        return ([base] + (2...).lazy.prefix(1000).map { "\(base)-\($0)" }).first { !taken.contains($0) } ?? UUID().uuidString
     }
 
     public func remove(_ theme: Theme) throws {

@@ -34,22 +34,12 @@ struct IconButton: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(isHovered ? palette.text : palette.secondaryText)
                 .frame(width: 28, height: 28)
-                .background { chrome }
+                .background(isHovered ? palette.control : .clear, in: palette.shape(14))
                 .contentShape(.rect)
         }
         .buttonStyle(PressableStyle(scale: 0.88))
         .onHover { isHovered = $0 }
         .help(label)
         .accessibilityLabel(label)
-    }
-
-    @ViewBuilder
-    private var chrome: some View {
-        if palette.style.corners == .square {
-            palette.shape(4).fill(isHovered ? palette.control : palette.background)
-                .overlay(palette.shape(4).strokeBorder(isHovered ? palette.accent : palette.border, lineWidth: 1))
-        } else {
-            Circle().fill(isHovered ? palette.control : .clear)
-        }
     }
 }

@@ -4,20 +4,22 @@ import SwiftUI
 
 struct ThemedSurface: ViewModifier {
     let theme: Theme?
+    var appearance: Theme.Appearance?
 
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content
             .foregroundStyle(palette.text)
+            .themedText(size: 13)
             .tint(palette.accent)
             .background(Paper())
-            .background(WindowAppearance(appearance: theme?.onlyAppearance))
+            .background(WindowAppearance(appearance: appearance ?? theme?.onlyAppearance))
             .environment(\.palette, palette)
     }
 
     private var palette: Palette {
-        theme.map { Palette($0.colors(for: colorScheme == .dark ? .dark : .light), style: $0.style) } ?? .system
+        theme.map { Palette($0, appearance ?? (colorScheme == .dark ? .dark : .light)) } ?? .system
     }
 }
 

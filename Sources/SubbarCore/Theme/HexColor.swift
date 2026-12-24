@@ -5,7 +5,7 @@ public struct HexColor: Hashable, Sendable {
     public let green: UInt8
     public let blue: UInt8
 
-    init?(_ text: String) {
+    public init?(_ text: String) {
         guard text.count == 7, text.hasPrefix("#"), let value = UInt32(text.dropFirst(), radix: 16),
               text.dropFirst().allSatisfy(\.isHexDigit)
         else { return nil }
@@ -13,6 +13,35 @@ public struct HexColor: Hashable, Sendable {
         green = UInt8(value >> 8 & 0xFF)
         blue = UInt8(value & 0xFF)
     }
+
+    public init(hue: Double, saturation: Double, brightness: Double) {
+        let sector = (hue - hue.rounded(.down)) * 6
+        let chroma = brightness * saturation
+        let middle = chroma * (1 - abs(sector.truncatingRemainder(dividingBy: 2) - 1))
+        let low = brightness - chroma
+        let (r, g, b): (Double, Double, Double) = switch Int(sector) {
+        case 0: (chroma, middle, 0)
+        case 1: (middle, chroma, 0)
+        case 2: (0, chroma, middle)
+        case 3: (0, middle, chroma)
+        case 4: (middle, 0, chroma)
+        default: (chroma, 0, middle)
+        }
+        func channel(_ value: Double) -> UInt8 { UInt8(min(max((value + low) * 255, 0), 255).rounded()) }
+        red = channel(r)
+        green = channel(g)
+        blue = channel(b)
+    }
+
+    public var hsb: (hue: Double, saturation: Double, brightness: Double) {
+        let r = Double(red) / 255, g = Double(green) / 255, b = Double(blue) / 255
+        let high = max(r, g, b), range = high - min(r, g, b)
+        guard range > 0 else { return (0, 0, high) }
+        let sector: Double = high == r ? (g - b) / range : high == g ? (b - r) / range + 2 : (r - g) / range + 4
+        return ((sector / 6 + 1).truncatingRemainder(dividingBy: 1), range / high, high)
+    }
+
+    public var text: String { String(format: "#%02X%02X%02X", red, green, blue) }
 
     func contrast(with other: HexColor) -> Double {
         let levels = [luminance, other.luminance].sorted()
@@ -40,6 +69,6 @@ extension HexColor: Codable {
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        try container.encode(String(format: "#%02X%02X%02X", red, green, blue))
+        try container.encode(text)
     }
 }

@@ -24,18 +24,29 @@ private struct ThemedText: ViewModifier {
     @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
-        content.font(font).tracking(palette.isSerif && role == .title ? size * -0.02 : 0)
+        content
+            .font(role == .text ? font : font.monospacedDigit())
+            .tracking(role == .title && family == "Fraunces" ? size * -0.02 : 0)
+    }
+
+    private var family: String {
+        switch role {
+        case .text: palette.style.fonts.text
+        case .title: palette.style.fonts.titles
+        case .figure: palette.style.fonts.numbers
+        }
     }
 
     private var font: Font {
-        guard palette.isSerif else {
-            let font = Font.system(size: size, weight: weight)
-            return role == .text ? font : font.monospacedDigit()
-        }
-        return switch role {
-        case .text: Typeface.text(size * 1.05, weight: weight)
-        case .title: Typeface.display(size * 1.12, weight: weight)
-        case .figure: Typeface.figure(size * 0.93, weight: weight == .semibold ? .medium : weight)
+        Typeface.font(family, size: size * palette.style.textScale * opticalScale, weight: weight, isTitle: role == .title)
+    }
+
+    private var opticalScale: CGFloat {
+        switch family {
+        case "Fraunces": 1.12
+        case "Karla": 1.05
+        case "Spline Sans Mono", "Monospaced": 0.93
+        default: 1
         }
     }
 }

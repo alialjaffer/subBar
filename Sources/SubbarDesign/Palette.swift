@@ -16,13 +16,15 @@ package struct Palette {
     package let good: Color
     package let warning: Color
     package let critical: Color
-    package var style = ThemeStyle.standard
+    package var style = ThemeStyle()
     package var highlight: Color
     package var highlightText: Color
     package var washes: [Color] = []
     package var shadow = Color.black
     package var isLight = false
     package var iconTint: IconTint?
+    package var ringColor: Color?
+    package var picture: Image?
 
     package static let system = Palette(
         background: Color(nsColor: .windowBackgroundColor), card: Color(nsColor: .controlBackgroundColor),
@@ -48,12 +50,33 @@ extension Palette {
             highlightText: Color(colors.highlightText ?? colors.accentText),
             washes: (colors.washes ?? [colors.accent]).map(Color.init),
             shadow: isLight ? Color(colors.text) : .black, isLight: isLight,
-            iconTint: IconTint(shadow: colors.control, highlight: colors.accent))
+            iconTint: IconTint(shadow: colors.control, highlight: colors.accent),
+            ringColor: colors.rings.map(Color.init))
+    }
+}
+
+extension Palette {
+    @MainActor
+    package init(_ theme: Theme, _ appearance: Theme.Appearance) {
+        self.init(theme.colors(for: appearance), style: theme.style)
+        if theme.style.backdrop == .picture { picture = theme.content.picture.flatMap(PictureCache.image).map(Image.init(nsImage:)) }
+    }
+}
+
+@MainActor
+private enum PictureCache {
+    private static var latest: (data: Data, image: NSImage)?
+
+    static func image(_ data: Data) -> NSImage? {
+        if let latest, latest.data == data { return latest.image }
+        guard let image = NSImage(data: data) else { return nil }
+        latest = (data, image)
+        return image
     }
 }
 
 extension Color {
-    fileprivate init(_ hex: HexColor) {
+    package init(_ hex: HexColor) {
         self.init(
             red: Double(hex.red) / 255, green: Double(hex.green) / 255, blue: Double(hex.blue) / 255)
     }
@@ -61,16 +84,15 @@ extension Color {
 
 extension Palette {
     package func corner(_ radius: CGFloat) -> CGFloat {
-        style.corners == .square ? min(radius, 2) : radius
+        radius >= 100 ? (style.radius < 4 ? style.radius : radius) : radius * style.radius / 18
     }
 
     package func shape(_ radius: CGFloat) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: corner(radius), style: .continuous)
     }
 
-    package var button: RoundedRectangle { shape(style.typeface == .serif ? 100 : 8) }
+    package var button: RoundedRectangle { shape(style.buttons == .pill ? 100 : 8) }
 
-    package var isSerif: Bool { style.typeface == .serif }
     package var isPainted: Bool { style.backdrop == .paint }
 }
 

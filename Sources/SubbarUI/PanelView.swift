@@ -51,16 +51,16 @@ public struct PanelView: View {
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
             if screen == .overview { overviewHeight = height }
         }
-        .padding(.leading, showsThemes ? ThemeSidebar.width : 0)
+        .padding(.leading, sidebarWidth)
         .overlay(alignment: .leading) {
             if showsThemes {
-                ThemeSidebar { showsThemes = false }.transition(.move(edge: .leading))
+                sidebar.transition(.move(edge: .leading))
             }
         }
-        .modifier(ThemedSurface(theme: themes.current))
+        .modifier(ThemedSurface(theme: themes.current, appearance: themes.forcedAppearance))
         .environment(themes)
         .animation(Motion.quick, value: screen)
-        .animation(Motion.quick, value: showsThemes)
+        .animation(Motion.quick, value: sidebarWidth)
         .animation(.easeOut(duration: 0.15), value: themes.current?.id)
         .environment(icons)
         .environment(usage)
@@ -78,6 +78,22 @@ public struct PanelView: View {
 
     private var maximumHeight: CGFloat {
         Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
+    }
+
+    private var sidebarWidth: CGFloat {
+        guard showsThemes else { return 0 }
+        return themes.draft == nil ? ThemeSidebar.width : ThemeEditor.width
+    }
+
+    private var sidebar: some View {
+        Group {
+            if let draft = themes.draft {
+                ThemeEditor(model: themes, draft: Binding { themes.draft ?? draft } set: { themes.draft = $0 })
+            } else {
+                ThemeSidebar { showsThemes = false }
+            }
+        }
+        .background { SidebarBackground() }
     }
 
     @ViewBuilder
@@ -121,5 +137,13 @@ public struct PanelView: View {
             onDelete: { store.delete($0); screen = .overview },
             onClose: { screen = .overview })
             .transition(.move(edge: .trailing).combined(with: .opacity))
+    }
+}
+
+private struct SidebarBackground: View {
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        palette.card.overlay(alignment: .trailing) { palette.border.frame(width: 1) }
     }
 }

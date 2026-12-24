@@ -12,11 +12,12 @@ struct BindingRings: View {
 
     var body: some View {
         Canvas { context, size in
-            let count = palette.isPainted ? 9 : 11
+            let isBrush = palette.style.rings == .brush
+            let count = isBrush ? 9 : 11
             let spacing = (size.width - Self.sideMargin * 2) / CGFloat(count - 1)
             for index in 0..<count {
                 let x = Self.sideMargin + spacing * CGFloat(index)
-                if palette.isPainted {
+                if isBrush {
                     drawPaintedRing(at: x, index: index, in: context)
                 } else {
                     drawWireRing(at: x, in: context)
@@ -68,6 +69,11 @@ struct BindingRings: View {
                         .init(color: .black.opacity(0.5), location: 1),
                     ]),
                     startPoint: CGPoint(x: 0, y: wire.minY), endPoint: CGPoint(x: 0, y: wire.maxY)))
+            if let tint = palette.ringColor {
+                var colored = context
+                colored.blendMode = .color
+                colored.fill(shape, with: .color(tint))
+            }
         }
     }
 
@@ -82,7 +88,7 @@ struct BindingRings: View {
         var ink = context
         ink.translateBy(x: x + 2.3, y: 1)
         ink.rotate(by: .degrees(90 + Double.random(in: -3.5...3.5, using: &random)))
-        ink.fill(stroke.path(in: bounds), with: .color(palette.isLight ? palette.text : palette.highlight))
+        ink.fill(stroke.path(in: bounds), with: .color(palette.ringColor ?? (palette.isLight ? palette.text : palette.highlight)))
         ink.clip(to: stroke.path(in: bounds))
         ink.stroke(
             stroke.bristles(in: bounds), with: .color(palette.background.opacity(palette.isLight ? 0.32 : 0.25)),

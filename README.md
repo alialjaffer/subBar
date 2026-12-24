@@ -38,7 +38,9 @@ To connect Claude, Subbar adds a `statusLine` entry to the `settings.json` file 
 
 Subbar has a painted theme of its own, with a day and a night version. It also has a paper notebook, and five more that use the colors of [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Solarized](https://github.com/altercation/solarized).
 
-A theme is a JSON file of hex codes. Click the palette at the top of the panel to open the list, and point at a theme to try it on. To make your own, copy a file from `Resources/Themes`, change its name and colors, and click **Add theme…** in the list. It can have a `light` section or a `dark` section, or both. Right-click a theme that you added to remove it.
+Click the palette at the top of the panel to open the list, and point at a theme to try it on. Click **Customize** to change it. You can set every color, use any font on your Mac, change the shapes and the binding rings, and put a gradient, paint or your own picture behind the panel. The panel shows each change while you work, and tells you if text becomes hard to read.
+
+Your themes are saved as JSON files. To share one, right-click it and choose **Show in Finder**. To use a theme from somebody else, click **Add theme…**. If it uses a font that you do not have, Subbar uses the system font instead.
 
 Turn on **Subscription icons follow theme** to redraw the app icons in the colors of the theme.
 

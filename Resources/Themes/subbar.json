@@ -1,8 +1,15 @@
 {
   "name": "Subbar",
   "style": {
-    "typeface": "serif",
+    "fonts": {
+      "titles": "Fraunces",
+      "text": "Karla",
+      "numbers": "Spline Sans Mono"
+    },
+    "radius": 18,
+    "buttons": "pill",
     "calendar": "notebook",
+    "rings": "brush",
     "backdrop": "paint"
   },
   "light": {
