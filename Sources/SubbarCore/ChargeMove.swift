@@ -16,6 +16,9 @@ public struct ChargeMove: Equatable, Sendable {
         var moved = subscription
         moved.firstCharge = newFirstCharge
         moved.endDate = subscription.lastCharge.map(shifted)
+        moved.paymentMarks = subscription.paymentMarks
+            .map { PaymentMark(day: shifted($0.day), isPaid: $0.isPaid) }
+            .sorted { $0.day < $1.day }
         return moved
     }
 

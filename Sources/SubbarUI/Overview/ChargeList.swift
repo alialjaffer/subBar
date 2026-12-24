@@ -6,6 +6,7 @@ struct ChargeList: View {
     @Bindable var model: OverviewModel
     let charges: [Charge]
     let onEdit: (Subscription) -> Void
+    let onTogglePaid: (Charge) -> Void
 
     static func compactHeight(for count: Int) -> CGFloat {
         40 + CGFloat(min(count, 4)) * 42
@@ -53,10 +54,15 @@ struct ChargeList: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(charges) { charge in
-                    SubscriptionRow(subscription: charge.subscription, detail: charge.day.relativeLabel(to: model.today))
-                        .chargeControl(charge, label: "\(charge.subscription.name), \(charge.day.longLabel)") {
-                            onEdit(charge.subscription)
-                        }
+                    let isPaid = charge.isPaid(today: model.today)
+                    SubscriptionRow(
+                        subscription: charge.subscription,
+                        detail: isPaid ? "Paid" : charge.day.relativeLabel(to: model.today), isPaid: isPaid)
+                        .chargeControl(
+                            charge,
+                            label: "\(charge.subscription.name), \(charge.day.longLabel), \(isPaid ? "paid" : "not paid")",
+                            onClick: { onTogglePaid(charge) }, onEdit: { onEdit(charge.subscription) })
+                        .help("Click to mark as \(isPaid ? "not paid" : "paid"). Right-click to edit.")
                         .scrollTransition(.interactive) { content, phase in
                             content
                                 .blur(radius: phase.isIdentity ? 0 : 5)

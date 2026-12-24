@@ -51,11 +51,13 @@ struct SubscriptionDraft {
 
     var subscription: Subscription? {
         guard let name = name.trimmed.nilIfEmpty, let price, price >= 0 else { return nil }
-        return Subscription(
+        var subscription = Subscription(
             id: id, name: name, badge: badge.trimmed.nilIfEmpty, price: price, currency: currency,
             cycle: cycle, firstCharge: CalendarDay(firstCharge),
             endDate: hasEndDate ? CalendarDay(endDate) : nil, appID: appID, usage: usage,
             toolLocation: usageAccount?.location)
+        subscription.paymentMarks = original?.paymentMarks ?? []
+        return subscription
     }
 
     var isChanged: Bool {

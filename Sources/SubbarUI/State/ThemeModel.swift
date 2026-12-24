@@ -22,7 +22,11 @@ public final class ThemeModel {
         selectedID = defaults.string(forKey: PreferenceKey.theme) ?? PreferenceDefault.theme
     }
 
+    private static let hoverPause = Duration.milliseconds(140)
+
     private var previewed: Theme?
+    @ObservationIgnored private var hovered: Theme?
+    @ObservationIgnored private var pendingPreview: Task<Void, Never>?
     var draft: ThemeDraft?
     private var originalDraft: ThemeDraft?
     var editedAppearance = Theme.Appearance.light
@@ -37,20 +41,30 @@ public final class ThemeModel {
         themes.first { $0.id == selectedID } ?? themes.first { $0.id == PreferenceDefault.theme } ?? themes.first
     }
 
-    func preview(_ theme: Theme) {
-        previewed = theme
+    func hoverChanged(over theme: Theme, isInside: Bool) {
+        guard isInside || hovered == theme else { return }
+        hovered = isInside ? theme : nil
+        pendingPreview?.cancel()
+        pendingPreview = Task { [weak self] in
+            try? await Task.sleep(for: Self.hoverPause)
+            guard !Task.isCancelled else { return }
+            self?.previewed = self?.hovered
+        }
     }
 
-    func endPreview(of theme: Theme? = nil) {
-        if theme == nil || theme == previewed { previewed = nil }
+    func endPreview() {
+        pendingPreview?.cancel()
+        hovered = nil
+        previewed = nil
     }
 
     func select(_ theme: Theme) {
+        endPreview()
         selectedID = theme.id
     }
 
     func startEditing(_ theme: Theme, in appearance: Theme.Appearance) {
-        previewed = nil
+        endPreview()
         errorMessage = nil
         editedAppearance = theme.onlyAppearance ?? appearance
         draft = ThemeDraft(editing: theme)
@@ -116,7 +130,7 @@ public final class ThemeModel {
     }
 
     private func perform(_ change: () throws -> Void) {
-        previewed = nil
+        endPreview()
         do {
             try change()
             errorMessage = nil

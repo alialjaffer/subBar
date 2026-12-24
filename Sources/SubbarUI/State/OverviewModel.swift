@@ -51,7 +51,7 @@ final class OverviewModel {
     func listedCharges(from charges: [Charge], using converter: CurrencyConverter) -> [Charge] {
         let visible = charges.filter { charge in
             if let selectedDay { return charge.day == selectedDay }
-            return month != today.calendarMonth || charge.day >= today
+            return month != today.calendarMonth || !charge.isPaid(today: today)
         }
         return visible.sorted(by: order, using: converter)
     }

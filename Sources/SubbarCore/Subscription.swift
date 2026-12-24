@@ -27,6 +27,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     public var appID: Int?
     public var usage: UsageProvider?
     public var toolLocation: String?
+    public var paymentMarks: [PaymentMark] = []
 
     public init(
         id: UUID = UUID(),
@@ -68,6 +69,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         appID = try values.decodeIfPresent(Int.self, forKey: .appID)
         usage = try values.decodeIfPresent(UsageProvider.self, forKey: .usage)
         toolLocation = try values.decodeIfPresent(String.self, forKey: .toolLocation)
+        paymentMarks = try values.decodeIfPresent([PaymentMark].self, forKey: .paymentMarks) ?? []
     }
 
     public var usageAccount: UsageAccount? {

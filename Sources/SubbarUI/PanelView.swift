@@ -58,8 +58,9 @@ public struct PanelView: View {
                 Color.clear.contentShape(.rect).onTapGesture(perform: closeSidePanel)
             }
         }
-        .padding(sidePanel == .settings ? .trailing : .leading, sidePanelWidth)
-        .overlay(alignment: sidePanel == .settings ? .trailing : .leading) { sidePanelContent }
+        .padding(.leading, sidePanelWidth)
+        .overlay(alignment: .leading) { sidePanelContent }
+        .background(PinnedWindow(restingWidth: Metrics.panelSize.width))
         .onSwipe(perform: swiped)
         .onExitCommand { if closesOnOutsideClick { closeSidePanel() } }
         .modifier(ThemedSurface(theme: themes.current, appearance: themes.forcedAppearance))
@@ -99,8 +100,8 @@ public struct PanelView: View {
         case nil: EmptyView()
         case .settings:
             SettingsPanel(onClose: closeSidePanel)
-                .background { SidePanelBackground(edge: .leading) }
-                .transition(.move(edge: .trailing))
+                .background { SidePanelBackground() }
+                .transition(.move(edge: .leading))
         case .themes:
             Group {
                 if let draft = themes.draft {
@@ -109,7 +110,7 @@ public struct PanelView: View {
                     ThemeSidebar(onClose: closeSidePanel)
                 }
             }
-            .background { SidePanelBackground(edge: .trailing) }
+            .background { SidePanelBackground() }
             .transition(.move(edge: .leading))
         }
     }
@@ -131,10 +132,8 @@ public struct PanelView: View {
 
     private func swiped(_ direction: SwipeTracker.Direction) {
         switch (sidePanel, screen) {
-        case (.themes, _):
+        case (.themes, _), (.settings, _):
             if direction == .left, closesOnOutsideClick { closeSidePanel() }
-        case (.settings, _):
-            if direction == .right { closeSidePanel() }
         case (nil, .overview):
             overview.show(overview.month.adding(months: direction == .left ? 1 : -1))
         case (nil, .all):
@@ -187,11 +186,9 @@ public struct PanelView: View {
 }
 
 private struct SidePanelBackground: View {
-    let edge: Alignment
-
     @Environment(\.palette) private var palette
 
     var body: some View {
-        palette.card.overlay(alignment: edge) { palette.border.frame(width: 1) }
+        palette.card.overlay(alignment: .trailing) { palette.border.frame(width: 1) }
     }
 }

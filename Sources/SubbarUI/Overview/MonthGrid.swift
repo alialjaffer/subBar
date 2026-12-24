@@ -8,6 +8,7 @@ struct MonthGrid: View {
     let chargesByDay: [CalendarDay: [Charge]]
     let model: OverviewModel
     let onEdit: (Subscription) -> Void
+    let onTogglePaid: (Charge) -> Void
     let onAdd: (CalendarDay) -> Void
     let onDrop: (ChargeDrag, CalendarDay) -> Bool
 
@@ -16,11 +17,13 @@ struct MonthGrid: View {
         charges: [Charge],
         firstWeekday: Int,
         onEdit: @escaping (Subscription) -> Void,
+        onTogglePaid: @escaping (Charge) -> Void,
         onAdd: @escaping (CalendarDay) -> Void,
         onDrop: @escaping (ChargeDrag, CalendarDay) -> Bool
     ) {
         self.model = model
         self.onEdit = onEdit
+        self.onTogglePaid = onTogglePaid
         self.onAdd = onAdd
         self.onDrop = onDrop
         month = model.month
@@ -38,9 +41,10 @@ struct MonthGrid: View {
                             charges: chargesByDay[day] ?? [],
                             isInMonth: day.calendarMonth == month,
                             isToday: day == model.today,
-                            isPaid: day < model.today,
+                            isPaid: (chargesByDay[day] ?? []).allSatisfy { $0.isPaid(today: model.today) },
                             isSelected: day == model.selectedDay,
                             onSelect: { select(day) },
+                            onEdit: { edit(day) },
                             onDrop: { onDrop($0, day) })
                     }
                 }
@@ -51,8 +55,19 @@ struct MonthGrid: View {
     private func select(_ day: CalendarDay) {
         switch chargesByDay[day]?.count ?? 0 {
         case 0: onAdd(day)
-        case 1: onEdit(chargesByDay[day]![0].subscription)
+        case 1:
+            onTogglePaid(chargesByDay[day]![0])
+            Haptics.tick()
         default: model.toggleSelection(of: day)
+        }
+    }
+
+    private func edit(_ day: CalendarDay) {
+        guard let charges = chargesByDay[day] else { return }
+        if charges.count == 1 {
+            onEdit(charges[0].subscription)
+        } else {
+            model.toggleSelection(of: day)
         }
     }
 }
@@ -65,6 +80,7 @@ private struct DayCell: View {
     let isPaid: Bool
     let isSelected: Bool
     let onSelect: () -> Void
+    let onEdit: () -> Void
     let onDrop: (ChargeDrag) -> Bool
 
     @State private var isHovered = false
@@ -80,14 +96,14 @@ private struct DayCell: View {
                     .help("Add a subscription on \(day.longLabel)")
             } else {
                 chargeDay
-                    .chargeControl(charges[0], label: "\(day.longLabel), \(names)", action: onSelect)
+                    .chargeControl(charges[0], label: "\(day.longLabel), \(names)\(isPaid ? ", paid" : "")", onClick: onSelect, onEdit: onEdit)
                     .onHover { isHovered = $0 }
-                    .help(names)
+                    .help(hint)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .transition(.scale(scale: 0.3).combined(with: .opacity))
             }
         }
-        .animation(Motion.pop, value: charges)
+        .animation(Motion.pop, value: charges.map(\.id))
         .frame(maxWidth: .infinity)
         .frame(height: 36)
         .background(isTargeted ? palette.border : .clear, in: palette.shape(10))
@@ -98,6 +114,11 @@ private struct DayCell: View {
             isTargeted = $0
             if $0 { Haptics.tick() }
         }
+    }
+
+    private var hint: String {
+        guard charges.count == 1 else { return names }
+        return "\(names). Click to mark as \(isPaid ? "not paid" : "paid"). Right-click to edit."
     }
 
     private var names: String {
@@ -134,6 +155,7 @@ private struct DayCell: View {
         return HStack(spacing: 2) {
             if isPaid {
                 Image(systemName: "checkmark").font(.system(size: 6.5, weight: .heavy)).foregroundStyle(palette.good)
+                    .transition(.scale(scale: 0.1).combined(with: .opacity))
             }
             Text(String(day.day)).themedText(size: 8.5, weight: .semibold)
         }
@@ -143,5 +165,6 @@ private struct DayCell: View {
             .frame(minWidth: 14, minHeight: 13)
             .background(isInverted ? palette.accent : palette.badge, in: palette.shape(100))
             .shadow(color: .black.opacity(0.16), radius: 1.5, y: 0.5)
+            .animation(Motion.pop, value: isPaid)
     }
 }

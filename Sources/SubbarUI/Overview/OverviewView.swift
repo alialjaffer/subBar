@@ -31,6 +31,7 @@ struct OverviewView: View {
             CalendarCard(
                 model: model, charges: charges,
                 onEdit: { navigate(.editor($0)) },
+                onTogglePaid: { store.togglePaid($0, today: model.today) },
                 onAdd: { navigate(.adding($0)) },
                 onDrop: { model.proposeMove(of: $0, to: $1, in: store.subscriptions) })
                 .padding(.horizontal, Metrics.margin)
@@ -46,7 +47,9 @@ struct OverviewView: View {
             } else {
                 if showsUpcoming || model.selectedDay != nil {
                     let listed = model.listedCharges(from: charges, using: currency.converter)
-                    ChargeList(model: model, charges: listed) { navigate(.editor($0)) }
+                    ChargeList(
+                        model: model, charges: listed, onEdit: { navigate(.editor($0)) },
+                        onTogglePaid: { store.togglePaid($0, today: model.today) })
                         .frame(height: showsUpcoming ? nil : ChargeList.compactHeight(for: listed.count))
                         .padding(.top, tracked.isEmpty ? 26 : 12)
                 }

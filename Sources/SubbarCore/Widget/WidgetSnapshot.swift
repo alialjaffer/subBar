@@ -41,7 +41,9 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public func nextCharges(from day: CalendarDay, limit: Int) -> [Charge] {
         var found: [Charge] = []
         for offset in 0..<12 where found.count < limit {
-            found += subscriptions.charges(in: day.calendarMonth.adding(months: offset)).filter { $0.day >= day }
+            found += subscriptions.charges(in: day.calendarMonth.adding(months: offset)).filter {
+                $0.day >= day && !$0.isPaid(today: day)
+            }
         }
         return Array(found.prefix(limit))
     }

@@ -52,6 +52,12 @@ public final class SubscriptionStore {
         }
     }
 
+    func togglePaid(_ charge: Charge, today: CalendarDay) {
+        guard var subscription = subscriptions.first(where: { $0.id == charge.subscription.id }) else { return }
+        subscription.setPaid(!charge.isPaid(today: today), on: charge.day, today: today)
+        commit(subscriptions.map { $0.id == subscription.id ? subscription : $0 })
+    }
+
     func delete(_ id: Subscription.ID) {
         guard commit(subscriptions.filter { $0.id != id }) else { return }
         updateSecret { try secrets.delete(id) }

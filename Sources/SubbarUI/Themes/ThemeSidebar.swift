@@ -25,7 +25,7 @@ struct ThemeSidebar: View {
                         ThemeSwatch(
                             theme: theme, isSelected: theme.id == model.selected?.id,
                             onSelect: { model.select(theme) },
-                            onHover: { $0 ? model.preview(theme) : model.endPreview(of: theme) },
+                            onHover: { model.hoverChanged(over: theme, isInside: $0) },
                             onRemove: theme.origin == .custom ? { model.remove(theme) } : nil,
                             onShowFile: { model.showInFinder(theme) })
                     }

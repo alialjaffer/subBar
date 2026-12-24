@@ -27,6 +27,7 @@ struct AllSubscriptionsView: View {
                         ForEach(plans, id: \.subscription.id) { subscription, yearAhead in
                             SubscriptionRow(
                                 subscription: subscription, detail: detail(for: subscription), yearAhead: yearAhead)
+                                .help("Edit \(subscription.name)")
                                 .onTapGesture { onEdit(subscription) }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityAddTraits(.isButton)

@@ -8,7 +8,7 @@ public struct MonthBalance: Equatable, Sendable {
     public init(_ charges: [Charge], in month: CalendarMonth, today: CalendarDay, using converter: CurrencyConverter) {
         self.month = month
         total = charges.total(using: converter)
-        remaining = charges.filter { $0.day >= today }.total(using: converter)
+        remaining = charges.filter { !$0.isPaid(today: today) }.total(using: converter)
     }
 
     public var isFullyPaid: Bool {

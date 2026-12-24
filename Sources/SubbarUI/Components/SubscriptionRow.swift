@@ -6,6 +6,7 @@ struct SubscriptionRow: View {
     let subscription: Subscription
     let detail: String
     var yearAhead: Decimal?
+    var isPaid: Bool?
 
     @Environment(CurrencyModel.self) private var currency
     @State private var isHovered = false
@@ -24,7 +25,12 @@ struct SubscriptionRow: View {
             }
             Spacer()
             prices
-            if isHovered {
+            if let isPaid {
+                Image(systemName: isPaid ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 14))
+                    .foregroundStyle(isPaid ? palette.good : palette.mutedText)
+                    .contentTransition(.symbolEffect(.replace))
+            } else if isHovered {
                 Image(systemName: "pencil").font(.system(size: 11)).foregroundStyle(palette.secondaryText)
             }
         }
@@ -33,7 +39,6 @@ struct SubscriptionRow: View {
         .background(isHovered ? palette.control : .clear, in: palette.shape(10))
         .contentShape(.rect)
         .onHover { isHovered = $0 }
-        .help("Edit \(subscription.name)")
     }
 
     private var prices: some View {

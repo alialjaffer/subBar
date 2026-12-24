@@ -6,6 +6,7 @@ struct CalendarCard: View {
     let model: OverviewModel
     let charges: [Charge]
     let onEdit: (Subscription) -> Void
+    let onTogglePaid: (Charge) -> Void
     let onAdd: (CalendarDay) -> Void
     let onDrop: (ChargeDrag, CalendarDay) -> Bool
 
@@ -18,7 +19,8 @@ struct CalendarCard: View {
             monthBar
             weekdayRow
             MonthGrid(
-                model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit, onAdd: onAdd,
+                model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit,
+                onTogglePaid: onTogglePaid, onAdd: onAdd,
                 onDrop: onDrop)
                 .id(model.month)
                 .transition(pageTransition)
