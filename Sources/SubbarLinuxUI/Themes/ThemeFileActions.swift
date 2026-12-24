@@ -36,7 +36,8 @@ enum ThemeFileActions {
     }
 
     static func showInFileManager(_ file: URL) {
-        let folder = file.deletingLastPathComponent()
-        gtk_show_uri(nil, folder.absoluteString, 0)
+        let launcher = gtk_uri_launcher_new(file.deletingLastPathComponent().absoluteString)
+        gtk_uri_launcher_launch(launcher, nil, nil, nil, nil)
+        g_object_unref(UnsafeMutableRawPointer(launcher))
     }
 }
