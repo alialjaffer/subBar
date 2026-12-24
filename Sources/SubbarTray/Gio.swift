@@ -1,5 +1,13 @@
 import CGio
 
+struct VariantPointer: @unchecked Sendable {
+    let pointer: OpaquePointer
+}
+
+struct OptionalPointer: @unchecked Sendable {
+    let pointer: OpaquePointer?
+}
+
 final class CallbackBox<T> {
     let value: T
     init(_ value: T) { self.value = value }
@@ -122,4 +130,43 @@ func emitPropertiesChanged(connection: OpaquePointer, path: String, interface: S
         makeStringArray([]),
     ])
     emitSignal(connection: connection, path: path, interface: "org.freedesktop.DBus.Properties", name: "PropertiesChanged", parameters: parameters)
+}
+
+func makeBool(_ value: Bool) -> OpaquePointer {
+    g_variant_new_boolean(value ? 1 : 0)
+}
+
+func makeInt32Array(_ values: [Int32]) -> OpaquePointer {
+    let type = g_variant_type_new("ai")!
+    defer { g_variant_type_free(type) }
+    var builder = GVariantBuilder()
+    g_variant_builder_init(&builder, type)
+    for value in values {
+        g_variant_builder_add_value(&builder, g_variant_new_int32(value))
+    }
+    return g_variant_builder_end(&builder)
+}
+
+func makeVariantArray(_ values: [OpaquePointer]) -> OpaquePointer {
+    let type = g_variant_type_new("av")!
+    defer { g_variant_type_free(type) }
+    var builder = GVariantBuilder()
+    g_variant_builder_init(&builder, type)
+    for value in values {
+        g_variant_builder_add_value(&builder, g_variant_new_variant(value))
+    }
+    return g_variant_builder_end(&builder)
+}
+
+func int32Array(_ variant: OpaquePointer) -> [Int32] {
+    let count = Int(g_variant_n_children(variant))
+    var result: [Int32] = []
+    for index in 0..<count {
+        let child = g_variant_get_child_value(variant, gsize(index))
+        if let child {
+            result.append(g_variant_get_int32(child))
+            g_variant_unref(child)
+        }
+    }
+    return result
 }

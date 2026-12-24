@@ -15,7 +15,7 @@ let platformTargets: [Target] = [
         name: "CGio", pkgConfig: "gio-unix-2.0",
         providers: [.apt(["libglib2.0-dev"]), .yum(["glib2-devel"])]),
     .target(name: "SubbarTray", dependencies: ["CGio"]),
-    .testTarget(name: "SubbarTrayTests", dependencies: ["SubbarTray"]),
+    .testTarget(name: "SubbarTrayTests", dependencies: ["SubbarTray", "CGio"], resources: [.copy("FakeHost.py"), .copy("FakeWatcher.py")]),
 ]
 #else
 let products: [Product] = [
