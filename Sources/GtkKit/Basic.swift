@@ -403,7 +403,6 @@ public final class FlowBox: Widget {
     @discardableResult
     public func onSelect(_ action: @escaping @MainActor (Int) -> Void) -> Self {
         gtk_flow_box_set_selection_mode(flowPointer, GTK_SELECTION_SINGLE)
-        let flow = flowPointer
         connectClosure(UnsafeMutableRawPointer(flowPointer), "child-activated") { _, params in
             guard let params, let child = gtkkit_param_object(params, 1) else { return }
             let index = gtk_flow_box_child_get_index(child.assumingMemoryBound(to: GtkFlowBoxChild.self))
