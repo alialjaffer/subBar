@@ -65,9 +65,6 @@ public final class TrayIcon {
         }
         if let error { g_error_free(error) }
         self.connection = connection
-        if let menuService {
-            menuService.remove()
-        }
         registerItem(connection)
         if let menu = currentMenu {
             menuService = DBusMenuService(connection: connection, path: menuPath, menu: menu, iconThemePath: iconThemePath)
@@ -119,7 +116,7 @@ public final class TrayIcon {
         nameOwned = false
     }
 
-    func watcherNameChanged(to owner: String) {
+    func watcherNameChanged() {
         scheduleWatcherRefresh()
     }
 

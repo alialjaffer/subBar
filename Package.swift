@@ -3,12 +3,9 @@ import PackageDescription
 
 #if os(Linux)
 let products: [Product] = [
+    .executable(name: "subbar", targets: ["SubbarLinux"]),
     .executable(name: "subbar-statusline", targets: ["StatusLineHelper"]),
-    .library(name: "SubbarTray", targets: ["SubbarTray"]),
-    .library(name: "GtkKit", targets: ["GtkKit"]),
-    .executable(name: "GtkGallery", targets: ["GtkGallery"]),
     .executable(name: "linux-preview", targets: ["LinuxPreview"]),
-    .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
 ]
 let coreDependencies: [Target.Dependency] = ["CLibSecret"]
 let platformTargets: [Target] = [
@@ -35,10 +32,13 @@ let platformTargets: [Target] = [
     .systemLibrary(
         name: "CFontconfig", pkgConfig: "fontconfig",
         providers: [.apt(["libfontconfig-dev"]), .yum(["fontconfig-devel"])]),
-    .target(name: "SubbarLinuxUI", dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
+    .target(
+        name: "SubbarLinuxUI",
+        dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle", "SubbarLinuxServices", "SubbarTray"]),
+    .executableTarget(name: "SubbarLinux", dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarLinuxServices"]),
     .testTarget(
         name: "SubbarLinuxUITests",
-        dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
+        dependencies: ["SubbarLinuxUI", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
     .executableTarget(
         name: "LinuxPreview",
         dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"])

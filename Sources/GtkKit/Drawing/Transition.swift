@@ -39,7 +39,7 @@ public final class Transition: Widget {
             gtk_stack_set_transition_type(stack, direction.stackTransition)
         }
         for (index, child) in children.enumerated() {
-            keep(child)
+            adopt(child)
             gtk_stack_add_named(stack, child.pointer, String(index))
         }
         gtk_stack_set_visible_child_name(stack, name(for: selected))
@@ -66,10 +66,11 @@ public final class Transition: Widget {
     public func setChildren(_ newChildren: [Widget], selected: Int = 0) {
         for child in children {
             gtk_stack_remove(stack, child.pointer)
+            disown(child)
         }
         children = newChildren
         for (index, child) in newChildren.enumerated() {
-            keep(child)
+            adopt(child)
             gtk_stack_add_named(stack, child.pointer, String(index))
         }
         select(selected)

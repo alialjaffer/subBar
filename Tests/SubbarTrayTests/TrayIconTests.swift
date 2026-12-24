@@ -38,6 +38,8 @@ final class TrayIconTests: XCTestCase {
         XCTAssertTrue(icon.isShown)
         icon.update(title: "Updated", iconName: "icon2", toolTip: "Tip", needsAttention: true)
         XCTAssertTrue(waitLog(log, contains: "host-done"))
+        menu.update([TrayMenuItem(label: "Later")])
+        pump(seconds: 0.2)
         icon.remove()
         XCTAssertTrue(waitLog(log, contains: "removed"))
 
@@ -59,7 +61,7 @@ final class TrayIconTests: XCTestCase {
         }
         XCTAssertEqual(shownChanges, [false])
         let contents = readLog(log)
-        for expected in ["OK initial", "OK updated", "OK layout", "OK item-props", "OK depth-filter", "OK properties", "OK event", "removed"] {
+        for expected in ["OK initial", "OK updated", "OK layout", "OK item-props", "OK depth-filter", "OK properties", "OK event", "OK layout-updated", "removed"] {
             XCTAssertTrue(contents.contains(expected), "Missing \(expected) in:\n\(contents)")
         }
         XCTAssertFalse(contents.contains("FAIL"))

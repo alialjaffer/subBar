@@ -16,7 +16,7 @@ public enum TileStyle {
             ".tile-color-\(index) { background-color: \(color); color: #FFFFFF; }"
         }
         lines.append(".tile-themed { background-color: \(palette.control.text); color: \(palette.accent.text); }")
-        lines.append(".icon-tile { border-radius: 7px; overflow: hidden; }")
+        lines.append(".icon-tile { border-radius: 7px; }")
         return lines.joined(separator: "\n")
     }
 }

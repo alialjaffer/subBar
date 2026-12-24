@@ -22,6 +22,7 @@ class Watcher(dbus.service.Object):
         super().__init__(bus, "/StatusNotifierWatcher")
         self.service = None
         self.signals = set()
+        self.layout_revision = None
 
     @dbus.service.method(WATCHER, in_signature="s", out_signature="")
     def RegisterStatusNotifierItem(self, service):
@@ -64,6 +65,7 @@ class Watcher(dbus.service.Object):
         bus.add_signal_receiver(lambda *a: self.signals.add("NewToolTip"), signal_name="NewToolTip", dbus_interface=ITEM, bus_name=self.service)
         bus.add_signal_receiver(lambda *a: self.signals.add("NewStatus"), signal_name="NewStatus", dbus_interface=ITEM, bus_name=self.service)
         bus.add_signal_receiver(lambda *a: self.signals.add("Props"), signal_name="PropertiesChanged", dbus_interface="org.freedesktop.DBus.Properties", path="/StatusNotifierItem")
+        bus.add_signal_receiver(self.on_layout_updated, signal_name="LayoutUpdated", dbus_interface=MENU, path="/MenuBar", bus_name=self.service)
         title = str(self.prop(item, ITEM, "Title"))
         icon = str(self.prop(item, ITEM, "IconName"))
         status = str(self.prop(item, ITEM, "Status"))
@@ -76,6 +78,10 @@ class Watcher(dbus.service.Object):
             log("FAIL initial")
         log("ready-for-update")
         GLib.timeout_add(100, self.wait_updated, 0)
+
+    def on_layout_updated(self, revision, parent):
+        self.layout_revision = int(revision)
+        log("layout-updated:%d:%d" % (int(revision), int(parent)))
 
     def wait_updated(self, attempts):
         item = self.proxy()
@@ -153,6 +159,10 @@ class Watcher(dbus.service.Object):
         has_owner = bool(bus.call_blocking("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", "s", (self.service,)))
         if has_owner and attempts < 50:
             return True
+        if self.layout_revision is not None and self.layout_revision >= 2:
+            log("OK layout-updated")
+        else:
+            log("FAIL layout-updated")
         log("removed" if not has_owner else "FAIL removed")
         GLib.MainLoop().quit()
         return False

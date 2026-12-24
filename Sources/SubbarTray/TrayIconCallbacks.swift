@@ -32,11 +32,9 @@ func nameLost(_ connection: OpaquePointer?, _ name: UnsafePointer<CChar>?, _ use
 }
 
 func watcherOwnerChanged(_ connection: OpaquePointer?, _ sender: UnsafePointer<CChar>?, _ objectPath: UnsafePointer<CChar>?, _ interfaceName: UnsafePointer<CChar>?, _ signalName: UnsafePointer<CChar>?, _ parameters: OpaquePointer?, _ userData: UnsafeMutableRawPointer?) {
-    guard let parameters, let userData else { return }
+    guard let userData else { return }
     let icon = boxValue(WeakIconBox.self, from: userData).icon
-    _ = childString(parameters, 0)
-    let owner = childString(parameters, 2)
-    MainActor.assumeIsolated { icon?.watcherNameChanged(to: owner) }
+    MainActor.assumeIsolated { icon?.watcherNameChanged() }
 }
 
 func watcherSignalChanged(_ connection: OpaquePointer?, _ sender: UnsafePointer<CChar>?, _ objectPath: UnsafePointer<CChar>?, _ interfaceName: UnsafePointer<CChar>?, _ signalName: UnsafePointer<CChar>?, _ parameters: OpaquePointer?, _ userData: UnsafeMutableRawPointer?) {
