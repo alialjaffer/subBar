@@ -3,13 +3,19 @@ import PackageDescription
 
 #if os(Linux)
 let products: [Product] = [
-    .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
+    .executable(name: "subbar-statusline", targets: ["StatusLineHelper"]),
+    .library(name: "SubbarTray", targets: ["SubbarTray"]),
 ]
 let coreDependencies: [Target.Dependency] = ["CLibSecret"]
 let platformTargets: [Target] = [
     .systemLibrary(
         name: "CLibSecret", pkgConfig: "libsecret-1",
-        providers: [.apt(["libsecret-1-dev"]), .yum(["libsecret-devel"])])
+        providers: [.apt(["libsecret-1-dev"]), .yum(["libsecret-devel"])]),
+    .systemLibrary(
+        name: "CGio", pkgConfig: "gio-unix-2.0",
+        providers: [.apt(["libglib2.0-dev"]), .yum(["glib2-devel"])]),
+    .target(name: "SubbarTray", dependencies: ["CGio"]),
+    .testTarget(name: "SubbarTrayTests", dependencies: ["SubbarTray"]),
 ]
 #else
 let products: [Product] = [
