@@ -57,6 +57,18 @@ Claude, Gemini and OpenCode Go have been checked against real accounts. The othe
 
 Subbar looks for each tool in the usual place. If yours is somewhere else, enter its location in the subscription.
 
+### Two accounts for the same service
+
+Add one subscription for each account, and give each one a label.
+
+| Service | How to separate the accounts |
+| --- | --- |
+| ChatGPT | Make a folder for the second account and sign in with it: `mkdir ~/.codex-work && CODEX_HOME=~/.codex-work codex login`. Then enter `~/.codex-work` as the **Account folder**. |
+| Claude | Use a second folder through `CLAUDE_CONFIG_DIR`, and enter it as the **Tool folder**. |
+| DeepSeek API, OpenRouter | Enter the API key of each account. |
+| OpenCode Go | Sign in to both accounts in OpenCode, and choose one under **Account**. |
+| Cursor, Gemini, Grok, Muse | Not possible yet. Subbar shows the account that is signed in. |
+
 To connect Claude, Subbar adds a `statusLine` entry to the `settings.json` file of Claude Code. It first saves a copy as `settings.json.before-subbar`, and it leaves the file alone if you already have a status line. The numbers change only while you use Claude Code.
 
 ## Themes

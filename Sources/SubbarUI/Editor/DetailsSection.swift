@@ -32,7 +32,7 @@ struct DetailsSection: View {
             if let account = draft.usageAccount {
                 UsageAccountFields(
                     account: account, isNew: account.provider != savedProvider,
-                    location: $draft.toolLocation, apiKey: $draft.apiKey)
+                    location: $draft.toolLocation, signIn: $draft.signIn, apiKey: $draft.apiKey)
             }
             LabeledContent("Label on the icon") {
                 TextField("Label", text: $draft.badge, prompt: Text("WRK")).themedField().frame(width: 72)

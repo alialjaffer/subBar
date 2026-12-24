@@ -159,6 +159,7 @@ private struct SheetRow {
         if let location = try optional(.toolLocation, expected: "a location", parse: { $0 }) {
             result.toolLocation = location
         }
+        if let signIn = try optional(.account, expected: "an account", parse: { $0 }) { result.signIn = signIn }
         if let appID = try optional(.appID, expected: "a number", parse: { Int($0) }) { result.appID = appID }
         try setMarks(isPaid: true, from: .paid, in: &result)
         try setMarks(isPaid: false, from: .unpaid, in: &result)

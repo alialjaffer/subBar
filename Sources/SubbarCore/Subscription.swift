@@ -27,6 +27,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     public var appID: Int?
     public var usage: UsageProvider?
     public var toolLocation: String?
+    public var signIn: String?
     public var paymentMarks: [PaymentMark] = []
     public var category: SubscriptionCategory?
 
@@ -41,7 +42,8 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         endDate: CalendarDay? = nil,
         appID: Int? = nil,
         usage: UsageProvider? = nil,
-        toolLocation: String? = nil
+        toolLocation: String? = nil,
+        signIn: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -54,6 +56,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         self.appID = appID
         self.usage = usage
         self.toolLocation = toolLocation
+        self.signIn = signIn
     }
 
     public init(from decoder: Decoder) throws {
@@ -70,6 +73,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         appID = try values.decodeIfPresent(Int.self, forKey: .appID)
         usage = try values.decodeIfPresent(UsageProvider.self, forKey: .usage)
         toolLocation = try values.decodeIfPresent(String.self, forKey: .toolLocation)
+        signIn = try values.decodeIfPresent(String.self, forKey: .signIn)
         paymentMarks = try values.decodeIfPresent([PaymentMark].self, forKey: .paymentMarks) ?? []
         category = try values.decodeIfPresent(SubscriptionCategory.self, forKey: .category)
     }
@@ -83,7 +87,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     }
 
     public var usageAccount: UsageAccount? {
-        usage.map { UsageAccount(provider: $0, location: toolLocation, subscriptionID: id) }
+        usage.map { UsageAccount(provider: $0, location: toolLocation, signIn: signIn, subscriptionID: id) }
     }
 }
 

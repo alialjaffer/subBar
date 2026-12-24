@@ -18,12 +18,19 @@ public struct ProviderProfile: Sendable {
         case apiKey
     }
 
+    public enum SignIns: Equatable, Sendable {
+        case one
+        case listed
+        case folders(variable: String, standard: String)
+    }
+
     public let label: String
     public let service: String
     public let keywords: [String]
     public let appID: Int?
     public let searchTerm: String?
     public let access: Access
+    public var signIns = SignIns.one
     public let note: String?
     let source: @Sendable (UsageAccount, any SecretStore) -> any UsageSource
 }

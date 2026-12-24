@@ -8,6 +8,7 @@ public enum SubscriptionSheet {
         case category, label
         case aiLimits = "ai limits"
         case toolLocation = "tool location"
+        case account
         case appID = "app id"
         case paid, unpaid, id
 
@@ -35,6 +36,7 @@ extension Subscription {
         case .label: badge ?? ""
         case .aiLimits: usage?.rawValue ?? ""
         case .toolLocation: toolLocation ?? ""
+        case .account: signIn ?? ""
         case .appID: appID.map(String.init) ?? ""
         case .paid: markedDays(isPaid: true)
         case .unpaid: markedDays(isPaid: false)

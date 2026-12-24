@@ -77,14 +77,15 @@ struct CommandLineTool: Sendable {
     }
 
     func converse(
-        _ arguments: [String], opening: [Data], onLine: @escaping @Sendable (Data) -> Reply
+        _ arguments: [String], environment: [String: String] = [:], opening: [Data],
+        onLine: @escaping @Sendable (Data) -> Reply
     ) async throws {
         try await inBackground {
             let input = Pipe()
             let output = Pipe()
             let writer = input.fileHandleForWriting
             _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
-            let process = makeProcess(arguments, [:], input: input, output: output)
+            let process = makeProcess(arguments, environment, input: input, output: output)
             let running = try RunningProcess(process, output: output, timeLimit: Self.timeLimit)
             defer {
                 try? writer.close()

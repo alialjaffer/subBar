@@ -33,6 +33,7 @@ Write down for each limit: the window, the unit (percent used, percent left, or 
 | `keywords` | Lowercase whole words that select this provider from a subscription name |
 | `appID`, `searchTerm` | The official App Store app. Check the seller at `https://itunes.apple.com/search?entity=software&term=NAME`. Use `nil` if there is no official app. |
 | `access` | `.tool("name")`, `.folder("path")`, or `.apiKey` |
+| `signIns` | Leave it out if the tool holds one account. Use `.folders(variable:standard:)` if an environment variable of the tool selects a folder for each account, and pass `account.signInEnvironment()` to the tool. Use `.listed` if the tool lists its accounts, and add the provider to `UsageAccount.signIns()`. |
 | `note` | `nil`, unless the user needs a fact to decide, such as where their API key goes. Do not describe how Subbar works. |
 | `source` | Creates the source |
 
