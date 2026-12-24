@@ -21,11 +21,6 @@ public struct CalendarMonth: Hashable, Comparable, Sendable {
         return CalendarMonth(year: index / 12, month: index % 12 + 1)
     }
 
-    public func progress(on day: CalendarDay) -> Double {
-        guard day.calendarMonth == self else { return day.calendarMonth > self ? 1 : 0 }
-        return Double(day.day - 1) / Double(dayCount - 1)
-    }
-
     func months(until other: CalendarMonth) -> Int {
         (other.year - year) * 12 + other.month - month
     }

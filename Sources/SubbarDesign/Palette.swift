@@ -93,7 +93,6 @@ extension Palette {
 
     package var button: RoundedRectangle { shape(style.buttons == .pill ? 100 : 8) }
 
-    package var isPainted: Bool { style.backdrop == .paint }
 }
 
 private struct PaletteKey: EnvironmentKey {

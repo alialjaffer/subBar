@@ -117,9 +117,6 @@ private struct ThemePreview: View {
             .overlay(palette.shape(6).strokeBorder(palette.border, lineWidth: 1))
         }
         .padding(9)
-        .background(alignment: .topTrailing) {
-            PaintedSky(progress: 0.75).frame(height: 44)
-        }
         .background(Paper())
         .clipShape(palette.shape(10))
     }

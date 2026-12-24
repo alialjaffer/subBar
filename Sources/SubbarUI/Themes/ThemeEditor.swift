@@ -89,7 +89,7 @@ struct ThemeEditor: View {
         section("Calendar") {
             choice("Page", [(.notebook, "Notebook"), (.panel, "Flat")], $draft.content.style.calendar)
             if draft.content.style.calendar == .notebook {
-                choice("Rings", [(.metal, "Metal"), (.brush, "Brush"), (.none, "None")], $draft.content.style.rings)
+                choice("Rings", [(.metal, "Wire"), (.none, "None")], $draft.content.style.rings)
             }
         }
     }
@@ -106,7 +106,7 @@ struct ThemeEditor: View {
             }
             switch draft.content.style.backdrop {
             case .none: EmptyView()
-            case .gradient, .paint:
+            case .gradient, .wash:
                 ForEach(0..<4, id: \.self) { index in
                     colorRow("Color \(index + 1)", id: "wash\(index)", color: washBinding(index))
                 }
@@ -267,7 +267,7 @@ extension ThemeStyle.Backdrop {
         switch self {
         case .none: "Plain"
         case .gradient: "Gradient"
-        case .paint: "Paint"
+        case .wash: "Soft washes"
         case .picture: "Picture"
         }
     }

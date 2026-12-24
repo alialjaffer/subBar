@@ -54,11 +54,6 @@ struct OverviewView: View {
                 }
             }
         }
-        .background(alignment: .top) {
-            PaintedSky(progress: model.month.progress(on: model.today))
-                .frame(height: 206)
-                .animation(.spring(duration: 0.6, bounce: 0.1), value: model.month)
-        }
         .padding(.bottom, showsUpcoming || store.hasExamples ? 0 : 24)
         .overlay {
             if let move = model.pendingMove {

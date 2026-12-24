@@ -2,9 +2,9 @@ import Foundation
 
 public struct ThemeStyle: Codable, Hashable, Sendable {
     public enum Calendar: String, Codable, CaseIterable, Sendable { case notebook, panel }
-    public enum Rings: String, Codable, CaseIterable, Sendable { case metal, brush, none }
+    public enum Rings: String, Codable, CaseIterable, Sendable { case metal, none }
     public enum Buttons: String, Codable, CaseIterable, Sendable { case rounded, pill }
-    public enum Backdrop: String, Codable, CaseIterable, Sendable { case none, gradient, paint, picture }
+    public enum Backdrop: String, Codable, CaseIterable, Sendable { case none, gradient, wash, picture }
 
     public struct Fonts: Codable, Hashable, Sendable {
         public static let system = "System"

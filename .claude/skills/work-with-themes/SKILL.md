@@ -22,7 +22,7 @@ A theme is a JSON file with a `name` and a `light` section, a `dark` section, or
 | `accent`, `accentText` | The main button, today, labels, and the text on them |
 | `good`, `warning`, `critical` | Meters above 30%, from 30% to 11%, and at 10% or less |
 
-These roles are optional. `highlight` and `highlightText` color the selected option, switches, and icon labels, and `accent` does that work without them. `rings` colors the binding rings. `washes` is a list of up to four colors for the gradient and paint backgrounds.
+These roles are optional. `highlight` and `highlightText` color the selected option, switches, and icon labels, and `accent` does that work without them. `rings` colors the binding rings. `washes` is a list of up to four colors for the gradient and wash backgrounds.
 
 The optional `style` section changes everything that is not a color. Leave out a key to get the first value. Numbers outside the range move to its nearest end.
 
@@ -34,15 +34,15 @@ The optional `style` section changes everything that is not a color. Leave out a
 | `buttons` | `rounded`, `pill` |
 | `iconTilt` | 6 degrees, from 0 to 15 |
 | `calendar` | `notebook` with stacked pages, `panel` for a flat card |
-| `rings` | `metal`, `brush`, `none`. Only the notebook has rings. |
-| `backdrop` | `none`, `gradient`, `paint`, `picture` |
+| `rings` | `metal`, `none`. Only the notebook has rings. |
+| `backdrop` | `none`, `gradient`, `wash` for soft blurred colors on paper grain, `picture` |
 | `pictureFade` | 0.65, from 0 to 0.95. It covers the picture with `background` so that text stays readable. |
 
 `picture` sits next to `style` and holds a JPEG as Base64 text. A theme file can be up to 4 MB.
 
 People can change all of this in the side bar with **Customize**. If you add a key, add it to `ThemeStyle`, to `ThemeEditor`, and to this table.
 
-The Subbar theme follows the Plein Air system: cream paper and never white, violet ink and never black, violet shadows, and pastel pigments that carry meaning. Keep to that when you change it.
+The Subbar theme follows the Plein Air system: cream paper and never white, violet ink and never black, violet shadows, and pastel pigments that carry meaning. It has no brush strokes. Keep to that when you change it.
 
 If people turn on **Subscription icons follow theme**, `IconTint` redraws each app icon from `control` to `accent`. Those two roles need clear contrast.
 
