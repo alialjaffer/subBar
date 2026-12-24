@@ -1,3 +1,4 @@
+import CGtk
 import GtkKit
 import SubbarCore
 import SubbarLinuxStyle
@@ -11,17 +12,19 @@ func moveDialogSlot(actions: OverviewActions) -> Widget {
 
 @MainActor
 private func moveDialog(_ actions: OverviewActions) -> Widget {
-    guard let move = actions.model.pendingMove else { return Box() }
-    let name = move.subscription.name
+    guard let pending = actions.model.pendingMove else { return Box() }
+    let name = pending.subscription.name
+    let move = Button("Move") { actions.confirmMove() }.buttonRole(.primary)
+    _ = move.onAppear { [weak move] in _ = gtk_widget_grab_focus(move?.pointer) }
     let content = Box(.vertical, spacing: 12, children: [
-        subscriptionIcon(move.subscription, size: 48, context: actions.context),
+        subscriptionIcon(pending.subscription, size: 48, context: actions.context),
         Label("Move \(name)?").css("title-15").align(horizontal: .center),
-        Label("\(move.from.longLabel) → \(move.to.longLabel)").css("text-13-medium"),
-        Label("This changes the billing date for all \(move.subscription.cycle.rawValue) charges.")
+        Label("\(pending.from.longLabel) → \(pending.to.longLabel)").css("text-13-medium"),
+        Label("This changes the billing date for all \(pending.subscription.cycle.rawValue) charges.")
             .css("text-11-5", "secondary").wrap().xalign(0.5),
         Box(.horizontal, spacing: 8, children: [
             Button("Cancel") { actions.cancelMove() }.buttonRole(.secondary),
-            Button("Move") { actions.confirmMove() }.buttonRole(.primary),
+            move,
         ]).align(horizontal: .center),
     ])
     .align(horizontal: .center)
@@ -37,4 +40,6 @@ private func moveDialog(_ actions: OverviewActions) -> Widget {
     .align(horizontal: .fill, vertical: .fill)
     .onClick { actions.cancelMove() }
     return Overlay(child: dim, overlays: [centered]).expand()
+        .onKey("Escape") { actions.cancelMove(); return true }
+        .onKey("Return") { actions.confirmMove(); return true }
 }
