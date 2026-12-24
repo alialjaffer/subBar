@@ -29,15 +29,21 @@ package struct IconTile: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * (isRound ? 0.5 : 0.23), style: isRound ? .circular : .continuous)
+        shape(of: size, roundness: roundness)
+    }
+
+    private var roundness: Double { isRound ? 0.5 : palette.style.iconRoundness }
+
+    private func shape(of size: CGFloat, roundness: Double) -> RoundedRectangle {
+        RoundedRectangle(cornerRadius: size * roundness, style: roundness > 0.35 ? .circular : .continuous)
     }
 
     @ViewBuilder
     private var artwork: some View {
         if let image {
-            if isRound, let edge {
+            if let edge {
                 image.resizable().interpolation(.high).scaledToFill()
-                    .mask { Circle().padding(size * IconEdge.inset) }
+                    .mask { shape(of: size * (1 - 2 * IconEdge.inset), roundness: max(roundness, 0.23)).padding(size * IconEdge.inset) }
                     .background(edge)
             } else {
                 image.resizable().interpolation(.high).scaledToFill()

@@ -11,8 +11,8 @@ public protocol Notifier {
 
 @MainActor
 @Observable
-public final class LowBalanceAlerts {
-    private static let sentKey = "lowBalanceAlerts"
+public final class LowLimitAlerts {
+    private static let sentKey = "lowLimitAlerts"
 
     package private(set) var isAllowed: Bool?
 
@@ -55,25 +55,38 @@ public final class LowBalanceAlerts {
         await check(store.trackedSubscriptions.map { ($0, $0.usageAccount.flatMap { usage.readings[$0] }) })
     }
 
+    private struct Warning {
+        let id: String
+        let body: String
+    }
+
     private func check(_ plans: [(Subscription, UsageMonitor.Reading?)]) async {
-        let ids = Set(plans.filter { $0.0.warnBelow != nil }.map(\.0.id.uuidString))
-        sent = sent.filter { ids.contains($0.key) }
+        let watched = Set(plans.filter { $0.0.warnBelow != nil }.map(\.0.id.uuidString))
+        sent = sent.filter { watched.contains(String($0.key.prefix { $0 != "/" })) }
         for (plan, reading) in plans {
-            guard case .report(let report) = reading, let limit = plan.warnBelow, let balance = report.balance else {
-                continue
+            guard case .report(let report) = reading, let limit = plan.warnBelow else { continue }
+            let warnings = warnings(for: plan, in: report, below: limit), mark = "\(limit)"
+            let low = Set(warnings.map(\.id))
+            sent = sent.filter { !$0.key.hasPrefix(plan.id.uuidString) || low.contains($0.key) }
+            for warning in warnings where sent[warning.id] != mark {
+                sent[warning.id] = mark
+                let isSent = await notifier.send(
+                    id: warning.id, title: "\(plan.name) is running low", body: warning.body)
+                if !isSent, sent[warning.id] == mark { sent[warning.id] = nil }
             }
-            let id = plan.id.uuidString, mark = "\(limit)"
-            guard plan.isLow(report) else {
-                sent[id] = nil
-                continue
-            }
-            guard sent[id] != mark else { continue }
-            sent[id] = mark
+        }
+    }
+
+    private func warnings(for plan: Subscription, in report: UsageReport, below limit: Decimal) -> [Warning] {
+        if let balance = report.balance, plan.hasLowBalance(report) {
             let left = currency.format.string(balance.amount, in: balance.currency)
             let wanted = currency.format.string(limit, in: balance.currency)
-            let isSent = await notifier.send(
-                id: id, title: "\(plan.name) is running low", body: "\(left) left. Your warning is set to \(wanted).")
-            if !isSent, sent[id] == mark { sent[id] = nil }
+            return [Warning(id: "\(plan.id.uuidString)/balance", body: "\(left) left. Your warning is set to \(wanted).")]
+        }
+        return plan.lowMeters(in: report).map { meter in
+            let reset = meter.timeLeftLabel(at: .now).map { " It resets in \($0)." } ?? ""
+            return Warning(
+                id: "\(plan.id.uuidString)/\(meter.window)", body: "\(meter.window.label) limit: \(meter.remainingLabel) left.\(reset)")
         }
     }
 }

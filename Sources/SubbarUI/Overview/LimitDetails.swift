@@ -39,6 +39,15 @@ struct LimitDetails: View {
                 ForEach(Array(report.meters.enumerated()), id: \.offset) { row, meter in
                     GridRow { cells(for: meter, row: row) }
                 }
+                if let credits = report.credits {
+                    GridRow {
+                        Text("Credits").themedText(size: 10.5).foregroundStyle(palette.secondaryText)
+                        Text(credits.label)
+                            .themedFigure(size: 10.5)
+                            .foregroundStyle(palette.text)
+                            .contentTransition(.numericText())
+                    }
+                }
             }
         }
         .lineLimit(1)

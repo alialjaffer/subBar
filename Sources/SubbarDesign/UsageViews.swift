@@ -2,22 +2,30 @@ import SubbarCore
 import SwiftUI
 
 package struct BalanceView: View {
-    private let balance: UsageReport.Balance
-    private let format: MoneyFormat
+    private let label: String
+    private let amount: String
+    private let isEmpty: Bool
 
     @Environment(\.palette) private var palette
 
     package init(balance: UsageReport.Balance, format: MoneyFormat) {
-        self.balance = balance
-        self.format = format
+        label = "Balance"
+        amount = format.string(balance.amount, in: balance.currency)
+        isEmpty = balance.amount <= 0
+    }
+
+    package init(credits: UsageReport.Credits) {
+        label = "Credits"
+        amount = credits.label
+        isEmpty = false
     }
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Balance").themedText(size: 10.5).foregroundStyle(palette.secondaryText)
-            Text(format.string(balance.amount, in: balance.currency))
+            Text(label).themedText(size: 10.5).foregroundStyle(palette.secondaryText)
+            Text(amount)
                 .themedFigure(size: 14)
-                .foregroundStyle(balance.amount <= 0 ? palette.critical : palette.text)
+                .foregroundStyle(isEmpty ? palette.critical : palette.text)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)

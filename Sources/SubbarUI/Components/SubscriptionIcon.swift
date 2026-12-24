@@ -17,7 +17,7 @@ struct SubscriptionIcon: View {
     var body: some View {
         IconTile(
             name: name, image: image.map(Image.init(nsImage:)), size: size, isThemed: followsTheme, isRound: isRound,
-            edge: isRound ? image.flatMap(IconEdges.color) : nil)
+            edge: isRound || abs(palette.style.iconRoundness - ThemeStyle().iconRoundness) > 0.03 ? image.flatMap(IconEdges.color) : nil)
             .modifier(BadgeOverlay(text: badge, iconSize: size))
     }
 

@@ -33,6 +33,7 @@ The optional `style` section changes everything that is not a color. Leave out a
 | `radius` | 18, from 0 to 28 |
 | `buttons` | `rounded`, `pill` |
 | `iconTilt` | 6 degrees, from 0 to 15 |
+| `iconRoundness` | 0.23, from 0 for square icons to 0.5 for circles |
 | `calendar` | `notebook` with stacked pages, `panel` for a flat card, `strip` for one scrolling row of the days that have charges |
 | `rings` | `metal`, `none`. Only the notebook has rings. |
 | `limits` | `strip` for a row of round icons with a clock around each one, `list` with a bar for each AI limit |

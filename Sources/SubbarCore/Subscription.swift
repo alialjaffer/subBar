@@ -92,9 +92,15 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         return result
     }
 
-    public func isLow(_ report: UsageReport) -> Bool {
+    public func hasLowBalance(_ report: UsageReport) -> Bool {
         guard let warnBelow, let balance = report.balance else { return false }
         return balance.amount < warnBelow
+    }
+
+    public func lowMeters(in report: UsageReport) -> [UsageMeter] {
+        guard let warnBelow, report.balance == nil else { return [] }
+        let limit = NSDecimalNumber(decimal: warnBelow).doubleValue
+        return report.meters.filter { $0.remainingPercent < limit }
     }
 
     public var usageAccount: UsageAccount? {

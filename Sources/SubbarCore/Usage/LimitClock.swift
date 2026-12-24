@@ -15,6 +15,14 @@ public enum LimitClock: String, Codable, CaseIterable, Sendable {
 
 extension UsageReport {
     public func blockingMeter(at now: Date) -> UsageMeter? {
+        credits?.coversLimits == true ? nil : emptyMeter(at: now)
+    }
+
+    public func creditsInUse(at now: Date) -> Credits? {
+        emptyMeter(at: now) != nil && credits?.coversLimits == true ? credits : nil
+    }
+
+    private func emptyMeter(at now: Date) -> UsageMeter? {
         meters
             .filter { $0.remainingPercent < 0.5 && ($0.resetsAt ?? .distantPast) > now }
             .max { ($0.resetsAt ?? .distantPast) < ($1.resetsAt ?? .distantPast) }

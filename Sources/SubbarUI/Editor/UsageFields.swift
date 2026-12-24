@@ -20,16 +20,23 @@ struct ServicePicker: View {
 private struct WarningField: View {
     private static let settings = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!
 
+    private static let shares: [(value: Decimal?, label: String)] = [(nil, "Off"), (10, "10%"), (25, "25%"), (50, "50%")]
+
+    let isBalance: Bool
     @Binding var amount: Decimal?
 
-    @Environment(LowBalanceAlerts.self) private var alerts
+    @Environment(LowLimitAlerts.self) private var alerts
     @Environment(\.openURL) private var openURL
     @Environment(\.palette) private var palette
 
     var body: some View {
-        LabeledContent("Warn me when the balance is below") {
-            TextField("Lowest balance", value: $amount, format: .number, prompt: Text("No warning"))
-                .themedField()
+        LabeledContent(isBalance ? "Warn me when the balance is below" : "Warn me when a limit is below") {
+            if isBalance {
+                TextField("Lowest balance", value: $amount, format: .number, prompt: Text("No warning"))
+                    .themedField()
+            } else {
+                SegmentedChoice(options: Self.shares, selection: $amount)
+            }
         }
         .task { await alerts.updatePermission() }
         if amount != nil {
@@ -53,13 +60,12 @@ struct UsageFields: View {
             UsageAccountFields(
                 account: account, isNew: account.provider != savedProvider,
                 location: $draft.toolLocation, signIn: $draft.signIn, apiKey: $draft.apiKey)
-            if account.provider.profile.access == .apiKey {
-                WarningField(amount: $draft.warnBelow)
-            } else {
+            if account.provider.profile.access != .apiKey {
                 LabeledContent("Clock around the icon") {
                     SegmentedChoice(options: LimitClock.allCases.map { ($0, $0.label) }, selection: $draft.clock)
                 }
             }
+            WarningField(isBalance: account.provider.profile.access == .apiKey, amount: $draft.warnBelow)
             VStack(alignment: .leading, spacing: 4) {
                 ToggleRow(
                     label: "Recurring payment", isOn: Binding { draft.hasCharges } set: { draft.setHasCharges($0) })

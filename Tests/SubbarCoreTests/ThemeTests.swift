@@ -112,6 +112,7 @@ private let stockFolder = URL(filePath: #filePath)
         #expect(theme.style.fonts.text == ThemeStyle.Fonts.system)
         #expect(theme.style.rings == .metal)
         #expect(theme.style.limits == .strip)
+        #expect(theme.style.iconRoundness == 0.23)
     }
 
     @Test func editingAStockThemeMakesACopyAndEditingACopyKeepsIt() throws {

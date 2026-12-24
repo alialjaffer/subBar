@@ -9,7 +9,7 @@ public struct PanelView: View {
     private let usage: UsageMonitor
     private let currency: CurrencyModel
     private let updates: UpdateModel
-    private let alerts: LowBalanceAlerts
+    private let alerts: LowLimitAlerts
 
     public init(
         store: SubscriptionStore,
@@ -18,7 +18,7 @@ public struct PanelView: View {
         currency: CurrencyModel,
         themes: ThemeModel,
         updates: UpdateModel,
-        alerts: LowBalanceAlerts,
+        alerts: LowLimitAlerts,
         today: CalendarDay = CalendarDay(.now)
     ) {
         self.store = store

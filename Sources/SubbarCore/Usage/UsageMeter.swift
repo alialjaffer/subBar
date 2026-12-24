@@ -50,12 +50,24 @@ public struct UsageReport: Equatable, Codable, Sendable {
         }
     }
 
+    public struct Credits: Equatable, Codable, Sendable {
+        public let amount: Decimal?
+        public let coversLimits: Bool
+
+        public init(amount: Decimal?, coversLimits: Bool) {
+            self.amount = amount
+            self.coversLimits = coversLimits
+        }
+    }
+
     public let meters: [UsageMeter]
     public let balance: Balance?
+    public let credits: Credits?
 
-    public init(meters: [UsageMeter], balance: Balance? = nil) {
+    public init(meters: [UsageMeter], balance: Balance? = nil, credits: Credits? = nil) {
         self.meters = meters.sorted { $0.window.rawValue < $1.window.rawValue }
         self.balance = balance
+        self.credits = credits
     }
 }
 

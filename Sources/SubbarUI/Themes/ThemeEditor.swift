@@ -82,6 +82,8 @@ struct ThemeEditor: View {
     private var shape: some View {
         section("Shape") {
             ThemedSlider(label: "Roundness", value: $draft.content.style.radius, range: ThemeStyle.radiusRange)
+            ThemedSlider(
+                label: "Icon roundness", value: $draft.content.style.iconRoundness, range: ThemeStyle.iconRoundnessRange)
             ThemedSlider(label: "Icon tilt", value: $draft.content.style.iconTilt, range: ThemeStyle.iconTiltRange)
             choice("Buttons", [(.rounded, "Rounded"), (.pill, "Pill")], $draft.content.style.buttons)
         }

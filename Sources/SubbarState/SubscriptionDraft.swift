@@ -88,7 +88,7 @@ package struct SubscriptionDraft {
         subscription.category = category
         subscription.clock = usageAccount == nil ? .fiveHour : clock
         subscription.hasCharges = showsCharges
-        subscription.warnBelow = usageAccount?.provider.profile.access == .apiKey ? warnBelow.flatMap { $0 > 0 ? $0 : nil } : nil
+        subscription.warnBelow = usageAccount == nil ? nil : warnBelow.flatMap { $0 > 0 ? $0 : nil }
         return subscription
     }
 

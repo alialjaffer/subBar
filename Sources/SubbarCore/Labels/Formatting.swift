@@ -101,6 +101,13 @@ extension UsageMeter {
     }
 }
 
+extension UsageReport.Credits {
+    package var label: String {
+        guard let amount else { return "Unlimited" }
+        return amount < 1 ? "<1" : amount.formatted(.number.precision(.fractionLength(0)))
+    }
+}
+
 extension LimitClock {
     package var label: String {
         switch self {

@@ -36,8 +36,9 @@ struct CodexUsage: UsageSource {
                 UsageMeter(
                     window: .monthly, percent: 100 - monthly.remainingPercent, resetsAt: date(monthly.resetsAt)))
         }
-        guard !meters.isEmpty else { throw UsageError.noAllowance(.chatGPT) }
-        return UsageReport(meters: meters)
+        let credits = limits.credits?.remaining
+        guard !meters.isEmpty || credits != nil else { throw UsageError.noAllowance(.chatGPT) }
+        return UsageReport(meters: meters, credits: credits)
     }
 
     private static let initializeID = 0
@@ -66,10 +67,24 @@ struct CodexUsage: UsageSource {
             let remainingPercent: Double
             let resetsAt: TimeInterval?
         }
+        struct Credits: Decodable {
+            let hasCredits: Bool
+            let unlimited: Bool
+            let balance: String?
+
+            var remaining: UsageReport.Credits? {
+                if unlimited { return .init(amount: nil, coversLimits: true) }
+                guard hasCredits, let balance,
+                      let amount = Decimal(string: balance, locale: Locale(identifier: "en_US_POSIX")), amount > 0
+                else { return nil }
+                return .init(amount: amount, coversLimits: true)
+            }
+        }
         struct Limits: Decodable {
             let primary: Limit?
             let secondary: Limit?
             let individualLimit: Spending?
+            let credits: Credits?
         }
         struct Result: Decodable { let rateLimits: Limits }
         let result: Result?

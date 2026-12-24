@@ -82,6 +82,7 @@ struct UsageSection: View {
                 BalanceView(balance: balance, format: currency.format)
             }
             ForEach(report.meters, id: \.self) { MeterView(meter: $0) }
+            if let credits = report.credits { BalanceView(credits: credits) }
         case .problem(let message):
             Text(message)
                 .themedText(size: 11)

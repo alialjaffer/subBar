@@ -29,8 +29,19 @@ private struct Balance: UsageSource {
     }
 }
 
+private struct Meters: UsageSource {
+    let used: Box<[Double]>
+    func report() async throws -> UsageReport {
+        let values = used.withValue { $0 }
+        return UsageReport(meters: [
+            UsageMeter(window: .fiveHour, percent: values[0], resetsAt: .now + 3600),
+            UsageMeter(window: .weekly, percent: values[1], resetsAt: .now + 300_000),
+        ])
+    }
+}
+
 @MainActor
-@Suite struct LowBalanceAlertsTests {
+@Suite struct LowLimitAlertsTests {
     private let balance = Box<Decimal>(20)
     private let notifier = FakeNotifier()
     private let defaults = scratchDefaults()
@@ -48,8 +59,8 @@ private struct Balance: UsageSource {
             detected: "USD")
     }
 
-    private func alerts() -> LowBalanceAlerts {
-        LowBalanceAlerts(store: store, usage: usage, currency: currency, notifier: notifier, defaults: defaults)
+    private func alerts() -> LowLimitAlerts {
+        LowLimitAlerts(store: store, usage: usage, currency: currency, notifier: notifier, defaults: defaults)
     }
 
     private func read(_ amount: Decimal) async throws {
@@ -81,6 +92,30 @@ private struct Balance: UsageSource {
         second.start()
         try await read(3)
         #expect(notifier.bodies.count == 1)
+    }
+
+    @Test func eachLimitOfAPlanWarnsOnItsOwn() async throws {
+        var claude = plan("Claude", usage: .claude)
+        claude.warnBelow = 10
+        store.save(claude)
+        let used = Box<[Double]>([50, 50])
+        let usage = UsageMonitor { _ in Meters(used: used) }
+        let alerts = LowLimitAlerts(store: store, usage: usage, currency: currency, notifier: notifier, defaults: defaults)
+        alerts.start()
+        func read(_ values: [Double]) async throws {
+            used.withValue { $0 = values }
+            await usage.refresh([try #require(claude.usageAccount)], force: true)
+            try await Task.sleep(for: .milliseconds(60))
+        }
+        try await read([90, 50])
+        #expect(notifier.bodies.isEmpty)
+        try await read([95, 50])
+        try await read([96, 92])
+        #expect(notifier.bodies.count == 2)
+        #expect(notifier.bodies[1].contains("Weekly limit: 8% left. It resets in"))
+        try await read([0, 93])
+        try await read([97, 94])
+        #expect(notifier.bodies.count == 3)
     }
 
     @Test func theWarningWaitsForPermission() async throws {
