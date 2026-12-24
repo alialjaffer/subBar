@@ -34,7 +34,7 @@ public struct JSONFileRepository: SubscriptionRepository {
         decoder.userInfo[.fallbackCurrency] = fallbackCurrency
         do {
             let subscriptions = try decoder.decode([Subscription].self, from: data)
-            if try encoded(subscriptions) != data { try save(subscriptions) }
+            if try encoded(subscriptions) != data { try? save(subscriptions) }
             return subscriptions
         } catch is DecodingError {
             let backup = file.deletingLastPathComponent()

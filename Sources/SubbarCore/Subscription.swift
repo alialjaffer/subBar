@@ -74,6 +74,14 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         category = try values.decodeIfPresent(SubscriptionCategory.self, forKey: .category)
     }
 
+    public func rebased(from original: Subscription, onto current: Subscription) -> Subscription {
+        var result = self
+        if appID == original.appID { result.appID = current.appID }
+        if category == original.category { result.category = current.category }
+        if paymentMarks == original.paymentMarks { result.paymentMarks = current.paymentMarks }
+        return result
+    }
+
     public var usageAccount: UsageAccount? {
         usage.map { UsageAccount(provider: $0, location: toolLocation, subscriptionID: id) }
     }

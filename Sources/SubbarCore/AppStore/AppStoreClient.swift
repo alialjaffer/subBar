@@ -9,11 +9,15 @@ public protocol AppCatalog: Sendable {
 public struct AppStoreClient: AppCatalog {
     private static let resultLimit = 8
 
-    private let session: URLSession
+    private let http: HTTPClient
     private let country: String
 
-    public init(session: URLSession = .shared, country: String = Locale.current.region?.identifier ?? "US") {
-        self.session = session
+    public init(country: String = Locale.current.region?.identifier ?? "US") {
+        self.init(http: .shared, country: country)
+    }
+
+    init(http: HTTPClient, country: String) {
+        self.http = http
         self.country = country
     }
 
@@ -42,11 +46,9 @@ public struct AppStoreClient: AppCatalog {
     }
 
     private func data(from url: URL) async throws -> Data {
-        let (data, response) = try await session.data(from: url)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw URLError(.badServerResponse)
-        }
-        return data
+        let response = try await http.get(url)
+        guard response.status == 200 else { throw URLError(.badServerResponse) }
+        return response.data
     }
 }
 
