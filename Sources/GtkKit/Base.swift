@@ -36,14 +36,14 @@ public struct KeyModifiers: OptionSet, Sendable {
 }
 
 private func closureMarshal(
-    _ closure: UnsafeMutableRawPointer?,
-    _ returnValue: UnsafeMutableRawPointer?,
+    _ closure: UnsafeMutablePointer<GClosure>?,
+    _ returnValue: UnsafeMutablePointer<GValue>?,
     _ count: UInt32,
-    _ params: UnsafeMutableRawPointer?,
+    _ params: UnsafePointer<GValue>?,
     _ hint: UnsafeMutableRawPointer?,
     _ data: UnsafeMutableRawPointer?
 ) {
-    guard let closure, let payload = gtkkit_closure_payload(closure) else { return }
+    guard let closure, let payload = gtkkit_closure_payload(UnsafeMutableRawPointer(closure)) else { return }
     let box = Unmanaged<ClosureBox>.fromOpaque(payload).takeUnretainedValue()
     let returnAddress = returnValue.map { UInt(bitPattern: $0) }
     let paramsAddress = params.map { UInt(bitPattern: $0) }
@@ -55,7 +55,7 @@ private func closureMarshal(
     }
 }
 
-private func closureFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMutableRawPointer?) {
+private func closureFinalize(_ data: UnsafeMutableRawPointer?, _ closure: UnsafeMutablePointer<GClosure>?) {
     guard let data else { return }
     Unmanaged<ClosureBox>.fromOpaque(data).release()
 }
@@ -69,8 +69,8 @@ func connectClosure(
 ) -> UInt {
     let box = ClosureBox(invoke)
     let boxPointer = Unmanaged.passRetained(box).toOpaque()
-    let closure = gtkkit_closure_new(boxPointer, unsafeBitCast(closureMarshal, to: UnsafeMutableRawPointer.self))
-    gtkkit_closure_on_finalize(closure, boxPointer, unsafeBitCast(closureFinalize, to: UnsafeMutableRawPointer.self))
+    let closure = gtkkit_closure_new(boxPointer, closureMarshal)
+    gtkkit_closure_on_finalize(closure, boxPointer, closureFinalize)
     return signal.withCString { gtkkit_connect_closure(instance, $0, closure) }
 }
 

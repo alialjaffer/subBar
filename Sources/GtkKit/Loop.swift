@@ -10,6 +10,7 @@ public enum Loop {
     public static func install() {
         guard !installed else { return }
         installed = true
+        gtkkit_touch_main_queue()
         _ = gtkkit_watch_dispatch_fd(dispatchMainQueueHandle())
     }
 }

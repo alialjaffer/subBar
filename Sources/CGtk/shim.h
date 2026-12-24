@@ -2,10 +2,11 @@
 #include <gio/gio.h>
 #include <glib-unix.h>
 #include <cairo.h>
+#include <dispatch/dispatch.h>
 
-static inline gpointer gtkkit_closure_new(gpointer data, gpointer marshal) {
+static inline gpointer gtkkit_closure_new(gpointer data, GClosureMarshal marshal) {
     GClosure *closure = g_closure_new_simple(sizeof(GClosure), data);
-    g_closure_set_marshal(closure, (GClosureMarshal)marshal);
+    g_closure_set_marshal(closure, marshal);
     return closure;
 }
 
@@ -17,8 +18,8 @@ static inline gulong gtkkit_connect_closure(gpointer instance, const gchar *sign
     return g_signal_connect_closure((GObject *)instance, signal, (GClosure *)closure, FALSE);
 }
 
-static inline void gtkkit_closure_on_finalize(gpointer closure, gpointer data, gpointer notify) {
-    g_closure_add_finalize_notifier((GClosure *)closure, data, (GClosureNotify)notify);
+static inline void gtkkit_closure_on_finalize(gpointer closure, gpointer data, GClosureNotify notify) {
+    g_closure_add_finalize_notifier((GClosure *)closure, data, notify);
 }
 
 static inline void gtkkit_set_accessible_label(GtkWidget *widget, const gchar *label) {
@@ -89,4 +90,16 @@ static inline void gtkkit_set_data_full(gpointer object, const gchar *key, gpoin
 
 static inline gpointer gtkkit_get_data(gpointer object, const gchar *key) {
     return g_object_get_data((GObject *)object, key);
+}
+
+static inline void gtkkit_noop(void *context) {
+    (void)context;
+}
+
+static inline void gtkkit_touch_main_queue(void) {
+    dispatch_async_f(dispatch_get_main_queue(), NULL, gtkkit_noop);
+}
+
+static inline void gtkkit_emit(gpointer instance, const gchar *signal) {
+    g_signal_emit_by_name((GObject *)instance, signal);
 }

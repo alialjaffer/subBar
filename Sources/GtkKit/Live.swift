@@ -73,7 +73,7 @@ private final class LiveState {
         }
         guard let child else { return }
         let box = unsafeBitCast(container, to: UnsafeMutablePointer<GtkBox>.self)
-        if let current {
+        if let current, gtk_widget_get_parent(current.pointer) == container {
             gtk_box_remove(box, current.pointer)
         }
         current = child
@@ -87,11 +87,7 @@ private final class LiveState {
             g_source_remove(sourceID)
             sourceID = 0
         }
-        if let current {
-            let box = unsafeBitCast(container, to: UnsafeMutablePointer<GtkBox>.self)
-            gtk_box_remove(box, current.pointer)
-            self.current = nil
-        }
+        current = nil
     }
 }
 
