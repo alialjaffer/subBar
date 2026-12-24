@@ -39,7 +39,8 @@ let platformTargets: [Target] = [
     .testTarget(
         name: "SubbarLinuxUITests",
         dependencies: ["SubbarLinuxUI", "CGtk", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxServices", "SubbarLinuxStyle"],
-        exclude: ["run_tray_menu_clicks.sh", "tray_menu_clicks.py"]),
+        exclude: ["run_tray_menu_clicks.sh", "tray_menu_clicks.py"],
+        resources: [.copy("FakeNotifications.py")]),
     .executableTarget(
         name: "LinuxPreview",
         dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"]),

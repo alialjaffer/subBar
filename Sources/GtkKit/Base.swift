@@ -25,6 +25,8 @@ public struct KeyModifiers: OptionSet, Sendable {
     public static let control = KeyModifiers(rawValue: 1 << 2)
     public static let alt = KeyModifiers(rawValue: 1 << 3)
     public static let command = KeyModifiers(rawValue: 1 << 26)
+
+    static let relevantMask = KeyModifiers([.shift, .control, .alt, .command]).rawValue
 }
 
 @MainActor final class ClosureBox {
@@ -249,10 +251,7 @@ private func keepFinalize(_ data: UnsafeMutableRawPointer?) {
 
     @discardableResult
     public func onHover(_ action: @escaping @MainActor (Bool) -> Void) -> Self {
-        guard let motion = gtk_event_controller_motion_new() else { return self }
-        connectClosure(UnsafeMutableRawPointer(motion), "enter") { _, _ in action(true) }
-        connectClosure(UnsafeMutableRawPointer(motion), "leave") { _, _ in action(false) }
-        gtk_widget_add_controller(pointer, motion)
+        trackHover(action)
         return self
     }
 
@@ -358,7 +357,7 @@ final class KeyBindings {
     }
 
     @MainActor func handle(keyval: UInt32, state: UInt32) -> Bool {
-        let relevant = state & (0x0F | (1 << 26))
+        let relevant = state & KeyModifiers.relevantMask
         for binding in bindings where binding.keyval == keyval {
             if relevant == binding.modifiers.rawValue {
                 return binding.action()

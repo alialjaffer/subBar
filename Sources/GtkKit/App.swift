@@ -2,7 +2,7 @@ import CGtk
 
 @MainActor
 public final class Application {
-    nonisolated(unsafe) private let pointer: UnsafeMutablePointer<GtkApplication>
+    nonisolated(unsafe) let pointer: UnsafeMutablePointer<GtkApplication>
     private var activateHandler: (@MainActor () -> Void)?
     private var windows: [Window] = []
 
@@ -11,13 +11,14 @@ public final class Application {
         connectClosure(UnsafeMutableRawPointer(pointer), "activate") { [weak self] _, _ in
             self?.activateHandler?()
         }
+        installOpenPanelAction()
     }
 
     deinit {
         gtkkit_unref_widget(pointer)
     }
 
-    private var appPointer: UnsafeMutablePointer<GApplication> {
+    var appPointer: UnsafeMutablePointer<GApplication> {
         UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GApplication.self)
     }
 

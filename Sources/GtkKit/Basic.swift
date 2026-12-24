@@ -252,13 +252,13 @@ public final class ScrollArea: Widget {
 
     public func scrollTo(_ target: Widget) {
         guard let content = gtk_scrolled_window_get_child(scrolledPointer) else { return }
-        var x = 0.0
-        var y = 0.0
-        guard gtk_widget_translate_coordinates(target.pointer, content, 0, 0, &x, &y) != 0 else { return }
+        var origin = graphene_point_t(x: 0, y: 0)
+        var mapped = graphene_point_t(x: 0, y: 0)
+        guard gtk_widget_compute_point(target.pointer, content, &origin, &mapped) != 0 else { return }
         let width = Double(gtk_widget_get_width(target.pointer))
         let height = Double(gtk_widget_get_height(target.pointer))
-        Self.center(gtk_scrolled_window_get_hadjustment(scrolledPointer), at: x + width / 2)
-        Self.center(gtk_scrolled_window_get_vadjustment(scrolledPointer), at: y + height / 2)
+        Self.center(gtk_scrolled_window_get_hadjustment(scrolledPointer), at: Double(mapped.x) + width / 2)
+        Self.center(gtk_scrolled_window_get_vadjustment(scrolledPointer), at: Double(mapped.y) + height / 2)
     }
 
     private static func center(_ adjustment: UnsafeMutablePointer<GtkAdjustment>?, at point: Double) {

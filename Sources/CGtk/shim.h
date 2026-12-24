@@ -109,3 +109,109 @@ static inline void gtkkit_touch_main_queue(void) {
 static inline void gtkkit_emit(gpointer instance, const gchar *signal) {
     g_signal_emit_by_name((GObject *)instance, signal);
 }
+
+static inline gpointer gtkkit_find_drop_target(GtkWidget *widget) {
+    GListModel *controllers = gtk_widget_observe_controllers(widget);
+    if (!controllers) {
+        return NULL;
+    }
+    gpointer found = NULL;
+    for (guint index = 0; index < g_list_model_get_n_items(controllers); index++) {
+        gpointer item = g_list_model_get_item(controllers, index);
+        if (GTK_IS_DROP_TARGET(item)) {
+            found = item;
+            break;
+        }
+        g_object_unref(item);
+    }
+    g_object_unref(controllers);
+    return found;
+}
+
+static inline gboolean gtkkit_emit_drop(gpointer target, GValue *value) {
+    gboolean result = FALSE;
+    g_signal_emit_by_name((GObject *)target, "drop", value, 0.0, 0.0, &result);
+    return result;
+}
+
+static inline gboolean gtkkit_motion_contains_pointer(gpointer motion) {
+    return gtk_event_controller_motion_contains_pointer(GTK_EVENT_CONTROLLER_MOTION(motion));
+}
+
+static inline void gtkkit_add_action(gpointer application, gpointer action) {
+    g_action_map_add_action(G_ACTION_MAP(application), G_ACTION(action));
+}
+
+static inline void gtkkit_notification_set_icon(GNotification *notification, const gchar *name) {
+    GIcon *icon = g_themed_icon_new(name);
+    g_notification_set_icon(notification, icon);
+    g_object_unref(icon);
+}
+
+static inline gboolean gtkkit_dbus_name_available(GApplication *application, const gchar *name) {
+    gboolean owns_connection = FALSE;
+    GDBusConnection *connection = NULL;
+    if (g_application_get_is_registered(application)) {
+        connection = g_application_get_dbus_connection(application);
+    }
+    if (!connection) {
+        connection = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, NULL);
+        owns_connection = connection != NULL;
+    }
+    if (!connection) {
+        return FALSE;
+    }
+    gboolean available = FALSE;
+    GVariant *has_owner = g_dbus_connection_call_sync(
+        connection,
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+        "NameHasOwner",
+        g_variant_new("(s)", name),
+        G_VARIANT_TYPE("(b)"),
+        G_DBUS_CALL_FLAGS_NONE,
+        1000,
+        NULL,
+        NULL);
+    if (has_owner) {
+        gboolean owned = FALSE;
+        g_variant_get(has_owner, "(b)", &owned);
+        g_variant_unref(has_owner);
+        if (owned) {
+            available = TRUE;
+        }
+    }
+    if (!available) {
+        GVariant *activatable = g_dbus_connection_call_sync(
+            connection,
+            "org.freedesktop.DBus",
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "ListActivatableNames",
+            NULL,
+            G_VARIANT_TYPE("(as)"),
+            G_DBUS_CALL_FLAGS_NONE,
+            1000,
+            NULL,
+            NULL);
+        if (activatable) {
+            GVariant *list = g_variant_get_child_value(activatable, 0);
+            gsize count = 0;
+            const gchar **names = g_variant_get_strv(list, &count);
+            for (gsize index = 0; index < count; index++) {
+                if (g_strcmp0(names[index], name) == 0) {
+                    available = TRUE;
+                    break;
+                }
+            }
+            g_free(names);
+            g_variant_unref(list);
+            g_variant_unref(activatable);
+        }
+    }
+    if (owns_connection) {
+        g_object_unref(connection);
+    }
+    return available;
+}

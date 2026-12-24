@@ -111,6 +111,7 @@ final class LifetimeTests: XCTestCase {
         MainActor.assumeIsolated {
             ensureGtk()
             let app = Application(id: "com.subbar.gtkkit.lifetime")
+            XCTAssertNotEqual(g_application_register(app.appPointer, nil, nil), 0)
             var window: Window? = Window(title: "kept")
             weak let weakWindow = window
             app.add(window!)
