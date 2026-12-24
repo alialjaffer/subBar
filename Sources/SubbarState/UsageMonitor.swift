@@ -46,10 +46,10 @@ public final class UsageMonitor {
             lastRefresh[account] = now
             return Request(account: account, number: requestCount, source: source(account))
         }
-        await requests.forEachResult(limit: Self.concurrentReads) { request in
+        let results = requests.results(limit: Self.concurrentReads) { request in
             (request, await Self.read(request.source))
-        } handle: { request, reading in
-            guard newestRequest[request.account] == request.number else { return }
+        }
+        for await (request, reading) in results where newestRequest[request.account] == request.number {
             readings[request.account] = reading
         }
     }

@@ -11,7 +11,7 @@ extension ThemeModel {
     }
 
     func chooseThemeFile() {
-        FilePanels.open(.json, message: "Choose a Subbar theme file") { [weak self] in self?.add(from: $0) }
+        FilePanels.open(.json, message: "Choose a subBar theme file") { [weak self] in self?.add(from: $0) }
     }
 
     func export(_ theme: Theme) {

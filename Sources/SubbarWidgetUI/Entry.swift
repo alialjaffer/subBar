@@ -16,14 +16,15 @@ package struct SubbarEntry: TimelineEntry {
 
     var today: CalendarDay { CalendarDay(date) }
 
-    func image(for subscription: Subscription, tint: IconTint?) -> Image? {
+    func image(for subscription: Subscription, tint: IconTint?) -> NSImage? {
         guard let image = subscription.appID.flatMap({ icons[$0] }).flatMap(NSImage.init(data:)) else { return nil }
-        return Image(nsImage: tint?.apply(to: image) ?? image)
+        return tint?.apply(to: image) ?? image
     }
 }
 
 package struct SubbarProvider: TimelineProvider {
     private static let limitsInterval: TimeInterval = 30 * 60
+    private static let tickInterval: TimeInterval = 10 * 60
 
     private let store: WidgetStore
 
@@ -45,8 +46,11 @@ package struct SubbarProvider: TimelineProvider {
         let midnight = Calendar.current.nextDate(
             after: now, matching: DateComponents(hour: 0), matchingPolicy: .nextTime) ?? refresh
         let current = entry(at: now)
-        let entries = midnight < refresh
-            ? [current, SubbarEntry(date: midnight, snapshot: current.snapshot, icons: current.icons)] : [current]
+        let ticks = stride(from: Self.tickInterval, to: Self.limitsInterval, by: Self.tickInterval).map { now + $0 }
+        let later = (ticks + [midnight].filter { $0 < refresh }).sorted()
+        let entries = [current] + later.map {
+            SubbarEntry(date: $0, snapshot: current.snapshot, icons: current.icons)
+        }
         completion(Timeline(entries: entries, policy: .after(refresh)))
     }
 

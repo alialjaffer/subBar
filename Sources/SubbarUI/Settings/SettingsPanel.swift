@@ -50,7 +50,7 @@ struct SettingsPanel: View {
                 .padding(14)
             }
             .scrollIndicators(.never)
-            Button("Quit Subbar") { NSApplication.shared.terminate(nil) }
+            Button("Quit subBar") { NSApplication.shared.terminate(nil) }
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(14)
         }

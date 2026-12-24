@@ -28,11 +28,10 @@ public struct AppFinder: Sendable {
     private func search(_ names: ArraySlice<String>) async -> [String: AppListing] {
         let catalog = catalog
         var found: [String: AppListing] = [:]
-        await names.forEachResult(limit: Self.concurrentSearches) { name in
+        let results = names.results(limit: Self.concurrentSearches) { name in
             (name, try? await catalog.search(forPlan: name).bestMatch(for: name))
-        } handle: { name, listing in
-            found[name] = listing
         }
+        for await (name, listing) in results { found[name] = listing }
         return found
     }
 }

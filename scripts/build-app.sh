@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 read -ra archs <<< "${ARCHS:-$(uname -m)}"
 identity="${SIGN_IDENTITY:--}"
-app=build/Subbar.app
+app=build/subBar.app
 
 rm -rf "$app"
 widget="$app/Contents/PlugIns/SubbarWidget.appex"

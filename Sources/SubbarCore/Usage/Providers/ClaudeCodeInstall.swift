@@ -12,7 +12,7 @@ public struct ClaudeCodeInstall: Sendable {
             switch self {
             case .otherStatusLine: "Claude Code already has a status line. Remove it from settings.json first."
             case .unreadableSettings: "The Claude Code settings.json file is not valid JSON."
-            case .helperMissing: "Subbar is damaged. Install it again."
+            case .helperMissing: "subBar is damaged. Install it again."
             }
         }
     }

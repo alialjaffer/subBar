@@ -139,7 +139,7 @@ public enum ThemeError: LocalizedError, Equatable {
         case .badName: "The theme needs a name of 1 to 40 characters."
         case .noColors: "The theme needs a \"light\" or a \"dark\" section."
         case .missing(let key): "The theme has no \"\(key)\"."
-        case .badStyle(let key): "Subbar does not know the value of \"\(key)\"."
+        case .badStyle(let key): "subBar does not know the value of \"\(key)\"."
         case .badColor(let key, let value): "\"\(key)\" must look like #1A2B3C. Found \(value)."
         }
     }

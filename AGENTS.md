@@ -1,6 +1,6 @@
 # Instructions for agents
 
-Subbar is a macOS menu bar app written in Swift. People install it by building it from this repository. There is no signed download and no Apple Developer account.
+subBar is a macOS menu bar app written in Swift. People install it by building it from this repository. There is no signed download and no Apple Developer account.
 
 ## Install it for a user
 
@@ -8,7 +8,7 @@ Subbar is a macOS menu bar app written in Swift. People install it by building i
 2. Check for the build tools: `xcode-select -p`. If that fails, ask the user to run `xcode-select --install` and to finish the installer.
 3. Read `Makefile` and the files in `scripts` before you run them, and tell the user what they do.
 4. Run `make test`. Stop if a test fails, and show the user the output.
-5. Run `make install`. It builds the app, replaces `/Applications/Subbar.app`, and opens it. Tell the user to keep this folder, because Subbar pulls and builds updates in it.
+5. Run `make install`. It builds the app, replaces `/Applications/subBar.app`, and opens it. Tell the user to keep this folder, because subBar pulls and builds updates in it.
 6. Check that it runs: `pgrep -x Subbar`. If the user cannot see the icon, ask whether they use a menu bar manager such as Bartender, because those hide new icons.
 
 A local build has no quarantine flag, so macOS does not block it. If macOS does block the app, the copy did not come from this build. Do not clear the flag. Build the app again from source.
@@ -17,10 +17,10 @@ A local build has no quarantine flag, so macOS does not block it. If macOS does 
 
 - Do not use `sudo`. Nothing here needs it.
 - Do not run `xattr -d com.apple.quarantine`, `spctl`, or `csrutil`, and do not change Gatekeeper settings.
-- Do not install a copy of Subbar that somebody else built.
+- Do not install a copy of subBar that somebody else built.
 - Do not change files in `/Library/Developer`. `scripts/swiftpm.sh` already works around the known faults there.
 - Do not print, copy, or log the contents of `auth.json` files, keychain items, or the output of `opencode auth export`.
-- Do not edit the `settings.json` file of Claude Code. The **Connect** button in Subbar does that, and saves a copy first.
+- Do not edit the `settings.json` file of Claude Code. The **Connect** button in subBar does that, and saves a copy first.
 - Do not delete `~/Library/Application Support/Subbar` unless the user asks. It holds their subscriptions.
 
 ## Fill a CSV from email

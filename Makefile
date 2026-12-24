@@ -23,14 +23,14 @@ test:
 	./scripts/swiftpm.sh test
 
 run: app
-	open build/Subbar.app
+	open build/subBar.app
 
 install: app
 	./scripts/install-app.sh
 
 uninstall:
 	pkill -x Subbar || true
-	rm -rf /Applications/Subbar.app
+	rm -rf /Applications/subBar.app
 endif
 
 check-csv:

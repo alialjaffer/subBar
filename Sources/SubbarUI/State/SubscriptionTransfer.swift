@@ -11,7 +11,7 @@ struct SubscriptionTransfer {
     }
 
     func exportFile() {
-        FilePanels.save(.commaSeparatedText, name: "Subbar subscriptions.csv") { file in
+        FilePanels.save(.commaSeparatedText, name: "subBar subscriptions.csv") { file in
             do {
                 try transfer.exportData().write(to: file, options: .atomic)
             } catch {
@@ -25,7 +25,7 @@ struct SubscriptionTransfer {
             do {
                 let sheet = try transfer.read(Data(contentsOf: file))
                 guard transfer.hasAnythingToImport(sheet) else {
-                    explain("Nothing to import", "Everything in this file is already in Subbar.")
+                    explain("Nothing to import", "Everything in this file is already in subBar.")
                     return
                 }
                 if let chosen = confirm(sheet) { transfer.apply(chosen) }

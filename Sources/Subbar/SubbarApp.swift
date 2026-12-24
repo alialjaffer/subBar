@@ -37,10 +37,12 @@ struct SubbarApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Subbar", systemImage: "calendar.badge.clock") {
+        MenuBarExtra {
             PanelView(
                 store: store, icons: icons, usage: usage, currency: currency, themes: themes, updates: updates,
                 alerts: alerts)
+        } label: {
+            Image(nsImage: MenuBarIcon.periscope)
         }
         .menuBarExtraStyle(.window)
     }

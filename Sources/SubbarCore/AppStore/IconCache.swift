@@ -42,11 +42,10 @@ public actor IconCache {
     private func fetchArtwork(for listings: [AppListing]) async -> [Int: Data] {
         let catalog = catalog
         var icons: [Int: Data] = [:]
-        await listings.forEachResult(limit: HTTPClient.connectionsPerHost) { listing in
+        let results = listings.results(limit: HTTPClient.connectionsPerHost) { listing in
             (listing.id, try? await catalog.artwork(at: listing.artwork))
-        } handle: { id, data in
-            icons[id] = data
         }
+        for await (id, data) in results { icons[id] = data }
         return icons
     }
 

@@ -42,9 +42,9 @@ private struct WarningField: View {
         if amount != nil {
             switch alerts.isAllowed {
             case false?:
-                FieldNote("Notifications are off for Subbar.", color: palette.critical)
+                FieldNote("Notifications are off for subBar.", color: palette.critical)
                 Button("Open System Settings") { openURL(Self.settings) }.buttonStyle(PillButtonStyle())
-            case nil: FieldNote("When you save, macOS asks if Subbar can send notifications.")
+            case nil: FieldNote("When you save, macOS asks if subBar can send notifications.")
             case true?: EmptyView()
             }
         }
