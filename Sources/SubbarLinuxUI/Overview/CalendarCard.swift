@@ -70,11 +70,14 @@ private func stripBody(context: AppContext, actions: OverviewActions, charges: [
 
 @MainActor
 private func notebookFrame(_ card: Widget, hasRings: Bool, palette: LinuxPalette?) -> Widget {
-    let edgeOne = Box(.vertical).css("card-edge-1").sizeRequest(height: 6)
-        .margin(top: 0, leading: 7, bottom: 0, trailing: 7)
-    let edgeTwo = Box(.vertical).css("card-edge-2").sizeRequest(height: 6)
-        .margin(top: 0, leading: 3, bottom: 0, trailing: 3)
-    let pages = Box(.vertical, spacing: 0, children: [card, edgeOne, edgeTwo])
+    let edgeOne = Box(.vertical).css("card-edge-1").vexpand().hexpand()
+        .margin(top: 8, leading: 7, bottom: 0, trailing: 7)
+    let edgeTwo = Box(.vertical).css("card-edge-2").vexpand().hexpand()
+        .margin(top: 4, leading: 3, bottom: 4, trailing: 3)
+    let pages = Grid(columnSpacing: 0, rowSpacing: 0)
+        .attach(edgeOne, column: 0, row: 0)
+        .attach(edgeTwo, column: 0, row: 0)
+        .attach(card.margin(top: 0, leading: 0, bottom: 8, trailing: 0), column: 0, row: 0)
     guard hasRings else { return pages }
     let rings = bindingRings(palette: palette)
     return Overlay(child: pages.margin(top: 11, leading: 0, bottom: 0, trailing: 0), overlays: [rings])
