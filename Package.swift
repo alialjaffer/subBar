@@ -35,7 +35,12 @@ let platformTargets: [Target] = [
     .systemLibrary(
         name: "CFontconfig", pkgConfig: "fontconfig",
         providers: [.apt(["libfontconfig-dev"]), .yum(["fontconfig-devel"])]),
-    .target(name: "SubbarLinuxUI", dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
+    .target(
+        name: "SubbarLinuxUI",
+        dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle", "SubbarLinuxServices"]),
+    .testTarget(
+        name: "SubbarLinuxUITests",
+        dependencies: ["SubbarLinuxUI", "CGtk", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxServices"]),
     .executableTarget(
         name: "LinuxPreview",
         dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"])
