@@ -24,6 +24,7 @@ public struct PanelView: View {
     private let usage: UsageMonitor
     private let currency: CurrencyModel
     private let themes: ThemeModel
+    private let updates: UpdateModel
 
     public init(
         store: SubscriptionStore,
@@ -31,6 +32,7 @@ public struct PanelView: View {
         usage: UsageMonitor,
         currency: CurrencyModel,
         themes: ThemeModel,
+        updates: UpdateModel,
         today: CalendarDay = CalendarDay(.now)
     ) {
         self.store = store
@@ -38,6 +40,7 @@ public struct PanelView: View {
         self.usage = usage
         self.currency = currency
         self.themes = themes
+        self.updates = updates
         _overview = State(initialValue: OverviewModel(today: today))
     }
 
@@ -72,6 +75,7 @@ public struct PanelView: View {
         .environment(icons)
         .environment(usage)
         .environment(currency)
+        .environment(updates)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             Task { await usage.refresh(store.usageAccounts) }
         }
@@ -100,7 +104,7 @@ public struct PanelView: View {
         switch sidePanel {
         case nil: EmptyView()
         case .settings:
-            SettingsPanel(onClose: closeSidePanel)
+            SettingsPanel(transfer: SubscriptionTransfer(store: store, currency: currency), onClose: closeSidePanel)
                 .background { SidePanelBackground() }
                 .transition(.move(edge: .leading))
         case .themes:

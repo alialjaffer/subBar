@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsPanel: View {
     static let width: CGFloat = 212
 
+    let transfer: SubscriptionTransfer
     let onClose: () -> Void
 
     @Environment(CurrencyModel.self) private var currency
@@ -24,25 +25,28 @@ struct SettingsPanel: View {
             .padding([.horizontal, .top], 14)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                LabeledContent("Main currency") { currencyField }
-                LabeledContent("Week starts on") {
-                    SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.abbreviated($0)) }, selection: $firstWeekday)
+                    LabeledContent("Main currency") { currencyField }
+                    LabeledContent("Week starts on") {
+                        SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.abbreviated($0)) }, selection: $firstWeekday)
+                    }
+                    ToggleRow(label: "Show upcoming", isOn: $showsUpcoming)
+                    ToggleRow(label: "Open at login", isOn: launchBinding)
+                    if let loginError {
+                        Text(loginError).themedText(size: 11).foregroundStyle(palette.critical)
+                    }
+                    LabeledContent("Subscriptions as CSV") {
+                        HStack {
+                            Button("Export…", action: transfer.exportFile).buttonStyle(SecondaryButtonStyle())
+                            Button("Import…", action: transfer.importFile).buttonStyle(SecondaryButtonStyle())
+                        }
+                    }
                 }
-                ToggleRow(label: "Show upcoming", isOn: $showsUpcoming)
-                ToggleRow(label: "Open at login", isOn: launchBinding)
-                if let loginError {
-                    Text(loginError).themedText(size: 11).foregroundStyle(palette.critical)
-                }
-            }
-            .labeledContentStyle(StackedFieldStyle())
-            .padding(14)
+                .labeledContentStyle(StackedFieldStyle())
+                .padding(14)
             }
             .scrollIndicators(.never)
             Button("Quit Subbar") { NSApplication.shared.terminate(nil) }.buttonStyle(SecondaryButtonStyle())
-            Text("Version \(version)")
-                .themedText(size: 11)
-                .foregroundStyle(palette.secondaryText)
-                .padding(14)
+            UpdateSection().padding(14)
         }
         .frame(width: Self.width)
         .animation(Motion.quick, value: showsCurrencies)
@@ -62,10 +66,6 @@ struct SettingsPanel: View {
                 .transition(.scale(scale: 0.96, anchor: .top).combined(with: .opacity))
             }
         }
-    }
-
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     private var launchBinding: Binding<Bool> {

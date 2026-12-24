@@ -74,6 +74,10 @@ public final class SubscriptionStore {
         if updated != subscriptions { commit(updated) }
     }
 
+    func apply(_ sheet: SheetImport) {
+        commit(sheet.subscriptions)
+    }
+
     func delete(_ id: Subscription.ID) {
         guard commit(subscriptions.filter { $0.id != id }) else { return }
         updateSecret { try secrets.delete(id) }

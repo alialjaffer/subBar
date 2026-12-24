@@ -9,6 +9,8 @@ struct OverviewView: View {
     let onToggle: (PanelView.SidePanel) -> Void
 
     @Environment(CurrencyModel.self) private var currency
+    @Environment(UpdateModel.self) private var updates
+    @Environment(\.palette) private var palette
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
 
     var body: some View {
@@ -22,7 +24,14 @@ struct OverviewView: View {
             } trailing: {
                 IconButton(label: "Statistics", systemImage: "chart.bar.xaxis") { navigate(.statistics) }
                 IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
-                IconButton(label: "Settings", systemImage: "gearshape") { onToggle(.settings) }
+                IconButton(
+                    label: updates.isAvailable ? "Settings, update available" : "Settings", systemImage: "gearshape"
+                ) { onToggle(.settings) }
+                    .overlay(alignment: .topTrailing) {
+                        if updates.isAvailable {
+                            Circle().fill(palette.critical).frame(width: 7, height: 7).padding(3).allowsHitTesting(false)
+                        }
+                    }
             }
             MonthBalanceText(
                 MonthBalance(charges, in: model.month, today: model.today, using: currency.converter),

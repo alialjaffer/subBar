@@ -14,6 +14,19 @@ Two subscriptions to the same app can look identical on the calendar. Give each 
 
 Prices can be in any currency. Subbar converts them and shows totals in your main currency, which it picks from the time zone of your Mac until you choose another one in **Settings**.
 
+## Export and import
+
+**Settings** can export your subscriptions to a CSV file and import them again, on this Mac or another one. API keys are never in the file.
+
+You can also write a file yourself in Numbers or Excel to add many subscriptions at once. Only three columns are required:
+
+```csv
+name,price,first payment
+Netflix,15.49,2022-05-03
+```
+
+Export once to see the other columns. Dates look like `2026-12-31`, and prices use a point for decimals. Importing adds new rows, changes the subscriptions whose `id` is in the file, and deletes nothing. Subbar shows you the counts first.
+
 ## AI limits
 
 Pick a service under **AI limits** in a subscription, and the panel shows how much of each limit remains.
@@ -50,7 +63,7 @@ Turn on **Subscription icons follow theme** to redraw the app icons in the color
 
 Subbar has no account and no analytics. Subscriptions are stored in `~/Library/Application Support/Subbar`, and API keys are stored in your keychain.
 
-When you add a subscription, the name you type goes to the App Store search. Subbar also asks the App Store for the genre of apps that have no category yet. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
+When you add a subscription, the name you type goes to the App Store search. Subbar also asks the App Store for the genre of apps that have no category yet. If you use more than one currency, Subbar downloads exchange rates from [Frankfurter](https://frankfurter.dev) once a day. The daily check for updates contacts the repository you cloned from. When you track OpenCode Go, DeepSeek or OpenRouter, your key goes to that service and nowhere else.
 
 ## Install it
 
@@ -60,7 +73,11 @@ Subbar has no download. You build it on your own Mac, which takes about a minute
 2. Clone this repository.
 3. Run `make install` in it.
 
-The app goes to `/Applications` and opens. To update it, pull the latest version and run `make install` again. To remove it, run `make uninstall`.
+The app goes to `/Applications` and opens. Keep the folder you cloned, because Subbar uses it to update itself.
+
+Subbar looks for new commits once a day and shows a dot on the settings button when it finds some. Click **Update and restart** in **Settings** to pull them, build them and replace the app. It never overwrites changes you made to the code, and if the build fails you keep the version you have. You can also pull and run `make install` yourself.
+
+To remove the app, run `make uninstall`.
 
 If you use a coding agent, you can ask it to install Subbar. [AGENTS.md](AGENTS.md) tells it what to run and what to leave alone.
 

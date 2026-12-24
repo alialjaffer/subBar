@@ -10,10 +10,7 @@ run: app
 	open build/Subbar.app
 
 install: app
-	pkill -x Subbar || true
-	rm -rf /Applications/Subbar.app
-	ditto build/Subbar.app /Applications/Subbar.app
-	open /Applications/Subbar.app
+	./scripts/install-app.sh
 
 icon:
 	./scripts/make-icon.sh

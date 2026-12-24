@@ -33,11 +33,13 @@ struct CommandLineTool: Sendable {
         return candidates.first { CommandLineTool(at: $0) != nil } ?? candidates[0]
     }
 
-    func run(_ arguments: [String], environment: [String: String] = [:]) async throws -> Result {
+    func run(
+        _ arguments: [String], environment: [String: String] = [:], timeLimit: TimeInterval = Self.timeLimit
+    ) async throws -> Result {
         try await inBackground {
             let output = Pipe()
             let process = makeProcess(arguments, environment, input: FileHandle.nullDevice, output: output)
-            return try withTimeLimit(on: process) {
+            return try withTimeLimit(timeLimit, on: process) {
                 let data = output.fileHandleForReading.readDataToEndOfFile()
                 process.waitUntilExit()
                 return Result(status: process.terminationStatus, output: data)
@@ -63,7 +65,7 @@ struct CommandLineTool: Sendable {
             let writer = input.fileHandleForWriting
             _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
             let process = makeProcess(arguments, [:], input: input, output: output)
-            try withTimeLimit(on: process) {
+            try withTimeLimit(Self.timeLimit, on: process) {
                 defer {
                     try? writer.close()
                     process.terminate()
@@ -98,11 +100,13 @@ struct CommandLineTool: Sendable {
         }
     }
 
-    private func withTimeLimit<Value>(on process: Process, _ work: () throws -> Value) throws -> Value {
+    private func withTimeLimit<Value>(
+        _ limit: TimeInterval, on process: Process, _ work: () throws -> Value
+    ) throws -> Value {
         try process.run()
         let pid = process.processIdentifier
         let timeout = DispatchWorkItem { kill(pid, SIGTERM) }
-        DispatchQueue.global().asyncAfter(deadline: .now() + Self.timeLimit, execute: timeout)
+        DispatchQueue.global().asyncAfter(deadline: .now() + limit, execute: timeout)
         defer { timeout.cancel() }
         return try work()
     }

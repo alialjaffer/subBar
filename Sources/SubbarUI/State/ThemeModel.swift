@@ -1,7 +1,6 @@
 import AppKit
 import Observation
 import SubbarCore
-import UniformTypeIdentifiers
 
 @MainActor
 @Observable
@@ -85,14 +84,14 @@ public final class ThemeModel {
     }
 
     func choosePicture() {
-        openFile(ofType: .image, message: "Choose a picture for the background") { [weak self] file in
+        FilePanels.open(.image, message: "Choose a picture for the background") { [weak self] file in
             guard let picture = Self.compressedPicture(at: file) else { return }
             self?.draft?.content.picture = picture
         }
     }
 
     func chooseThemeFile() {
-        openFile(ofType: .json, message: "Choose a Subbar theme file") { [weak self] in self?.add(from: $0) }
+        FilePanels.open(.json, message: "Choose a Subbar theme file") { [weak self] in self?.add(from: $0) }
     }
 
     func showInFinder(_ theme: Theme) {
@@ -106,16 +105,6 @@ public final class ThemeModel {
 
     func remove(_ theme: Theme) {
         perform { try library.remove(theme) }
-    }
-
-    private func openFile(ofType type: UTType, message: String, then use: @escaping (URL) -> Void) {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [type]
-        panel.message = message
-        NSApplication.shared.activate()
-        panel.begin { response in
-            if response == .OK, let file = panel.url { use(file) }
-        }
     }
 
     private static func compressedPicture(at file: URL) -> Data? {

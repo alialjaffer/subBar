@@ -8,7 +8,7 @@ Subbar is a macOS menu bar app written in Swift. People install it by building i
 2. Check for the build tools: `xcode-select -p`. If that fails, ask the user to run `xcode-select --install` and to finish the installer.
 3. Read `Makefile` and the files in `scripts` before you run them, and tell the user what they do.
 4. Run `make test`. Stop if a test fails, and show the user the output.
-5. Run `make install`. It builds the app, replaces `/Applications/Subbar.app`, and opens it.
+5. Run `make install`. It builds the app, replaces `/Applications/Subbar.app`, and opens it. Tell the user to keep this folder, because Subbar pulls and builds updates in it.
 6. Check that it runs: `pgrep -x Subbar`. If the user cannot see the icon, ask whether they use a menu bar manager such as Bartender, because those hide new icons.
 
 A local build has no quarantine flag, so macOS does not block it. If macOS does block the app, the copy did not come from this build. Do not clear the flag. Build the app again from source.

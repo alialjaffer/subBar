@@ -54,21 +54,30 @@ extension CalendarDay: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let text = try container.decode(String.self)
-        let parts = text.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3,
-              (1...12).contains(parts[1]),
-              (1...CalendarMonth(year: parts[0], month: parts[1]).dayCount).contains(parts[2])
-        else {
+        guard let day = CalendarDay(text: text) else {
             throw DecodingError.dataCorruptedError(
                 in: container, debugDescription: "Expected a yyyy-MM-dd date, found \(text)")
         }
-        self.init(year: parts[0], month: parts[1], day: parts[2])
+        self = day
     }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        try container.encode(String(format: "%04d-%02d-%02d", year, month, day))
+        try container.encode(text)
     }
+}
+
+extension CalendarDay {
+    init?(text: String) {
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              (1...12).contains(parts[1]),
+              (1...CalendarMonth(year: parts[0], month: parts[1]).dayCount).contains(parts[2])
+        else { return nil }
+        self.init(year: parts[0], month: parts[1], day: parts[2])
+    }
+
+    var text: String { String(format: "%04d-%02d-%02d", year, month, day) }
 }
 
 extension Calendar {

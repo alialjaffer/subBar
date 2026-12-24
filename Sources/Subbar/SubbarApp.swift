@@ -11,6 +11,7 @@ struct SubbarApp: App {
     private let themes: ThemeModel
     private let refresh: BackgroundRefresh
     private let widgets: WidgetPublisher
+    private let updates = UpdateModel()
 
     init() {
         let secrets = KeychainStore()
@@ -26,11 +27,13 @@ struct SubbarApp: App {
         ClaudeHelper.updateInstalledCopy()
         refresh.start()
         widgets.start()
+        updates.start()
     }
 
     var body: some Scene {
         MenuBarExtra("Subbar", systemImage: "calendar.badge.clock") {
-            PanelView(store: store, icons: icons, usage: usage, currency: currency, themes: themes)
+            PanelView(
+                store: store, icons: icons, usage: usage, currency: currency, themes: themes, updates: updates)
         }
         .menuBarExtraStyle(.window)
     }

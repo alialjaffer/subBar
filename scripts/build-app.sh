@@ -29,6 +29,8 @@ for key in CFBundleShortVersionString CFBundleVersion; do
     value="$(/usr/libexec/PlistBuddy -c "Print $key" Resources/Info.plist)"
     /usr/libexec/PlistBuddy -c "Set $key $value" "$widget/Contents/Info.plist"
 done
+plutil -insert SubbarSourceFolder -string "$PWD" "$app/Contents/Info.plist"
+plutil -insert SubbarSourceCommit -string "$(git rev-parse HEAD 2> /dev/null || true)" "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 cp -R Resources/Themes Resources/Fonts "$app/Contents/Resources/"
 mkdir -p "$widget/Contents/Resources"
