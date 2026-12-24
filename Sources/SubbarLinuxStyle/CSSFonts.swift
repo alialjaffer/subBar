@@ -12,9 +12,9 @@ enum CSSFonts {
     static let semibold = Weight(name: "semibold", value: 600)
     static let bold = Weight(name: "bold", value: 700)
 
-    private static let titleSizes: [Double] = [42, 36, 34, 16, 15, 14]
+    private static let titleSizes: [Double] = [42, 36, 34, 33.6, 16, 15, 14]
     private static let figureSizes: [Double] = [14, 13, 12, 11, 10.5]
-    private static let textSizes: [Double] = [14, 13, 12.5, 12, 11.5, 11, 10.5, 10, 9, 8.5, 8]
+    private static let textSizes: [Double] = [14, 13.5, 13, 12.5, 12, 11.5, 11, 10.5, 10, 9, 8.5, 8, 7]
 
     static func rules(_ palette: LinuxPalette) -> [String] {
         var rules: [String] = []

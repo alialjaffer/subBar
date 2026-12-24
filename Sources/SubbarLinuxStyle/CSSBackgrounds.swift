@@ -73,7 +73,7 @@ enum CSSBackgrounds {
                     "background-repeat: no-repeat;",
                 ])
         }
-        let url = CSSValue.quote(picturePath)
+        let url = CSSValue.quote(fileURL(picturePath))
         return CSSFonts.block(
             "window.subbar-window.backdrop-picture",
             [
@@ -82,6 +82,11 @@ enum CSSBackgrounds {
                 "background-position: center, center;",
                 "background-repeat: no-repeat, no-repeat;",
             ])
+    }
+
+    private static func fileURL(_ path: String) -> String {
+        if path.hasPrefix("file://") { return path }
+        return URL(fileURLWithPath: path).absoluteString
     }
 
     private static func panelRules(_ palette: LinuxPalette) -> [String] {
