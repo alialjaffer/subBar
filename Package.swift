@@ -41,7 +41,10 @@ let platformTargets: [Target] = [
         dependencies: ["SubbarLinuxUI", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
     .executableTarget(
         name: "LinuxPreview",
-        dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"])
+        dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"]),
+    .testTarget(
+        name: "SubbarLinuxUITests",
+        dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle"])
 ]
 #else
 let products: [Product] = [
