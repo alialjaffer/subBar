@@ -67,17 +67,17 @@ Before you go on, list every company that sent a receipt, in any language. Each 
 
 ## 4. Decide
 
-Group the emails by service and account. If the person already has subscriptions in Subbar, ask them to export those with **Export…** in the settings, and leave out every plan that is already there. Otherwise a plan with another date or price is added twice.
+Group the emails by service and account. Then decide about each group.
 
-Then decide about each group.
+The person may already have some of these plans in Subbar. Keep them in the file. Subbar compares the names and apps when it imports, leaves out what is already there, and asks before it adds a second one.
 
 | What you find | What to do |
 | --- | --- |
 | The same charge at a regular interval | One row, not one row for each receipt |
 | One receipt that says it renews | One row |
 | One receipt with several subscriptions, as from Apple or Google | One row for each subscription |
-| A trial that becomes paid | One row. The first payment is the day of the first charge, even if it is in the future. |
-| Instalments | One row, monthly, with an end date on the day of the last payment |
+| A trial that becomes paid, or a cheap first period | One row with the normal price. The first payment is the day of the first normal charge, even if it is in the future. If only an attached receipt gives the length of the trial, ask the person. |
+| Instalments | One row, monthly, with an end date on the day of the last payment. Open the email that confirms the order, because it lists every date. |
 | Two accounts for the same service: receipts in the same month with different amounts, or sent to different addresses | Two rows, each with its own label |
 | Cancelled, and no charge after that | No row |
 | Cancelled, and started again later | One row. The first payment is the first charge after the cancellation, not the newest one. |

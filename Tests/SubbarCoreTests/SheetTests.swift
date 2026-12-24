@@ -72,6 +72,43 @@ import Testing
         }
     }
 
+    @Test func aPlanYouAlreadyHaveIsNotAddedTwice() throws {
+        let mine = Subscription(
+            name: "OpenCode Go", price: 40, currency: "SAR", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2026, month: 12, day: 30))
+        let sheet = try parse(
+            "name,price,currency,first payment\nopencode go,10,USD,2026-09-30\nSpotify,23.99,SAR,2027-01-14", into: [mine])
+        #expect(sheet.lookalikes.map(\.name) == ["opencode go"])
+        #expect(sheet.subscriptions.map(\.name) == ["OpenCode Go", "Spotify"])
+        #expect(sheet.addedWithoutApp.count == 1)
+        let all = sheet.addingLookalikes()
+        #expect(all.addedCount == 2)
+        #expect(all.lookalikes.isEmpty)
+        #expect(all.subscriptions.count == 3)
+        #expect(all.addedWithoutApp.count == 2)
+    }
+
+    @Test func aSecondAccountIsStillNew() throws {
+        var mine = Subscription(
+            name: "ChatGPT", badge: "HOM", price: 20, currency: "USD", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2026, month: 3, day: 16), appID: 7)
+        let twoRows = "name,price,currency,first payment,label\nChatGPT,20,USD,2026-03-16,HOM\nChatGPT,25,USD,2026-08-02,WRK"
+        #expect(try parse(twoRows, into: [mine]).addedCount == 1)
+        mine.badge = nil
+        let sheet = try parse(twoRows, into: [mine])
+        #expect((sheet.addedCount, sheet.lookalikes.count) == (1, 1))
+    }
+
+    @Test func theAppDecidesWhenBothHaveOne() throws {
+        let mine = Subscription(
+            name: "Music", price: 11, currency: "USD", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2026, month: 1, day: 1), appID: 7)
+        let sheet = try parse(
+            "name,price,first payment,app id\nMusic,5,2026-02-01,8\nTunes,6,2026-02-01,7", into: [mine])
+        #expect(sheet.added.map(\.name) == ["Music"])
+        #expect(sheet.lookalikes.map(\.name) == ["Tunes"])
+    }
+
     @Test func otherFilesAreRefused() {
         #expect(throws: SheetError.missingColumn("name")) { try parse("") }
         #expect(throws: SheetError.missingColumn("price")) { try parse("name\nGym") }

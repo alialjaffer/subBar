@@ -1,9 +1,9 @@
 import Foundation
 
 public struct SheetImport: Equatable, Sendable {
-    public let subscriptions: [Subscription]
-    public let addedWithoutApp: [UUID: String]
-    public let addedCount: Int
+    public private(set) var subscriptions: [Subscription]
+    public private(set) var added: [Subscription] = []
+    public private(set) var lookalikes: [Subscription] = []
     public let updatedCount: Int
     public let unchangedCount: Int
 
@@ -17,8 +17,9 @@ public struct SheetImport: Equatable, Sendable {
 
         var merged = existing
         var used: Set<UUID> = []
-        var withoutApp: [UUID: String] = [:]
-        var added = 0, updated = 0, unchanged = 0
+        var new: [Subscription] = []
+        var unmatched = existing
+        var updated = 0, unchanged = 0
         for (index, fields) in rows.enumerated().dropFirst() where fields.contains(where: { !$0.trimmed.isEmpty }) {
             var values: [SubscriptionSheet.Column: String] = [:]
             for (column, field) in zip(columns, fields) {
@@ -32,24 +33,42 @@ public struct SheetImport: Equatable, Sendable {
             if let position {
                 if merged[position] == subscription { unchanged += 1 } else { updated += 1 }
                 merged[position] = subscription
-            } else if existing.contains(where: { $0.isSamePlan(as: subscription) }) {
+                unmatched.removeAll { $0.id == subscription.id }
+            } else if let same = unmatched.firstIndex(where: { $0.isSamePlan(as: subscription) }) {
                 unchanged += 1
-                continue
+                unmatched.remove(at: same)
             } else {
-                added += 1
-                merged.append(subscription)
-                if subscription.appID == nil { withoutApp[subscription.id] = subscription.name }
+                new.append(subscription)
             }
             used.insert(subscription.id)
         }
-        subscriptions = merged
-        addedWithoutApp = withoutApp
-        addedCount = added
+        for subscription in new {
+            if let alike = unmatched.firstIndex(where: { $0.looksLike(subscription) }) {
+                unmatched.remove(at: alike)
+                lookalikes.append(subscription)
+            } else {
+                added.append(subscription)
+            }
+        }
+        subscriptions = merged + added
         updatedCount = updated
         unchangedCount = unchanged
     }
 
+    public var addedCount: Int { added.count }
     public var hasChanges: Bool { addedCount + updatedCount > 0 }
+
+    public var addedWithoutApp: [UUID: String] {
+        Dictionary(uniqueKeysWithValues: added.filter { $0.appID == nil }.map { ($0.id, $0.name) })
+    }
+
+    public func addingLookalikes() -> SheetImport {
+        var result = self
+        result.subscriptions += lookalikes
+        result.added += lookalikes
+        result.lookalikes = []
+        return result
+    }
 }
 
 public enum SheetError: LocalizedError, Equatable {
@@ -161,6 +180,16 @@ private struct SheetRow {
 }
 
 extension Subscription {
+    fileprivate func looksLike(_ other: Subscription) -> Bool {
+        if let badge, let otherBadge = other.badge, badge != otherBadge { return false }
+        if let appID, let otherID = other.appID { return appID == otherID }
+        return plainName == other.plainName
+    }
+
+    private var plainName: String {
+        name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
+    }
+
     fileprivate func isSamePlan(as other: Subscription) -> Bool {
         (name, badge, price, currency) == (other.name, other.badge, other.price, other.currency)
             && (cycle, firstCharge) == (other.cycle, other.firstCharge)
