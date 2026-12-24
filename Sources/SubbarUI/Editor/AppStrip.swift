@@ -24,7 +24,7 @@ struct AppStrip: View {
                                     }
                                 }
                             Text(listing.brandName)
-                                .font(.system(size: 10.5))
+                                .themedText(size: 10.5)
                                 .foregroundStyle(palette.secondaryText)
                                 .lineLimit(1)
                                 .frame(width: 58)

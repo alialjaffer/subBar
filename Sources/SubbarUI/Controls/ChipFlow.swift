@@ -45,11 +45,11 @@ struct Chip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .themedLabel(size: 11.5, weight: .medium)
-                .foregroundStyle(isSelected ? palette.accentText : palette.secondaryText)
+                .themedText(size: 11.5, weight: .medium)
+                .foregroundStyle(isSelected ? palette.highlightText : palette.secondaryText)
                 .padding(.horizontal, 10)
                 .frame(height: 26)
-                .background(isSelected ? palette.accent : palette.control, in: palette.shape(100))
+                .background(isSelected ? palette.highlight : palette.control, in: palette.shape(100))
         }
         .buttonStyle(PressableStyle())
         .animation(Motion.quick, value: isSelected)

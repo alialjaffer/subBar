@@ -55,11 +55,10 @@ private struct MonthTotal: View {
         let total = snapshot.subscriptions.charges(in: month).total(using: snapshot.converter)
         VStack(alignment: .leading, spacing: 1) {
             Text(MoneyFormat(main: snapshot.mainCurrency).string(total.amount, in: snapshot.mainCurrency))
-                .headline(size: 22)
-                .monospacedDigit()
+                .themedTitle(size: 22)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text("Due in \(month.name)").themedLabel(size: 11).foregroundStyle(palette.secondaryText)
+            Text("Due in \(month.name)").themedText(size: 11).foregroundStyle(palette.secondaryText)
         }
     }
 }
@@ -76,14 +75,14 @@ private struct NextCharge: View {
         HStack(spacing: 9) {
             WidgetIcon(subscription: charge.subscription, entry: entry, size: 28)
             VStack(alignment: .leading, spacing: 0) {
-                Text(charge.subscription.name).font(.system(size: 12, weight: .semibold))
+                Text(charge.subscription.name).themedText(size: 12, weight: .semibold)
                 Text(charge.day.relativeLabel(to: entry.today))
-                    .font(.system(size: 10.5))
+                    .themedText(size: 10.5)
                     .foregroundStyle(palette.secondaryText)
             }
             if showsPrice {
                 Spacer(minLength: 4)
-                Text(price).font(.system(size: 12, weight: .semibold)).monospacedDigit()
+                Text(price).themedFigure(size: 12)
             }
         }
         .lineLimit(1)
@@ -112,7 +111,7 @@ private struct WidgetMonth: View {
             HStack(spacing: 0) {
                 ForEach(WeekdayLabels.short(startingOn: snapshot.firstWeekday), id: \.self) { label in
                     Text(label)
-                        .themedLabel(size: 10, weight: .medium)
+                        .themedText(size: 10, weight: .medium)
                         .foregroundStyle(palette.mutedText)
                         .frame(maxWidth: .infinity)
                 }
@@ -136,7 +135,7 @@ private struct WidgetMonth: View {
             WidgetIcon(subscription: first.subscription, entry: entry, size: 25)
                 .overlay(alignment: .bottomTrailing) {
                     Text(String(day.day))
-                        .font(.system(size: 8, weight: .semibold))
+                        .themedText(size: 8, weight: .semibold)
                         .foregroundStyle(isToday ? palette.accentText : palette.text)
                         .padding(.horizontal, 3)
                         .frame(minWidth: 13, minHeight: 12)
@@ -145,7 +144,7 @@ private struct WidgetMonth: View {
                 }
         } else {
             Text(String(day.day))
-                .font(.system(size: 12, weight: .medium))
+                .themedText(size: 12, weight: .medium)
                 .foregroundStyle(
                     isToday ? palette.accentText : isInMonth ? palette.text : palette.mutedText.opacity(0.55))
                 .frame(width: 24, height: 24)

@@ -134,7 +134,7 @@ struct EditorView: View {
                     .transition(drawerTransition)
                 }
                 HStack {
-                    Text("End date?").themedLabel(size: 12).foregroundStyle(palette.secondaryText)
+                    Text("End date?").themedText(size: 12).foregroundStyle(palette.secondaryText)
                     Spacer()
                     Toggle("End date", isOn: $draft.hasEndDate).toggleStyle(ThemedToggleStyle())
                 }
@@ -162,7 +162,7 @@ struct EditorView: View {
         VStack(alignment: .leading, spacing: 14) {
             Button { showsDetails.toggle() } label: {
                 HStack(spacing: 6) {
-                    Text("More details").themedLabel(size: 12, weight: .medium)
+                    Text("More details").themedText(size: 12, weight: .medium)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 9, weight: .bold))
                         .rotationEffect(.degrees(showsDetails ? 180 : 0))

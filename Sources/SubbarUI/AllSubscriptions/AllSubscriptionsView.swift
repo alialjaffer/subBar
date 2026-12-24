@@ -65,13 +65,13 @@ private struct YearSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("The next 12 months").themedLabel(size: 12).foregroundStyle(palette.secondaryText)
+                Text("The next 12 months").themedText(size: 12).foregroundStyle(palette.secondaryText)
                 Text(money(forecast.total))
-                    .headline(size: 34)
+                    .themedTitle(size: 34)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text("\(money(forecast.total / 12)) a month on average")
-                    .font(.system(size: 12))
+                    .themedText(size: 12)
                     .foregroundStyle(palette.secondaryText)
             }
             HStack(alignment: .bottom, spacing: 5) {
@@ -87,15 +87,14 @@ private struct YearSummary: View {
         let height = 62 * NSDecimalNumber(decimal: month.amount / peak).doubleValue
         return VStack(spacing: 4) {
             Text(isMarked ? money(month.amount) : " ")
-                .font(.system(size: 10.5, weight: .semibold))
-                .monospacedDigit()
+                .themedFigure(size: 10.5)
                 .fixedSize()
                 .frame(width: 0)
             palette.shape(4)
-                .fill(isMarked ? palette.accent : palette.border)
+                .fill(isMarked ? palette.highlight : palette.border)
                 .frame(height: max(2, height))
             Text(month.month.shortName.prefix(1))
-                .themedLabel(size: 10)
+                .themedText(size: 10)
                 .foregroundStyle(isMarked ? palette.text : palette.mutedText)
         }
         .frame(maxWidth: .infinity)

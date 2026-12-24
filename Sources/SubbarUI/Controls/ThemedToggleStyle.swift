@@ -7,12 +7,12 @@ struct ThemedToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             palette.shape(12)
-                .fill(configuration.isOn ? palette.accent : palette.control)
+                .fill(configuration.isOn ? palette.highlight : palette.control)
                 .overlay(palette.shape(12).strokeBorder(palette.border, lineWidth: configuration.isOn ? 0 : 1))
                 .frame(width: 38, height: 22)
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                     palette.shape(9)
-                        .fill(configuration.isOn ? palette.accentText : palette.secondaryText)
+                        .fill(configuration.isOn ? palette.highlightText : palette.secondaryText)
                         .frame(width: 16, height: 16)
                         .padding(3)
                 }

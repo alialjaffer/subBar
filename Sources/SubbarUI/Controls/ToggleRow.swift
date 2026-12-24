@@ -9,7 +9,7 @@ struct ToggleRow: View {
 
     var body: some View {
         HStack {
-            Text(label).font(.system(size: 12.5)).foregroundStyle(palette.text)
+            Text(label).themedText(size: 12.5).foregroundStyle(palette.text)
             Spacer()
             Toggle(label, isOn: $isOn).toggleStyle(ThemedToggleStyle()).labelsHidden()
         }

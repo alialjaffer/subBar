@@ -106,7 +106,7 @@ private struct DayCell: View {
 
     private var plainDay: some View {
         Text(String(day.day))
-            .font(.system(size: 13, weight: .medium))
+            .themedText(size: 13, weight: .medium)
             .foregroundStyle(isToday ? palette.accentText : isInMonth ? palette.text : palette.mutedText.opacity(0.55))
             .frame(width: 26, height: 26)
             .background(isToday ? palette.accent : isHovered ? palette.control : .clear, in: palette.shape(13))
@@ -135,7 +135,7 @@ private struct DayCell: View {
             if isPaid {
                 Image(systemName: "checkmark").font(.system(size: 6.5, weight: .heavy)).foregroundStyle(palette.good)
             }
-            Text(String(day.day)).font(.system(size: 8.5, weight: .semibold))
+            Text(String(day.day)).themedText(size: 8.5, weight: .semibold)
         }
             .fixedSize()
             .foregroundStyle(isInverted ? palette.accentText : palette.text)

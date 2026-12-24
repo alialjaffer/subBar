@@ -14,11 +14,10 @@ package struct BalanceView: View {
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Balance").themedLabel(size: 10.5).foregroundStyle(palette.secondaryText)
+            Text("Balance").themedText(size: 10.5).foregroundStyle(palette.secondaryText)
             Text(format.string(balance.amount, in: balance.currency))
-                .font(.system(size: 14, weight: .semibold))
+                .themedFigure(size: 14)
                 .foregroundStyle(balance.amount <= 0 ? palette.critical : palette.text)
-                .monospacedDigit()
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -39,15 +38,14 @@ package struct MeterView: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 0) {
-                Text(meter.window.label).themedLabel(size: 10.5).foregroundStyle(palette.secondaryText)
+                Text(meter.window.label).themedText(size: 10.5).foregroundStyle(palette.secondaryText)
                 Spacer(minLength: 2)
                 Text(meter.remainingPercent / 100, format: .percent.precision(.fractionLength(0)))
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .themedFigure(size: 10.5)
                     .foregroundStyle(meter.remainingPercent <= 10 ? palette.critical : palette.text)
-                    .monospacedDigit()
             }
             MeterBar(fraction: meter.remainingPercent / 100, tint: tint)
-            Text(resetCaption).themedLabel(size: 9).foregroundStyle(palette.mutedText)
+            Text(resetCaption).themedText(size: 9).foregroundStyle(palette.mutedText)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity)

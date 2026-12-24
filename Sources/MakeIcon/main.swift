@@ -22,39 +22,50 @@ func withShadow(_ blur: CGFloat, _ offset: CGFloat, _ opacity: CGFloat, _ draw: 
     NSGraphicsContext.restoreGraphicsState()
 }
 
+func paint(_ hex: UInt32, _ rect: CGRect, seed: Int, opacity: CGFloat = 1) {
+    let context = NSGraphicsContext.current!.cgContext
+    let stroke = BrushStroke(seed: seed)
+    context.saveGState()
+    context.addPath(stroke.path(in: rect).cgPath)
+    context.setFillColor(color(hex).withAlphaComponent(opacity).cgColor)
+    context.fillPath()
+    context.addPath(stroke.path(in: rect).cgPath)
+    context.clip()
+    context.addPath(stroke.bristles(in: rect).cgPath)
+    context.setStrokeColor(NSColor.white.withAlphaComponent(0.28).cgColor)
+    context.setLineWidth(4)
+    context.strokePath()
+    context.restoreGState()
+}
+
 func drawIcon() {
     let plate = rounded(NSRect(x: 100, y: 100, width: 824, height: 824), 186)
-    withShadow(24, 12, 0.35) { color(0x160A2B).setFill(); plate.fill() }
-    NSGradient(starting: color(0x5A1878), ending: color(0x160A2B))!.draw(in: plate, angle: -90)
+    withShadow(24, 12, 0.28) { color(0xFFF9F2).setFill(); plate.fill() }
 
-    let context = NSGraphicsContext.current!.cgContext
-    context.saveGState()
-    context.translateBy(x: 0, y: 1024)
-    context.scaleBy(x: 1, y: -1)
-    context.addPath(SunShape().path(in: CGRect(x: 262, y: 176, width: 500, height: 500)).cgPath)
-    context.clip()
-    let colors = [color(0xFF3D8B).cgColor, color(0xFFC23C).cgColor] as CFArray
-    let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 1])!
-    context.drawLinearGradient(
-        gradient, start: CGPoint(x: 0, y: 676), end: CGPoint(x: 0, y: 176), options: [])
-    context.restoreGState()
+    NSGraphicsContext.saveGraphicsState()
+    plate.addClip()
+    paint(0xFFE5D9, CGRect(x: 40, y: 700, width: 700, height: 170), seed: 12)
+    paint(0xD8E2DC, CGRect(x: 470, y: 590, width: 560, height: 160), seed: 13)
+    paint(0xFFCAD4, CGRect(x: 20, y: 500, width: 760, height: 170), seed: 14)
+    paint(0xF4ACB7, CGRect(x: 560, y: 470, width: 420, height: 70), seed: 15, opacity: 0.8)
+    paint(0xC9BEDD, CGRect(x: 60, y: 170, width: 900, height: 150), seed: 16, opacity: 0.7)
+    NSGraphicsContext.restoreGraphicsState()
 
-    let page = NSRect(x: 252, y: 196, width: 520, height: 344)
-    color(0xFF3D8B).setFill()
-    rounded(page.offsetBy(dx: 26, dy: -26), 64).fill()
-    color(0x1F1038).setFill()
-    rounded(page, 64).fill()
-    color(0x29D9E8).setStroke()
-    let outline = rounded(page.insetBy(dx: 9, dy: 9), 55)
-    outline.lineWidth = 18
-    outline.stroke()
+    let page = NSRect(x: 262, y: 262, width: 500, height: 470)
+    withShadow(40, 16, 0.22) { color(0xFFFDFA).setFill(); rounded(page, 86).fill() }
+    color(0x3B3144).setFill()
+    for x in [392, 632] as [CGFloat] { rounded(NSRect(x: x - 15, y: 690, width: 30, height: 92), 15).fill() }
 
-    let accents: [Int: UInt32] = [1: 0xFFC23C, 6: 0xFF3D8B, 3: 0x2DE2D0]
-    for index in 0..<8 {
-        color(accents[index] ?? 0x4A2C73).setFill()
-        rounded(
-            NSRect(x: 308 + CGFloat(index % 4) * 108, y: 392 - CGFloat(index / 4) * 116, width: 84, height: 84), 22
-        ).fill()
+    let pigments: [Int: UInt32] = [1: 0xF4ACB7, 5: 0x7FA88F, 6: 0x9F86C0]
+    for index in 0..<9 {
+        let spot = CGRect(
+            x: 326 + CGFloat(index % 3) * 132, y: 552 - CGFloat(index / 3) * 112, width: 108, height: 76)
+        if let pigment = pigments[index] {
+            paint(pigment, spot.insetBy(dx: -8, dy: -8), seed: 40 + index)
+        } else {
+            color(0xE9E2E0).setFill()
+            NSBezierPath(ovalIn: NSRect(x: spot.midX - 19, y: spot.midY - 19, width: 38, height: 38)).fill()
+        }
     }
 }
 

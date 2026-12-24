@@ -35,11 +35,11 @@ struct CurrencyDrawer: View {
         Button(action: action) {
             HStack {
                 Text(currency.format.symbol(for: code))
-                    .font(.system(size: 13, weight: .semibold))
+                    .themedText(size: 13, weight: .semibold)
                     .frame(width: 38, alignment: .leading)
-                Text(name).font(.system(size: 12.5)).lineLimit(1)
+                Text(name).themedText(size: 12.5).lineLimit(1)
                 Spacer()
-                Text(code).themedLabel(size: 11).foregroundStyle(palette.secondaryText)
+                Text(code).themedText(size: 11).foregroundStyle(palette.secondaryText)
             }
             .foregroundStyle(isSelected ? palette.accent : palette.text)
             .padding(.horizontal, 6)

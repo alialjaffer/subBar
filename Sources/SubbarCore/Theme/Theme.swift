@@ -15,33 +15,31 @@ public struct ThemeColors: Codable, Hashable, Sendable {
     public let good: HexColor
     public let warning: HexColor
     public let critical: HexColor
-    public let sky: HexColor?
-    public let outline: HexColor?
+    public let highlight: HexColor?
+    public let highlightText: HexColor?
+    public let washes: [HexColor]?
 }
 
 public struct ThemeStyle: Codable, Hashable, Sendable {
     public enum Corners: String, Codable, Sendable { case round, square }
-    public enum Labels: String, Codable, Sendable { case plain, poster }
-    public enum Calendar: String, Codable, Sendable { case notebook, panel, poster }
-    public enum Meters: String, Codable, Sendable { case smooth, blocks }
-    public enum Backdrop: String, Codable, Sendable { case none, sunset }
+    public enum Typeface: String, Codable, Sendable { case system, serif }
+    public enum Calendar: String, Codable, Sendable { case notebook, panel }
+    public enum Backdrop: String, Codable, Sendable { case none, paint }
 
     public static let standard = ThemeStyle()
 
     public let corners: Corners
-    public let labels: Labels
+    public let typeface: Typeface
     public let calendar: Calendar
-    public let meters: Meters
     public let backdrop: Backdrop
 
     init(
-        corners: Corners = .round, labels: Labels = .plain, calendar: Calendar = .notebook,
-        meters: Meters = .smooth, backdrop: Backdrop = .none
+        corners: Corners = .round, typeface: Typeface = .system, calendar: Calendar = .notebook,
+        backdrop: Backdrop = .none
     ) {
         self.corners = corners
-        self.labels = labels
+        self.typeface = typeface
         self.calendar = calendar
-        self.meters = meters
         self.backdrop = backdrop
     }
 
@@ -49,9 +47,8 @@ public struct ThemeStyle: Codable, Hashable, Sendable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
             corners: try values.decodeIfPresent(Corners.self, forKey: .corners) ?? .round,
-            labels: try values.decodeIfPresent(Labels.self, forKey: .labels) ?? .plain,
+            typeface: try values.decodeIfPresent(Typeface.self, forKey: .typeface) ?? .system,
             calendar: try values.decodeIfPresent(Calendar.self, forKey: .calendar) ?? .notebook,
-            meters: try values.decodeIfPresent(Meters.self, forKey: .meters) ?? .smooth,
             backdrop: try values.decodeIfPresent(Backdrop.self, forKey: .backdrop) ?? .none)
     }
 }

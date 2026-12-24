@@ -11,7 +11,7 @@ struct DrawerButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(text).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                Text(text).themedText(size: 13, weight: .medium).lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .bold))

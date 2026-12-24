@@ -34,7 +34,7 @@ private let stockFolder = URL(filePath: #filePath)
     @Test func everyStockThemeLoads() throws {
         let files = try FileManager.default.contentsOfDirectory(atPath: stockFolder.path).filter { $0.hasSuffix(".json") }
         #expect(library.themes().count == files.count)
-        #expect(library.themes().contains { $0.id == "stock/subbar" && $0.onlyAppearance == .dark })
+        #expect(library.themes().contains { $0.id == "stock/subbar" && $0.onlyAppearance == nil })
     }
 
     @Test func stockThemesAreReadable() {
@@ -49,6 +49,9 @@ private let stockFolder = URL(filePath: #filePath)
                 for surface in [\ThemeColors.background, \.card, \.control] { check(\.secondaryText, surface, 3) }
                 for surface in [\ThemeColors.background, \.card] { check(\.mutedText, surface, 2.4) }
                 check(\.accentText, \.accent, 4.5)
+                if let highlight = colors.highlight, let text = colors.highlightText {
+                    #expect(text.contrast(with: highlight) >= 4.5, "\(theme.name) \(appearance): highlight")
+                }
                 check(\.critical, \.background, 3)
                 check(\.accent, \.control, 2.4)
             }

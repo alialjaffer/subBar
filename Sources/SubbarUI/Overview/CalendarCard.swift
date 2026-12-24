@@ -41,7 +41,7 @@ struct CalendarCard: View {
                     Text(model.month.name)
                     Text(String(model.month.year)).foregroundStyle(palette.mutedText)
                 }
-                .themedLabel(size: 16, weight: .semibold)
+                .themedTitle(size: 16)
             }
             .buttonStyle(.plain)
             .help("Go to the current month")
@@ -60,7 +60,7 @@ struct CalendarCard: View {
         HStack(spacing: 0) {
             ForEach(WeekdayLabels.short(startingOn: firstWeekday), id: \.self) { label in
                 Text(label)
-                    .themedLabel(size: 10.5, weight: .medium)
+                    .themedText(size: 10.5, weight: .medium)
                     .foregroundStyle(palette.mutedText)
                     .frame(maxWidth: .infinity)
             }
@@ -83,20 +83,15 @@ private struct CardBackground: View {
                 page(palette.cardEdge).padding(.horizontal, 7).offset(y: 8)
                 page(palette.cardEdge).padding(.horizontal, 3).offset(y: 4)
             }
-            if palette.style.calendar == .poster {
-                palette.shape(16).fill(palette.accent).offset(x: 5, y: 5)
-            }
             page(palette.card)
         }
         .compositingGroup()
-        .shadow(color: .black.opacity(0.09), radius: 12, y: 6)
+        .shadow(color: palette.shadow.opacity(0.1), radius: 12, y: 6)
     }
 
     private func page(_ fill: Color) -> some View {
         let shape = palette.shape(18)
-        return shape.fill(fill).overlay(shape.strokeBorder(
-                palette.style.calendar == .poster ? palette.outline ?? palette.border : palette.border,
-                lineWidth: palette.style.calendar == .poster ? 1.5 : 1))
+        return shape.fill(fill).overlay(shape.strokeBorder(palette.border, lineWidth: 1))
     }
 }
 

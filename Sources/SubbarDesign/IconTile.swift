@@ -33,7 +33,7 @@ package struct IconTile: View {
             image.resizable().interpolation(.high).scaledToFill()
         } else {
             Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
-                .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+                .themedTitle(size: size * 0.5)
                 .foregroundStyle(isThemed ? palette.accent : .white)
                 .frame(width: size, height: size)
                 .background(initialBackground)

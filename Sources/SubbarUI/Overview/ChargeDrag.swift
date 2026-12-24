@@ -43,7 +43,7 @@ private struct SubscriptionDragPreview: View {
 
     var body: some View {
         Text(name)
-            .font(.system(size: 12, weight: .semibold))
+            .themedText(size: 12, weight: .semibold)
             .foregroundStyle(palette.accentText)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)

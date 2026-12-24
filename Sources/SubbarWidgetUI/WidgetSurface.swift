@@ -15,7 +15,7 @@ struct WidgetSurface<Content: View>: View {
                 content(snapshot)
             } else {
                 Text("Add a subscription in Subbar")
-                    .font(.system(size: 12))
+                    .themedText(size: 12)
                     .foregroundStyle(palette.secondaryText)
                     .multilineTextAlignment(.center)
             }
@@ -24,7 +24,7 @@ struct WidgetSurface<Content: View>: View {
         .foregroundStyle(palette.text)
         .environment(\.palette, palette)
         .containerBackground(for: .widget) {
-            DuskBackground().environment(\.palette, palette)
+            Paper().environment(\.palette, palette)
         }
     }
 

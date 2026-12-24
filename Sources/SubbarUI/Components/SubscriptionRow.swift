@@ -16,10 +16,10 @@ struct SubscriptionRow: View {
             SubscriptionIcon(subscription, size: 30)
             VStack(alignment: .leading, spacing: 1) {
                 Text(subscription.name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .themedText(size: 13, weight: .semibold)
                     .lineLimit(1)
                 Text(detail)
-                    .font(.system(size: 11))
+                    .themedText(size: 11)
                     .foregroundStyle(palette.secondaryText)
             }
             Spacer()
@@ -41,12 +41,11 @@ struct SubscriptionRow: View {
         let converted = currency.converter.price(of: subscription)
         return VStack(alignment: .trailing, spacing: 1) {
             Text(converted.map { currency.format.string($0, in: currency.main) } ?? original)
-                .font(.system(size: 13, weight: .semibold))
+                .themedFigure(size: 13)
             if let caption = caption(original: original, converted: converted) {
-                Text(caption).font(.system(size: 11)).foregroundStyle(palette.secondaryText)
+                Text(caption).themedFigure(size: 10.5, weight: .regular).foregroundStyle(palette.secondaryText)
             }
         }
-        .monospacedDigit()
     }
 
     private func caption(original: String, converted: Decimal?) -> String? {

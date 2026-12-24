@@ -15,7 +15,7 @@ struct ThemeSidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Themes").themedLabel(size: 13, weight: .semibold)
+                Text("Themes").themedTitle(size: 15)
                 Spacer()
                 IconButton(label: "Close themes", systemImage: "xmark", action: onClose)
             }
@@ -34,7 +34,7 @@ struct ThemeSidebar: View {
             .scrollIndicators(.never)
             if let message = model.errorMessage {
                 Text(message)
-                    .font(.system(size: 11))
+                    .themedText(size: 11)
                     .foregroundStyle(palette.critical)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -82,7 +82,7 @@ private struct ThemeSwatch: View {
                         palette.shape(10).strokeBorder(
                             isSelected ? palette.accent : palette.border, lineWidth: isSelected ? 2 : 1))
                 Text(theme.name)
-                    .themedLabel(size: 11, weight: isSelected ? .semibold : .regular)
+                    .themedText(size: 11, weight: isSelected ? .semibold : .regular)
                     .foregroundStyle(isSelected ? palette.text : palette.secondaryText)
                     .lineLimit(1)
             }
@@ -107,7 +107,7 @@ private struct ThemePreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Capsule().fill(palette.isPoster ? palette.warning : palette.text).frame(width: 44, height: 7)
+            Capsule().fill(palette.text).frame(width: 44, height: 7)
             HStack(spacing: 5) {
                 ForEach([palette.accent, palette.good, palette.warning, palette.critical], id: \.self) { color in
                     palette.shape(5).fill(color).frame(width: 10, height: 10)
@@ -120,9 +120,9 @@ private struct ThemePreview: View {
         }
         .padding(9)
         .background(alignment: .topTrailing) {
-            if palette.hasSunset { Sun().frame(width: 38, height: 38).offset(x: -10, y: 6) }
+            PaintedSky(progress: 0.75).frame(height: 44)
         }
-        .background(DuskBackground())
+        .background(Paper())
         .clipShape(palette.shape(10))
     }
 }

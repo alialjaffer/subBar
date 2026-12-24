@@ -47,7 +47,7 @@ struct UsageAccountFields: View {
 
     private func note(_ text: String, color: Color? = nil) -> some View {
         Text(text)
-            .font(.system(size: 10.5))
+            .themedText(size: 10.5)
             .foregroundStyle(color ?? palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

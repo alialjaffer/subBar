@@ -15,13 +15,13 @@ package struct BadgeOverlay: ViewModifier {
         content.overlay(alignment: .topTrailing) {
             if let text, !text.isEmpty {
                 Text(text)
-                    .font(.system(size: fontSize, weight: .bold))
+                    .themedText(size: fontSize, weight: .bold)
                     .lineLimit(1)
                     .fixedSize()
-                    .foregroundStyle(palette.accentText)
+                    .foregroundStyle(palette.highlightText)
                     .padding(.horizontal, fontSize * 0.45)
                     .frame(minWidth: fontSize * 1.6, minHeight: fontSize * 1.6)
-                    .background(palette.accent, in: palette.shape(100))
+                    .background(palette.highlight, in: palette.shape(100))
                     .overlay(palette.shape(100).strokeBorder(palette.background, lineWidth: 1))
                     .offset(x: fontSize * 0.85, y: fontSize * -0.65)
             }

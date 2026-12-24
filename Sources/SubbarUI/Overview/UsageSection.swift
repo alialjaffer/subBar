@@ -17,9 +17,9 @@ struct UsageSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("AI limits").sectionTitle()
+                Text("AI limits").themedTitle(size: 16)
                 Spacer()
-                Text("Remaining").themedLabel(size: 11, weight: .medium).foregroundStyle(palette.secondaryText)
+                Text("Remaining").themedText(size: 11, weight: .medium).foregroundStyle(palette.secondaryText)
             }
             .frame(height: Self.headerHeight)
             ScrollView {
@@ -66,7 +66,7 @@ struct UsageSection: View {
             ForEach(report.meters, id: \.self) { MeterView(meter: $0) }
         case .problem(let message):
             Text(message)
-                .font(.system(size: 11))
+                .themedText(size: 11)
                 .foregroundStyle(palette.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case nil:

@@ -12,7 +12,7 @@ struct ClaudeConnectionRow: View {
     var body: some View {
         HStack {
             Text(errorMessage ?? status)
-                .font(.system(size: 10.5))
+                .themedText(size: 10.5)
                 .foregroundStyle(errorMessage == nil ? palette.secondaryText : palette.critical)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()

@@ -22,17 +22,18 @@ A theme is a JSON file with a `name` and a `light` section, a `dark` section, or
 | `accent`, `accentText` | The main button, today, labels, and the text on them |
 | `good`, `warning`, `critical` | Meters above 30%, from 30% to 11%, and at 10% or less |
 
-Two more roles are optional. `sky` tints the top of the panel, which fades into `background`. `outline` is a second bright color for the poster style. Without them, the panel is flat and the outline uses `border`.
+Three more roles are optional. `highlight` and `highlightText` color the selected option, switches, and icon labels. Without them, `accent` does that work. `washes` is a list of up to four pigments for the painted backdrop.
 
 The optional `style` section changes shapes. Leave out a key to get the first value.
 
 | Key | Values |
 | --- | --- |
 | `corners` | `round`, `square` |
-| `labels` | `plain`, `poster` for slanted capitals, and buttons that press into a hard shadow |
-| `calendar` | `notebook` with rings and stacked pages, `panel` for a flat card, `poster` for an outlined card with a hard shadow |
-| `meters` | `smooth`, `blocks` |
-| `backdrop` | `none`, `sunset` for a striped sun that sinks behind the calendar as the month passes |
+| `typeface` | `system`, `serif` for Fraunces titles, Karla text, and Spline Sans Mono figures |
+| `calendar` | `notebook` with rings and stacked pages, `panel` for a flat card |
+| `backdrop` | `none`, `paint` for brush strokes and paper grain. A dab of `highlight` crosses the sky as the month passes. |
+
+The Subbar theme follows the Plein Air system: cream paper and never white, violet ink and never black, violet shadows, and pastel pigments that carry meaning. Keep to that when you change it.
 
 If people turn on **Subscription icons follow theme**, `IconTint` redraws each app icon from `control` to `accent`. Those two roles need clear contrast.
 

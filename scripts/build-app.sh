@@ -30,7 +30,9 @@ for key in CFBundleShortVersionString CFBundleVersion; do
     /usr/libexec/PlistBuddy -c "Set $key $value" "$widget/Contents/Info.plist"
 done
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
-cp -R Resources/Themes "$app/Contents/Resources/Themes"
+cp -R Resources/Themes Resources/Fonts "$app/Contents/Resources/"
+mkdir -p "$widget/Contents/Resources"
+cp -R Resources/Fonts "$widget/Contents/Resources/"
 
 options=(--force --options runtime --sign "$identity")
 if [[ "$identity" != "-" ]]; then

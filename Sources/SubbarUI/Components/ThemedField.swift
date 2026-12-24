@@ -16,7 +16,7 @@ private struct ThemedField: ViewModifier {
     func body(content: Content) -> some View {
         content
             .textFieldStyle(.plain)
-            .font(.system(size: 13))
+            .themedText(size: 13)
             .padding(.horizontal, 11)
             .frame(height: height)
             .background(palette.control, in: palette.shape(9))

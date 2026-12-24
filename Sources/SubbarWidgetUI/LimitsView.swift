@@ -22,7 +22,7 @@ package struct LimitsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
                         WidgetIcon(subscription: usage[0].subscription, entry: entry, size: 24)
-                        Text(usage[0].subscription.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                        Text(usage[0].subscription.name).themedText(size: 12, weight: .semibold).lineLimit(1)
                     }
                     readings(usage[0].report, format)
                     Spacer(minLength: 0)
@@ -54,7 +54,7 @@ private struct Message: View {
 
     var body: some View {
         Text("No current limits")
-            .font(.system(size: 12))
+            .themedText(size: 12)
             .foregroundStyle(palette.secondaryText)
     }
 }

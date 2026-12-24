@@ -2,28 +2,21 @@ import SubbarDesign
 import SwiftUI
 
 struct HeaderBar<Leading: View, Trailing: View>: View {
-    let title: String
+    var title: String?
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
 
-    @Environment(\.palette) private var palette
-
     var body: some View {
         ZStack {
-            if !palette.isPoster { titleText }
+            if let title { Text(title).themedTitle(size: 15) }
             HStack(spacing: 6) {
                 leading
-                if palette.isPoster { titleText.padding(.leading, 4) }
                 Spacer()
                 trailing
             }
         }
         .padding(.horizontal, Metrics.margin - 6)
         .padding(.top, 14)
-    }
-
-    private var titleText: some View {
-        Text(title).themedLabel(size: 15, weight: .semibold)
     }
 }
 

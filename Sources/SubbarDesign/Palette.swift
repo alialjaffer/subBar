@@ -17,8 +17,11 @@ package struct Palette {
     package let warning: Color
     package let critical: Color
     package var style = ThemeStyle.standard
-    package var sky: Color?
-    package var outline: Color?
+    package var highlight: Color
+    package var highlightText: Color
+    package var washes: [Color] = []
+    package var shadow = Color.black
+    package var isLight = false
     package var iconTint: IconTint?
 
     package static let system = Palette(
@@ -27,11 +30,13 @@ package struct Palette {
         control: Color(nsColor: .quaternarySystemFill), badge: Color(nsColor: .windowBackgroundColor),
         text: Color(nsColor: .labelColor), secondaryText: Color(nsColor: .secondaryLabelColor),
         mutedText: Color(nsColor: .tertiaryLabelColor), accent: Color(nsColor: .labelColor),
-        accentText: Color(nsColor: .windowBackgroundColor), good: .green, warning: .orange, critical: .red)
+        accentText: Color(nsColor: .windowBackgroundColor), good: .green, warning: .orange, critical: .red,
+        highlight: Color(nsColor: .labelColor), highlightText: Color(nsColor: .windowBackgroundColor))
 }
 
 extension Palette {
     package init(_ colors: ThemeColors, style: ThemeStyle) {
+        let isLight = colors.background.luminance > 0.4
         self.init(
             background: Color(colors.background), card: Color(colors.card), cardEdge: Color(colors.cardEdge),
             border: Color(colors.border), control: Color(colors.control), badge: Color(colors.badge),
@@ -39,7 +44,10 @@ extension Palette {
             mutedText: Color(colors.mutedText), accent: Color(colors.accent),
             accentText: Color(colors.accentText), good: Color(colors.good), warning: Color(colors.warning),
             critical: Color(colors.critical), style: style,
-            sky: colors.sky.map(Color.init), outline: colors.outline.map(Color.init),
+            highlight: Color(colors.highlight ?? colors.accent),
+            highlightText: Color(colors.highlightText ?? colors.accentText),
+            washes: (colors.washes ?? [colors.accent]).map(Color.init),
+            shadow: isLight ? Color(colors.text) : .black, isLight: isLight,
             iconTint: IconTint(shadow: colors.control, highlight: colors.accent))
     }
 }
@@ -60,8 +68,10 @@ extension Palette {
         RoundedRectangle(cornerRadius: corner(radius), style: .continuous)
     }
 
-    package var isPoster: Bool { style.labels == .poster }
-    package var hasSunset: Bool { style.backdrop == .sunset }
+    package var button: RoundedRectangle { shape(style.typeface == .serif ? 100 : 8) }
+
+    package var isSerif: Bool { style.typeface == .serif }
+    package var isPainted: Bool { style.backdrop == .paint }
 }
 
 private struct PaletteKey: EnvironmentKey {

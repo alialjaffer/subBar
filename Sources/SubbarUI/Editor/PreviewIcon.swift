@@ -16,7 +16,7 @@ struct PreviewIcon: View {
             .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
             .overlay(alignment: .bottomTrailing) {
                 Text(String(CalendarDay(draft.firstCharge).day))
-                    .font(.system(size: 14, weight: .semibold))
+                    .themedText(size: 14, weight: .semibold)
                     .contentTransition(.numericText())
                     .foregroundStyle(palette.text)
                     .padding(.horizontal, 6)

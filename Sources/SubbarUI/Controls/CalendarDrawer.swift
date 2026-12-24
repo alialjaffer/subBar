@@ -21,7 +21,7 @@ struct CalendarDrawer: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack {
-                Text("\(month.name) \(String(month.year))").font(.system(size: 13, weight: .semibold))
+                Text("\(month.name) \(String(month.year))").themedText(size: 13, weight: .semibold)
                 Spacer()
                 IconButton(label: "Previous month", systemImage: "chevron.left") { month = month.adding(months: -1) }
                 IconButton(label: "Next month", systemImage: "chevron.right") { month = month.adding(months: 1) }
@@ -42,7 +42,7 @@ struct CalendarDrawer: View {
         let isAllowed = minimum.map { day >= $0 } ?? true
         return Button { onPick(day) } label: {
             Text(String(day.day))
-                .font(.system(size: 12, weight: isSelected ? .bold : .medium))
+                .themedText(size: 12, weight: isSelected ? .bold : .medium)
                 .foregroundStyle(
                     isSelected ? palette.accentText
                         : day.calendarMonth == month ? palette.text : palette.mutedText)

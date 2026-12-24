@@ -11,7 +11,7 @@ struct ThemedSurface: ViewModifier {
         content
             .foregroundStyle(palette.text)
             .tint(palette.accent)
-            .background(DuskBackground())
+            .background(Paper())
             .background(WindowAppearance(appearance: theme?.onlyAppearance))
             .environment(\.palette, palette)
     }

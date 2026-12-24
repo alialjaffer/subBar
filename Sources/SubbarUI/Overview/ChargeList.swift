@@ -16,7 +16,7 @@ struct ChargeList: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack {
-                Text(title).sectionTitle()
+                Text(title).themedTitle(size: 16)
                 Spacer()
                 if model.selectedDay == nil {
                     orderMenu
@@ -30,7 +30,7 @@ struct ChargeList: View {
 
             if charges.isEmpty {
                 Text(emptyMessage)
-                    .font(.system(size: 12))
+                    .themedText(size: 12)
                     .foregroundStyle(palette.secondaryText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

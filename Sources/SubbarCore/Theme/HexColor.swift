@@ -19,7 +19,7 @@ public struct HexColor: Hashable, Sendable {
         return (levels[1] + 0.05) / (levels[0] + 0.05)
     }
 
-    private var luminance: Double {
+    public var luminance: Double {
         func linear(_ channel: UInt8) -> Double {
             let value = Double(channel) / 255
             return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)

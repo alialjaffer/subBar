@@ -29,7 +29,7 @@ struct SettingsView: View {
                 ToggleRow(label: "Show upcoming", isOn: $showsUpcoming)
                 ToggleRow(label: "Open at login", isOn: launchBinding)
                 if let loginError {
-                    Text(loginError).font(.system(size: 11)).foregroundStyle(palette.critical)
+                    Text(loginError).themedText(size: 11).foregroundStyle(palette.critical)
                 }
             }
             .labeledContentStyle(StackedFieldStyle())
@@ -37,7 +37,7 @@ struct SettingsView: View {
             Spacer()
             Button("Quit Subbar") { NSApplication.shared.terminate(nil) }.buttonStyle(SecondaryButtonStyle())
             Text("Version \(version)")
-                .font(.system(size: 11))
+                .themedText(size: 11)
                 .foregroundStyle(palette.secondaryText)
                 .padding(Metrics.margin)
         }

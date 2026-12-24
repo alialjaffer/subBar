@@ -14,15 +14,15 @@ struct SegmentedChoice<Value: Hashable>: View {
                 let isSelected = option.value == selection
                 Button { selection = option.value } label: {
                     Text(option.label)
-                        .themedLabel(size: 12, weight: .medium)
+                        .themedText(size: 12, weight: .medium)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                        .foregroundStyle(isSelected ? palette.accentText : palette.secondaryText)
+                        .foregroundStyle(isSelected ? palette.highlightText : palette.secondaryText)
                         .frame(maxWidth: .infinity)
                         .frame(height: 28)
                         .background {
                             if isSelected {
-                                palette.shape(8).fill(palette.accent)
+                                palette.shape(8).fill(palette.highlight)
                                     .matchedGeometryEffect(id: "selection", in: namespace)
                             }
                         }

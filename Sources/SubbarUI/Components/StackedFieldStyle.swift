@@ -6,7 +6,7 @@ struct StackedFieldStyle: LabeledContentStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            configuration.label.themedLabel(size: 11.5).foregroundStyle(palette.secondaryText)
+            configuration.label.themedText(size: 11.5).foregroundStyle(palette.secondaryText)
             configuration.content.labelsHidden()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
