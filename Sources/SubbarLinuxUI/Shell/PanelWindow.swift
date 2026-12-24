@@ -80,8 +80,8 @@ package final class PanelWindow {
     private func mainColumn() -> Widget {
         let banner = Live { [weak self] in self?.bannerWidget() ?? Box() }
         let screen = Live { [weak self] in self?.screenWidget() ?? Box() }
-        let scroll = ScrollArea(screen, maxHeight: maximumHeight()).bind { [weak self] widget in
-            guard let self, let area = widget as? ScrollArea else { return }
+        let scroll = ScrollArea(screen, maxHeight: maximumHeight()).bind { [weak self] area in
+            guard let self else { return }
             _ = area.maxHeight(self.maximumHeight())
         }
         let content = Box(.vertical, children: [banner, scroll])

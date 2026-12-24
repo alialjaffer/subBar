@@ -9,6 +9,11 @@ private func textContentProvider(_ text: String) -> UnsafeMutablePointer<GdkCont
     return gdk_content_provider_new_for_value(&value)
 }
 
+private func droppedValue(_ params: UnsafeMutableRawPointer?) -> UnsafeMutablePointer<GValue>? {
+    guard let wrapper = inputValue(params, 1), let boxed = g_value_get_boxed(wrapper) else { return nil }
+    return boxed.assumingMemoryBound(to: GValue.self)
+}
+
 private func urlsFromFileList(_ list: OpaquePointer?) -> [URL] {
     guard let list, let files = gdk_file_list_get_files(list) else { return [] }
     var result: [URL] = []
@@ -50,9 +55,8 @@ public extension Widget {
         let target = gtk_drop_target_new(g_type_from_name("gchararray"), GDK_ACTION_COPY)!
         let targetPointer = UnsafeMutableRawPointer(target)
         inputSignalReturning(targetPointer, "drop") { [accept] returnValue, params in
-            guard let boxed = inputValue(params, 1).flatMap({ g_value_get_boxed($0) }) else { return }
-            let value = boxed.assumingMemoryBound(to: GValue.self)
-            guard g_type_check_value_holds(value, g_type_from_name("gchararray")) != 0,
+            guard let value = droppedValue(params),
+                  g_type_check_value_holds(value, g_type_from_name("gchararray")) != 0,
                   let text = g_value_get_string(value) else { return }
             accept(String(cString: text))
             inputReturn(returnValue, true)
@@ -68,7 +72,8 @@ public extension Widget {
         let target = gtk_drop_target_new(gdk_file_list_get_type(), GDK_ACTION_COPY)!
         let targetPointer = UnsafeMutableRawPointer(target)
         inputSignalReturning(targetPointer, "drop") { [accept] returnValue, params in
-            guard let value = inputValue(params, 1) else { return }
+            guard let value = droppedValue(params),
+                  g_type_check_value_holds(value, gdk_file_list_get_type()) != 0 else { return }
             let boxed = g_value_get_boxed(value)
             accept(urlsFromFileList(boxed.map { OpaquePointer($0) }))
             inputReturn(returnValue, true)

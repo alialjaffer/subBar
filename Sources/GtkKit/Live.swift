@@ -126,15 +126,13 @@ private func bindDestroy(_ data: UnsafeMutableRawPointer?) {
 
 @MainActor
 private final class BindState {
-    let pointer: UnsafeMutablePointer<GtkWidget>
-    let update: @MainActor (Widget) -> Void
+    let perform: @MainActor () -> Void
     var scheduled = false
     var sourceID: UInt32 = 0
     var stopped = false
 
-    init(pointer: UnsafeMutablePointer<GtkWidget>, update: @escaping @MainActor (Widget) -> Void) {
-        self.pointer = pointer
-        self.update = update
+    init(perform: @escaping @MainActor () -> Void) {
+        self.perform = perform
     }
 
     func start() {
@@ -161,8 +159,7 @@ private final class BindState {
 
     func run() {
         withObservationTracking {
-            let widget = Widget(pointer)
-            update(widget)
+            perform()
         } onChange: { [weak self] in
             if Thread.isMainThread {
                 MainActor.assumeIsolated {
@@ -199,10 +196,13 @@ private func bindIdle(_ data: UnsafeMutableRawPointer?) -> Int32 {
 
 extension Widget {
     @discardableResult
-    public final func bind(_ update: @escaping @MainActor (Widget) -> Void) -> Self {
+    public final func bind(_ update: @escaping @MainActor (Self) -> Void) -> Self {
         bindCounter += 1
         let key = "gtkkit.bind.\(bindCounter)"
-        let state = BindState(pointer: pointer, update: update)
+        let state = BindState { [weak self] in
+            guard let self else { return }
+            update(self)
+        }
         let pointerValue = Unmanaged.passRetained(state).toOpaque()
         key.withCString {
             gtkkit_set_data_full(UnsafeMutableRawPointer(pointer), $0, pointerValue, bindDestroy)
