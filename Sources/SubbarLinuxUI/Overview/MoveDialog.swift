@@ -27,11 +27,14 @@ private func moveDialog(_ actions: OverviewActions) -> Widget {
     .align(horizontal: .center)
     .margin(20)
     let card = Box(.vertical, children: [content]).css("card").sizeRequest(width: 290)
+    let column = Box(.vertical, children: [Box(.vertical).vexpand(), card, Box(.vertical).vexpand()])
+    let centered = Box(.horizontal, children: [Box(.vertical).hexpand(), column, Box(.vertical).hexpand()]).expand()
     let dim = Canvas { cr, width, height in
         cr.rectangle(x: 0, y: 0, width: width, height: height)
         cr.fill(color: RGBA(hex: 0x000000, alpha: 0.35))
     }
     .expand()
+    .align(horizontal: .fill, vertical: .fill)
     .onClick { actions.cancelMove() }
-    return Overlay(child: dim, overlays: [card]).expand().align(horizontal: .fill, vertical: .fill)
+    return Overlay(child: dim, overlays: [centered]).expand()
 }

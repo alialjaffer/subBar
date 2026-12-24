@@ -30,7 +30,7 @@ private func monthBar(actions: OverviewActions) -> Widget {
     ])) {
         actions.model.show(actions.model.today.calendarMonth)
     }
-    .css("calendar-month-button")
+    .css("day-cell")
     .tooltip("Go to the current month")
     .accessibleLabel("Go to the current month")
     return Box(.horizontal, spacing: 5, children: [

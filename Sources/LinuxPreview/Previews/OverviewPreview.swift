@@ -1,3 +1,4 @@
+import Foundation
 import GtkKit
 import SubbarCore
 import SubbarLinuxUI
@@ -9,7 +10,11 @@ enum OverviewPreview {
         OverviewScreen(
             context: context,
             model: OverviewModel(today: CalendarDay(.now)),
-            navigate: { _ in },
-            toggleSide: { _ in })
+            navigate: { screen in log("navigate \(screen)") },
+            toggleSide: { side in log("side \(side)") })
+    }
+
+    private static func log(_ line: String) {
+        FileHandle.standardError.write(Data((line + "\n").utf8))
     }
 }
