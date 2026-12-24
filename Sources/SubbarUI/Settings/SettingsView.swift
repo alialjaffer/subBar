@@ -42,9 +42,9 @@ struct SettingsView: View {
             }
             .labeledContentStyle(FieldRowStyle())
             .padding(Layout.margin)
-            ThemePicker().padding(.horizontal, Layout.margin)
+            Spacer()
             Button("Quit Subbar") { NSApplication.shared.terminate(nil) }
-                .controlSize(.large)
+                .buttonStyle(SecondaryButtonStyle())
                 .padding(.top, 12)
             Text("Version \(version)")
             .font(.system(size: 11))

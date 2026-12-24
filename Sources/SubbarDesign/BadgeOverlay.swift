@@ -21,8 +21,8 @@ package struct BadgeOverlay: ViewModifier {
                     .foregroundStyle(palette.accentText)
                     .padding(.horizontal, fontSize * 0.45)
                     .frame(minWidth: fontSize * 1.6, minHeight: fontSize * 1.6)
-                    .background(palette.accent, in: .capsule)
-                    .overlay(Capsule().strokeBorder(palette.background, lineWidth: 1))
+                    .background(palette.accent, in: palette.shape(100))
+                    .overlay(palette.shape(100).strokeBorder(palette.background, lineWidth: 1))
                     .offset(x: fontSize * 0.85, y: fontSize * -0.65)
             }
         }

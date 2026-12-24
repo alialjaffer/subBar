@@ -13,9 +13,9 @@ struct AppPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Icon").font(.system(size: 12)).foregroundStyle(palette.secondaryText).frame(width: 96, alignment: .leading)
+                Text("Icon").themedLabel(size: 12).foregroundStyle(palette.secondaryText).frame(width: 104, alignment: .leading)
                 TextField("Icon search", text: $query, prompt: Text("Search another app"))
-                    .textFieldStyle(.roundedBorder)
+                    .themedField()
                 if selection != nil {
                     Button("Use initial") { onSelect(nil) }
                         .buttonStyle(.plain)
@@ -69,7 +69,7 @@ private struct ListingRow: View {
             }
             .padding(.horizontal, 8)
             .frame(height: 40)
-            .background(isHovered || isSelected ? palette.control : .clear, in: .rect(cornerRadius: 10))
+            .background(isHovered || isSelected ? palette.control : .clear, in: palette.shape(10))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

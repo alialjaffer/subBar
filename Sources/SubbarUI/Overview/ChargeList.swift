@@ -16,7 +16,7 @@ struct ChargeList: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack {
-                Text(title).font(.system(size: 16, weight: .semibold))
+                Text(title).sectionTitle()
                 Spacer()
                 if model.selectedDay == nil {
                     orderMenu

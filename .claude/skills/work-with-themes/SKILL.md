@@ -9,7 +9,7 @@ A theme is a JSON file with a `name` and a `light` section, a `dark` section, or
 
 - Stock themes are in `Resources/Themes`. The file name is the theme ID, so do not rename a shipped file.
 - Added themes are in `~/Library/Application Support/Subbar/Themes`.
-- `ThemeColors` in `Sources/SubbarCore/Theme/Theme.swift` defines the roles. Every role is required, and every value is `#RRGGBB`.
+- `ThemeColors` in `Sources/SubbarCore/Theme/Theme.swift` defines the roles. Every role in the table is required, and every value is `#RRGGBB`.
 
 | Role | Used for |
 | --- | --- |
@@ -22,13 +22,24 @@ A theme is a JSON file with a `name` and a `light` section, a `dark` section, or
 | `accent`, `accentText` | The main button, today, labels, and the text on them |
 | `good`, `warning`, `critical` | Meters above 30%, from 30% to 11%, and at 10% or less |
 
+Two more roles are optional: `horizon` and `rim` color the pixel planet. Without them, the planet uses `accent` and `good`.
+
+The optional `style` section changes shapes. Leave out a key to get the first value.
+
+| Key | Values |
+| --- | --- |
+| `corners` | `round`, `square`. Square also turns meters into blocks. |
+| `labels` | `plain`, `mono` for monospaced capitals |
+| `calendar` | `notebook` with rings and stacked pages, `panel` for a flat card |
+| `backdrop` | `none`, `horizon` for the pixel planet. It also moves the total and the titles to the left, away from the planet. |
+
 ## Create a theme
 
 1. Copy `Resources/Themes/subbar.json`.
 2. If the theme follows a published palette, take the hex codes from its official repository and check its license. Do not write them from memory.
 3. Assign the roles. `card` must stand out from `background`, or `border` must show its edge. `control` must be visible on `background`.
 4. To ship it, save it in `Resources/Themes`, add its name and source to `README.md`, and run `make test`. The `stockThemesAreReadable` test checks contrast and names each pair that fails. Change the color, not the limit.
-5. To try it, open **Settings**, click **Add theme…**, and choose the file. Look at the calendar, the editor, and the settings in both appearances.
+5. To try it, click the palette at the top of the panel, click **Add theme…**, and choose the file. Look at the calendar, the editor, and the settings in both appearances.
 
 ## Add a color role
 

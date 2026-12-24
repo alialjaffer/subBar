@@ -56,10 +56,11 @@ private struct MonthTotal: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(MoneyFormat(main: snapshot.mainCurrency).string(total.amount, in: snapshot.mainCurrency))
                 .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(palette.headline)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text("Due in \(month.name)").font(.system(size: 11)).foregroundStyle(palette.secondaryText)
+            Text("Due in \(month.name)").themedLabel(size: 11).foregroundStyle(palette.secondaryText)
         }
     }
 }
@@ -112,7 +113,7 @@ private struct WidgetMonth: View {
             HStack(spacing: 0) {
                 ForEach(WeekdayLabels.short(startingOn: snapshot.firstWeekday), id: \.self) { label in
                     Text(label)
-                        .font(.system(size: 10, weight: .medium))
+                        .themedLabel(size: 10, weight: .medium)
                         .foregroundStyle(palette.mutedText)
                         .frame(maxWidth: .infinity)
                 }
@@ -140,7 +141,7 @@ private struct WidgetMonth: View {
                         .foregroundStyle(isToday ? palette.accentText : palette.text)
                         .padding(.horizontal, 3)
                         .frame(minWidth: 13, minHeight: 12)
-                        .background(isToday ? palette.accent : palette.badge, in: .capsule)
+                        .background(isToday ? palette.accent : palette.badge, in: palette.shape(100))
                         .offset(x: 6, y: 4)
                 }
         } else {
@@ -149,7 +150,7 @@ private struct WidgetMonth: View {
                 .foregroundStyle(
                     isToday ? palette.accentText : isInMonth ? palette.text : palette.mutedText.opacity(0.55))
                 .frame(width: 24, height: 24)
-                .background(isToday ? palette.accent : .clear, in: .circle)
+                .background(isToday ? palette.accent : .clear, in: palette.shape(12))
         }
     }
 }

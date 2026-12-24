@@ -15,6 +15,7 @@ struct UsageAccountFields: View {
         case .apiKey:
             LabeledContent("API key") {
                 SecureField("API key", text: $apiKey, prompt: Text(isNew ? "Paste your key" : "Saved. Paste to replace."))
+                    .themedField()
             }
             profileNote
         case .tool(let name):
@@ -36,6 +37,7 @@ struct UsageAccountFields: View {
         let standard = account.defaultLocation ?? ""
         LabeledContent(label) {
             TextField("Location", text: $location, prompt: Text(standard))
+                .themedField()
                 .help("Leave empty to use \(standard)")
         }
         if !account.locationExists {

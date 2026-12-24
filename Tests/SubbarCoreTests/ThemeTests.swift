@@ -34,7 +34,7 @@ private let stockFolder = URL(filePath: #filePath)
     @Test func everyStockThemeLoads() throws {
         let files = try FileManager.default.contentsOfDirectory(atPath: stockFolder.path).filter { $0.hasSuffix(".json") }
         #expect(library.themes().count == files.count)
-        #expect(library.themes().contains { $0.id == "stock/subbar" && $0.onlyAppearance == nil })
+        #expect(library.themes().contains { $0.id == "stock/subbar" && $0.onlyAppearance == .dark })
     }
 
     @Test func stockThemesAreReadable() {
@@ -79,6 +79,7 @@ private let stockFolder = URL(filePath: #filePath)
         #expect(error(try file(#"{"name": " ", "dark": null}"#)) == .badName)
         #expect(error(try nord(replacing: "\"accent\"", with: "\"acent\"")) == .missing("light.accent"))
         #expect(error(try nord(replacing: "#2E3440", with: "blue")) == .badColor("light.text", value: "blue"))
+        #expect(error(try nord(replacing: "\"name\"", with: "\"style\": {\"corners\": \"wavy\"}, \"name\"")) == .badStyle("style.corners"))
         #expect(error(try file(String(repeating: " ", count: 70_000))) == .tooLarge)
         #expect(library.themes().allSatisfy { $0.origin == .stock })
     }

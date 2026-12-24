@@ -47,6 +47,6 @@ private struct SubscriptionDragPreview: View {
             .foregroundStyle(palette.accentText)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(palette.accent, in: .capsule)
+            .background(palette.accent, in: palette.shape(100))
     }
 }

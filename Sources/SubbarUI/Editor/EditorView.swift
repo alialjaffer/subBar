@@ -75,8 +75,10 @@ struct EditorView: View {
             LabeledContent("Name") {
                 HStack(spacing: 6) {
                     TextField("Name", text: $draft.name, prompt: Text("Spotify"))
+                        .themedField()
                         .focused($isNameFocused)
                     TextField("Label", text: $draft.badge, prompt: Text("Label"))
+                        .themedField()
                         .frame(width: 56)
                         .help("Up to \(Subscription.badgeLimit) characters, shown on the icon")
                 }
@@ -84,6 +86,7 @@ struct EditorView: View {
             LabeledContent("Price") {
                 HStack(spacing: 6) {
                     TextField("Price", value: $draft.price, format: .number, prompt: Text("0.00"))
+                        .themedField()
                     CurrencyPicker(selection: $draft.currency, tag: { $0 }) { EmptyView() }
                         .frame(width: 96)
                 }
@@ -121,7 +124,6 @@ struct EditorView: View {
         }
         .environment(\.calendar, Calendar(identifier: .gregorian))
         .labeledContentStyle(FieldRowStyle())
-        .textFieldStyle(.roundedBorder)
         .padding(.horizontal, Layout.margin)
     }
 
@@ -136,7 +138,7 @@ struct EditorView: View {
                     if isConfirmingDelete { onDelete(subscription.id) }
                     isConfirmingDelete = true
                 }
-                .foregroundStyle(palette.critical)
+                .buttonStyle(SecondaryButtonStyle())
             }
             Spacer()
             Button("Save") {
@@ -146,7 +148,6 @@ struct EditorView: View {
             .keyboardShortcut(.defaultAction)
             .disabled(draft.subscription == nil)
         }
-        .controlSize(.large)
         .padding(.horizontal, Layout.margin)
         .padding(.vertical, 14)
     }

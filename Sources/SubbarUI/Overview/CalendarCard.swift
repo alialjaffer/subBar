@@ -22,11 +22,13 @@ struct CalendarCard: View {
                 .transition(pageTransition)
         }
         .padding(.horizontal, 14)
-        .padding(.top, 20)
+        .padding(.top, palette.style.calendar == .notebook ? 20 : 12)
         .padding(.bottom, 12)
         .clipped()
-        .background { StackedPages() }
-        .overlay(alignment: .top) { SpiralBinding().offset(y: -8) }
+        .background { CardBackground() }
+        .overlay(alignment: .top) {
+            if palette.style.calendar == .notebook { SpiralBinding().offset(y: -8) }
+        }
         .animation(.snappy(duration: 0.3), value: model.month)
     }
 
@@ -56,7 +58,7 @@ struct CalendarCard: View {
         HStack(spacing: 0) {
             ForEach(WeekdayLabels.short(startingOn: firstWeekday), id: \.self) { label in
                 Text(label)
-                    .font(.system(size: 10.5, weight: .medium))
+                    .themedLabel(size: 10.5, weight: .medium)
                     .foregroundStyle(palette.mutedText)
                     .frame(maxWidth: .infinity)
             }
@@ -70,13 +72,15 @@ struct CalendarCard: View {
     }
 }
 
-private struct StackedPages: View {
+private struct CardBackground: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
         ZStack {
-            page(palette.cardEdge).padding(.horizontal, 7).offset(y: 8)
-            page(palette.cardEdge).padding(.horizontal, 3).offset(y: 4)
+            if palette.style.calendar == .notebook {
+                page(palette.cardEdge).padding(.horizontal, 7).offset(y: 8)
+                page(palette.cardEdge).padding(.horizontal, 3).offset(y: 4)
+            }
             page(palette.card)
         }
         .compositingGroup()
@@ -84,7 +88,7 @@ private struct StackedPages: View {
     }
 
     private func page(_ fill: Color) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = palette.shape(18)
         return shape.fill(fill).overlay(shape.strokeBorder(palette.border, lineWidth: 1))
     }
 }

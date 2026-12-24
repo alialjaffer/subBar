@@ -17,9 +17,9 @@ struct UsageSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("AI limits").font(.system(size: 16, weight: .semibold))
+                Text("AI limits").sectionTitle()
                 Spacer()
-                Text("Remaining").font(.system(size: 11.5, weight: .medium)).foregroundStyle(palette.secondaryText)
+                Text("Remaining").themedLabel(size: 11, weight: .medium).foregroundStyle(palette.secondaryText)
             }
             .frame(height: Self.headerHeight)
             ScrollView {

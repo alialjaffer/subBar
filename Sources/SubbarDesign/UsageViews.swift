@@ -14,7 +14,7 @@ package struct BalanceView: View {
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Balance").font(.system(size: 10.5)).foregroundStyle(palette.secondaryText)
+            Text("Balance").themedLabel(size: 10.5).foregroundStyle(palette.secondaryText)
             Text(format.string(balance.amount, in: balance.currency))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(balance.amount <= 0 ? palette.critical : palette.text)
@@ -39,20 +39,15 @@ package struct MeterView: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 0) {
-                Text(meter.window.label).foregroundStyle(palette.secondaryText)
+                Text(meter.window.label).themedLabel(size: 10.5).foregroundStyle(palette.secondaryText)
                 Spacer(minLength: 2)
                 Text(meter.remainingPercent / 100, format: .percent.precision(.fractionLength(0)))
-                    .fontWeight(.semibold)
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(meter.remainingPercent <= 10 ? palette.critical : palette.text)
                     .monospacedDigit()
             }
-            .font(.system(size: 10.5))
-            GeometryReader { proxy in
-                Capsule().fill(palette.control)
-                Capsule().fill(tint).frame(width: proxy.size.width * meter.remainingPercent / 100)
-            }
-            .frame(height: 5)
-            Text(resetCaption).font(.system(size: 9)).foregroundStyle(palette.mutedText)
+            MeterBar(fraction: meter.remainingPercent / 100, tint: tint)
+            Text(resetCaption).themedLabel(size: 9).foregroundStyle(palette.mutedText)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity)

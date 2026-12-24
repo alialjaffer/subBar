@@ -29,7 +29,7 @@ struct SubscriptionRow: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 42)
-        .background(isHovered ? palette.control : .clear, in: .rect(cornerRadius: 10))
+        .background(isHovered ? palette.control : .clear, in: palette.shape(10))
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .help("Edit \(subscription.name)")

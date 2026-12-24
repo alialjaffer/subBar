@@ -23,12 +23,16 @@ struct WidgetSurface<Content: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(palette.text)
         .environment(\.palette, palette)
-        .containerBackground(palette.background, for: .widget)
+        .containerBackground(for: .widget) {
+            palette.background.overlay(alignment: .topTrailing) {
+                HorizonBackdrop(size: CGSize(width: 180, height: 180), radius: 90).environment(\.palette, palette)
+            }
+        }
     }
 
     private var palette: Palette {
         guard let snapshot = entry.snapshot else { return .system }
-        return Palette(colorScheme == .dark ? snapshot.dark : snapshot.light)
+        return Palette(colorScheme == .dark ? snapshot.dark : snapshot.light, style: snapshot.style)
     }
 }
 

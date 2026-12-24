@@ -20,19 +20,20 @@ struct MoveConfirmation: View {
                     .font(.system(size: 11.5))
                     .foregroundStyle(palette.secondaryText)
                 HStack {
-                    Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
+                    Button("Cancel", action: onCancel)
+                        .buttonStyle(SecondaryButtonStyle())
+                        .keyboardShortcut(.cancelAction)
                     Button("Move", action: onConfirm)
                         .buttonStyle(PrimaryButtonStyle())
                         .keyboardShortcut(.defaultAction)
                 }
-                .controlSize(.large)
                 .padding(.top, 4)
             }
             .multilineTextAlignment(.center)
             .padding(20)
             .frame(width: 290)
             .background {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                palette.shape(18)
                     .fill(palette.card)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
             }

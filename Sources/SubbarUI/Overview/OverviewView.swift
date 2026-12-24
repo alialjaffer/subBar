@@ -6,6 +6,7 @@ struct OverviewView: View {
     let store: SubscriptionStore
     let model: OverviewModel
     let navigate: (PanelView.Screen) -> Void
+    let onToggleThemes: () -> Void
 
     @Environment(CurrencyModel.self) private var currency
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
@@ -17,6 +18,7 @@ struct OverviewView: View {
         VStack(spacing: 0) {
             HeaderBar(title: "Subscriptions") {
                 IconButton(label: "Add subscription", systemImage: "plus") { navigate(.editor(nil)) }
+                IconButton(label: "Themes", systemImage: "paintpalette", action: onToggleThemes)
             } trailing: {
                 IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
                 IconButton(label: "Settings", systemImage: "gearshape") { navigate(.settings) }
@@ -76,18 +78,23 @@ private struct MonthTotal: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(alignment: palette.horizon == nil ? .center : .leading, spacing: 2) {
             Text(currency.format.string(total.amount, in: currency.main))
-                .font(.system(size: 42, weight: .semibold))
+                .font(.system(size: palette.horizon == nil ? 42 : 38, weight: .semibold))
+                .foregroundStyle(palette.headline)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .contentTransition(.numericText(value: NSDecimalNumber(decimal: total.amount).doubleValue))
                 .animation(.snappy, value: total)
             Text(caption)
-                .font(.system(size: 13))
+                .themedLabel(size: 13)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(palette.secondaryText)
         }
+        .frame(maxWidth: palette.horizon == nil ? nil : 238, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: palette.horizon == nil ? .center : .leading)
         .padding(.horizontal, Layout.margin)
         .accessibilityElement(children: .combine)
     }
@@ -108,7 +115,7 @@ private struct EmptyLibrary: View {
             Text("No subscriptions yet").font(.system(size: 14, weight: .semibold))
             HStack {
                 Button("Add subscription", action: onAdd).buttonStyle(PrimaryButtonStyle())
-                Button("Load examples", action: onAddExamples)
+                Button("Load examples", action: onAddExamples).buttonStyle(SecondaryButtonStyle())
             }
         }
         .frame(maxWidth: .infinity, minHeight: 130, maxHeight: .infinity)

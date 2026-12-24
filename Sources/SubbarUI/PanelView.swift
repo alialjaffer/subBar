@@ -11,6 +11,7 @@ public struct PanelView: View {
 
     @State private var overview: OverviewModel
     @State private var screen = Screen.overview
+    @State private var showsThemes: Bool
     private let store: SubscriptionStore
     private let icons: IconLibrary
     private let usage: UsageMonitor
@@ -24,13 +25,15 @@ public struct PanelView: View {
         usage: UsageMonitor,
         currency: CurrencyModel,
         themes: ThemeModel,
-        today: CalendarDay = CalendarDay(.now)
+        today: CalendarDay = CalendarDay(.now),
+        showsThemes: Bool = false
     ) {
         self.store = store
         self.icons = icons
         self.usage = usage
         self.currency = currency
         self.themes = themes
+        _showsThemes = State(initialValue: showsThemes)
         _overview = State(initialValue: OverviewModel(today: today))
     }
 
@@ -42,9 +45,17 @@ public struct PanelView: View {
             content
         }
         .frame(width: Layout.panelSize.width, height: height)
-        .modifier(ThemedSurface(theme: themes.current))
+        .padding(.leading, showsThemes ? ThemeSidebar.width : 0)
+        .overlay(alignment: .leading) {
+            if showsThemes {
+                ThemeSidebar { showsThemes = false }.transition(.move(edge: .leading))
+            }
+        }
+        .modifier(ThemedSurface(theme: themes.current, isProminent: screen == .overview))
         .environment(themes)
         .animation(.snappy(duration: 0.25), value: screen)
+        .animation(.snappy(duration: 0.25), value: showsThemes)
+        .animation(.easeOut(duration: 0.15), value: themes.current?.id)
         .environment(icons)
         .environment(usage)
         .environment(currency)
@@ -68,7 +79,9 @@ public struct PanelView: View {
     private var content: some View {
         switch screen {
         case .overview:
-            OverviewView(store: store, model: overview) { screen = $0 }
+            OverviewView(
+                store: store, model: overview, navigate: { screen = $0 },
+                onToggleThemes: { showsThemes.toggle() })
                 .transition(.opacity)
         case .editor(let subscription):
             EditorView(

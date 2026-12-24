@@ -17,6 +17,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public let firstWeekday: Int
     public let light: ThemeColors
     public let dark: ThemeColors
+    public let style: ThemeStyle
     public let usage: [Usage]
 
     public init(
@@ -29,6 +30,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.firstWeekday = firstWeekday
         light = theme.colors(for: .light)
         dark = theme.colors(for: .dark)
+        style = theme.style
         self.usage = usage
     }
 

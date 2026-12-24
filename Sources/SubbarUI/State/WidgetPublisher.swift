@@ -74,7 +74,7 @@ public final class WidgetPublisher {
     }
 
     private func makeSnapshot() -> WidgetSnapshot? {
-        guard let theme = themes.current else { return nil }
+        guard let theme = themes.selected else { return nil }
         return WidgetSnapshot(
             subscriptions: store.subscriptions,
             mainCurrency: currency.main,

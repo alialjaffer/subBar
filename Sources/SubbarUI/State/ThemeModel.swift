@@ -17,12 +17,24 @@ public final class ThemeModel {
     public init(library: ThemeLibrary = .bundled, defaults: UserDefaults = .standard) {
         self.library = library
         self.defaults = defaults
-        themes = library.themes()
+        themes = Self.ordered(library.themes())
         selectedID = defaults.string(forKey: PreferenceKey.theme) ?? PreferenceDefault.theme
     }
 
-    var current: Theme? {
+    private var previewed: Theme?
+
+    var current: Theme? { previewed ?? selected }
+
+    var selected: Theme? {
         themes.first { $0.id == selectedID } ?? themes.first { $0.id == PreferenceDefault.theme } ?? themes.first
+    }
+
+    func preview(_ theme: Theme) {
+        previewed = theme
+    }
+
+    func endPreview(of theme: Theme? = nil) {
+        if theme == nil || theme == previewed { previewed = nil }
     }
 
     func select(_ theme: Theme) {
@@ -38,13 +50,18 @@ public final class ThemeModel {
     }
 
     private func perform(_ change: () throws -> Void) {
+        previewed = nil
         do {
             try change()
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
-        themes = library.themes()
+        themes = Self.ordered(library.themes())
+    }
+
+    private static func ordered(_ themes: [Theme]) -> [Theme] {
+        themes.filter { $0.id == PreferenceDefault.theme } + themes.filter { $0.id != PreferenceDefault.theme }
     }
 }
 
