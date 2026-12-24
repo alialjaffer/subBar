@@ -21,7 +21,7 @@ let package = Package(
             dependencies: ["SubbarWidgetUI"],
             linkerSettings: [.unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain"])]),
         .executableTarget(name: "StatusLineHelper", dependencies: ["SubbarCore"]),
-        .executableTarget(name: "MakeIcon", dependencies: ["SubbarCore", "SubbarDesign"]),
+        .executableTarget(name: "MakeIcon", dependencies: ["SubbarDesign"]),
         .testTarget(name: "SubbarCoreTests", dependencies: ["SubbarCore"]),
     ]
 )

@@ -24,9 +24,7 @@ struct WidgetSurface<Content: View>: View {
         .foregroundStyle(palette.text)
         .environment(\.palette, palette)
         .containerBackground(for: .widget) {
-            palette.background.overlay(alignment: .topTrailing) {
-                HorizonBackdrop(size: CGSize(width: 180, height: 180), radius: 90).environment(\.palette, palette)
-            }
+            DuskBackground().environment(\.palette, palette)
         }
     }
 
@@ -41,8 +39,16 @@ struct WidgetIcon: View {
     let entry: SubbarEntry
     let size: CGFloat
 
+    @Environment(\.palette) private var palette
+
+    private var tint: IconTint? {
+        entry.snapshot?.iconsFollowTheme == true ? palette.iconTint : nil
+    }
+
     var body: some View {
-        IconTile(name: subscription.name, image: entry.image(for: subscription), size: size)
+        IconTile(
+            name: subscription.name, image: entry.image(for: subscription, tint: tint), size: size,
+            isThemed: tint != nil)
             .modifier(BadgeOverlay(text: subscription.badge, iconSize: size))
     }
 }

@@ -9,6 +9,7 @@ struct ThemeSidebar: View {
     let onClose: () -> Void
 
     @Environment(ThemeModel.self) private var model
+    @AppStorage(PreferenceKey.iconsFollowTheme) private var iconsFollowTheme = false
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -37,6 +38,7 @@ struct ThemeSidebar: View {
                     .foregroundStyle(palette.critical)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            ToggleRow(label: "Subscription icons follow theme", isOn: $iconsFollowTheme)
             Button("Add theme…", action: chooseFile).buttonStyle(PillButtonStyle())
         }
         .padding(14)
@@ -105,7 +107,7 @@ private struct ThemePreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Rectangle().fill(palette.headline).frame(width: 44, height: 7)
+            Capsule().fill(palette.isPoster ? palette.warning : palette.text).frame(width: 44, height: 7)
             HStack(spacing: 5) {
                 ForEach([palette.accent, palette.good, palette.warning, palette.critical], id: \.self) { color in
                     palette.shape(5).fill(color).frame(width: 10, height: 10)
@@ -118,9 +120,9 @@ private struct ThemePreview: View {
         }
         .padding(9)
         .background(alignment: .topTrailing) {
-            HorizonBackdrop(size: CGSize(width: 126, height: 70), radius: 56)
+            if palette.hasSunset { Sun().frame(width: 38, height: 38).offset(x: -10, y: 6) }
         }
-        .background(palette.background)
+        .background(DuskBackground())
         .clipShape(palette.shape(10))
     }
 }

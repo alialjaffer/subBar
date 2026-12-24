@@ -15,30 +15,33 @@ public struct ThemeColors: Codable, Hashable, Sendable {
     public let good: HexColor
     public let warning: HexColor
     public let critical: HexColor
-    public let horizon: HexColor?
-    public let rim: HexColor?
+    public let sky: HexColor?
+    public let outline: HexColor?
 }
 
 public struct ThemeStyle: Codable, Hashable, Sendable {
     public enum Corners: String, Codable, Sendable { case round, square }
-    public enum Labels: String, Codable, Sendable { case plain, mono }
-    public enum Calendar: String, Codable, Sendable { case notebook, panel }
-    public enum Backdrop: String, Codable, Sendable { case none, horizon }
+    public enum Labels: String, Codable, Sendable { case plain, poster }
+    public enum Calendar: String, Codable, Sendable { case notebook, panel, poster }
+    public enum Meters: String, Codable, Sendable { case smooth, blocks }
+    public enum Backdrop: String, Codable, Sendable { case none, sunset }
 
     public static let standard = ThemeStyle()
 
     public let corners: Corners
     public let labels: Labels
     public let calendar: Calendar
+    public let meters: Meters
     public let backdrop: Backdrop
 
     init(
         corners: Corners = .round, labels: Labels = .plain, calendar: Calendar = .notebook,
-        backdrop: Backdrop = .none
+        meters: Meters = .smooth, backdrop: Backdrop = .none
     ) {
         self.corners = corners
         self.labels = labels
         self.calendar = calendar
+        self.meters = meters
         self.backdrop = backdrop
     }
 
@@ -48,6 +51,7 @@ public struct ThemeStyle: Codable, Hashable, Sendable {
             corners: try values.decodeIfPresent(Corners.self, forKey: .corners) ?? .round,
             labels: try values.decodeIfPresent(Labels.self, forKey: .labels) ?? .plain,
             calendar: try values.decodeIfPresent(Calendar.self, forKey: .calendar) ?? .notebook,
+            meters: try values.decodeIfPresent(Meters.self, forKey: .meters) ?? .smooth,
             backdrop: try values.decodeIfPresent(Backdrop.self, forKey: .backdrop) ?? .none)
     }
 }
@@ -96,10 +100,6 @@ public struct Theme: Identifiable, Hashable, Sendable {
         style = file.style ?? .standard
         light = file.light
         dark = file.dark
-    }
-
-    public static func stock(at file: URL) throws -> Theme {
-        try Theme(data: Data(contentsOf: file), origin: .stock)
     }
 
     func encoded() throws -> Data {

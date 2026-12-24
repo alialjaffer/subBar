@@ -29,9 +29,21 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .frame(height: height)
             .background(palette.accent, in: palette.shape(8))
+            .offset(x: isSunk(configuration) ? depth : 0, y: isSunk(configuration) ? depth : 0)
+            .background {
+                if palette.isPoster {
+                    palette.shape(8).fill(palette.outline ?? palette.border).offset(x: depth, y: depth)
+                }
+            }
             .opacity(isEnabled ? 1 : 0.35)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .scaleEffect(configuration.isPressed && !palette.isPoster ? 0.97 : 1)
             .animation(Motion.quick, value: configuration.isPressed)
+    }
+
+    private var depth: CGFloat { 3 }
+
+    private func isSunk(_ configuration: Configuration) -> Bool {
+        palette.isPoster && configuration.isPressed
     }
 }
 

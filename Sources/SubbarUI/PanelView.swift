@@ -13,12 +13,12 @@ public struct PanelView: View {
     @State private var overview: OverviewModel
     @State private var screen = Screen.overview
     @State private var showsThemes: Bool
+    @State private var overviewHeight: CGFloat = 0
     private let store: SubscriptionStore
     private let icons: IconLibrary
     private let usage: UsageMonitor
     private let currency: CurrencyModel
     private let themes: ThemeModel
-    @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
 
     public init(
         store: SubscriptionStore,
@@ -39,20 +39,25 @@ public struct PanelView: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            if let message = store.errorMessage {
-                ErrorBanner(message: message) { store.errorMessage = nil }
+        FittedHeight(minimum: screen == .overview ? 0 : overviewHeight, maximum: maximumHeight) {
+            VStack(spacing: 0) {
+                if let message = store.errorMessage {
+                    ErrorBanner(message: message) { store.errorMessage = nil }
+                }
+                content
             }
-            content
         }
-        .frame(width: Metrics.panelSize.width, height: height)
+        .frame(width: Metrics.panelSize.width)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+            if screen == .overview { overviewHeight = height }
+        }
         .padding(.leading, showsThemes ? ThemeSidebar.width : 0)
         .overlay(alignment: .leading) {
             if showsThemes {
                 ThemeSidebar { showsThemes = false }.transition(.move(edge: .leading))
             }
         }
-        .modifier(ThemedSurface(theme: themes.current, isProminent: screen == .overview))
+        .modifier(ThemedSurface(theme: themes.current))
         .environment(themes)
         .animation(Motion.quick, value: screen)
         .animation(Motion.quick, value: showsThemes)
@@ -71,9 +76,8 @@ public struct PanelView: View {
         }
     }
 
-    private var height: CGFloat? {
-        if screen == .overview, !showsUpcoming { return nil }
-        return Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
+    private var maximumHeight: CGFloat {
+        Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
     }
 
     @ViewBuilder

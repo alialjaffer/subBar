@@ -36,9 +36,11 @@ To connect Claude, Subbar adds a `statusLine` entry to the `settings.json` file 
 
 ## Themes
 
-Subbar has a dark neon theme of its own, a paper notebook, and five more that use the colors of [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Solarized](https://github.com/altercation/solarized).
+Subbar has a sunset theme of its own, where the sun sinks behind the calendar as the month runs out. It also has a paper notebook, and five more that use the colors of [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Solarized](https://github.com/altercation/solarized).
 
 A theme is a JSON file of hex codes. Click the palette at the top of the panel to open the list, and point at a theme to try it on. To make your own, copy a file from `Resources/Themes`, change its name and colors, and click **Add theme…** in the list. It can have a `light` section or a `dark` section, or both. Right-click a theme that you added to remove it.
+
+Turn on **Subscription icons follow theme** to redraw the app icons in the colors of the theme.
 
 ## Privacy
 

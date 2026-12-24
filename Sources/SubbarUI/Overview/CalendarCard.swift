@@ -41,7 +41,7 @@ struct CalendarCard: View {
                     Text(model.month.name)
                     Text(String(model.month.year)).foregroundStyle(palette.mutedText)
                 }
-                .font(.system(size: 16, weight: .semibold))
+                .themedLabel(size: 16, weight: .semibold)
             }
             .buttonStyle(.plain)
             .help("Go to the current month")
@@ -83,6 +83,9 @@ private struct CardBackground: View {
                 page(palette.cardEdge).padding(.horizontal, 7).offset(y: 8)
                 page(palette.cardEdge).padding(.horizontal, 3).offset(y: 4)
             }
+            if palette.style.calendar == .poster {
+                palette.shape(16).fill(palette.accent).offset(x: 5, y: 5)
+            }
             page(palette.card)
         }
         .compositingGroup()
@@ -91,7 +94,9 @@ private struct CardBackground: View {
 
     private func page(_ fill: Color) -> some View {
         let shape = palette.shape(18)
-        return shape.fill(fill).overlay(shape.strokeBorder(palette.border, lineWidth: 1))
+        return shape.fill(fill).overlay(shape.strokeBorder(
+                palette.style.calendar == .poster ? palette.outline ?? palette.border : palette.border,
+                lineWidth: palette.style.calendar == .poster ? 1.5 : 1))
     }
 }
 

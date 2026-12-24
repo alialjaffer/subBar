@@ -18,11 +18,12 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public let light: ThemeColors
     public let dark: ThemeColors
     public let style: ThemeStyle
+    public let iconsFollowTheme: Bool
     public let usage: [Usage]
 
     public init(
         subscriptions: [Subscription], mainCurrency: String, rates: ExchangeRates?, firstWeekday: Int,
-        theme: Theme, usage: [Usage]
+        theme: Theme, iconsFollowTheme: Bool = false, usage: [Usage]
     ) {
         self.subscriptions = subscriptions
         self.mainCurrency = mainCurrency
@@ -31,6 +32,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         light = theme.colors(for: .light)
         dark = theme.colors(for: .dark)
         style = theme.style
+        self.iconsFollowTheme = iconsFollowTheme
         self.usage = usage
     }
 

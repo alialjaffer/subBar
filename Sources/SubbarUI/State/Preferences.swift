@@ -5,6 +5,7 @@ enum PreferenceKey {
     static let firstWeekday = "firstWeekday"
     static let showsUpcoming = "showsUpcoming"
     static let theme = "theme"
+    static let iconsFollowTheme = "iconsFollowTheme"
 }
 
 enum PreferenceDefault {

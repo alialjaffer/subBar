@@ -50,6 +50,7 @@ private let stockFolder = URL(filePath: #filePath)
                 for surface in [\ThemeColors.background, \.card] { check(\.mutedText, surface, 2.4) }
                 check(\.accentText, \.accent, 4.5)
                 check(\.critical, \.background, 3)
+                check(\.accent, \.control, 2.4)
             }
         }
     }

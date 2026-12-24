@@ -9,10 +9,16 @@ struct SubscriptionIcon: View {
     let size: CGFloat
 
     @Environment(IconLibrary.self) private var icons
+    @Environment(\.palette) private var palette
+    @AppStorage(PreferenceKey.iconsFollowTheme) private var followsTheme = false
 
     var body: some View {
-        IconTile(name: name, image: appID.flatMap { icons.images[$0] }.map(Image.init(nsImage:)), size: size)
+        IconTile(name: name, image: image, size: size, isThemed: followsTheme)
             .modifier(BadgeOverlay(text: badge, iconSize: size))
+    }
+
+    private var image: Image? {
+        appID.flatMap { icons.image(for: $0, tint: followsTheme ? palette.iconTint : nil) }.map(Image.init(nsImage:))
     }
 }
 

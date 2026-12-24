@@ -10,10 +10,10 @@ struct HeaderBar<Leading: View, Trailing: View>: View {
 
     var body: some View {
         ZStack {
-            if palette.horizon == nil { titleText }
+            if !palette.isPoster { titleText }
             HStack(spacing: 6) {
                 leading
-                if palette.horizon != nil { titleText.padding(.leading, 4) }
+                if palette.isPoster { titleText.padding(.leading, 4) }
                 Spacer()
                 trailing
             }

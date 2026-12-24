@@ -11,14 +11,14 @@ struct MeterBar: View {
 
     var body: some View {
         GeometryReader { proxy in
-            if palette.style.corners == .square {
+            if palette.style.meters == .blocks {
                 segments(width: proxy.size.width)
             } else {
                 Capsule().fill(palette.control)
                 Capsule().fill(tint).frame(width: proxy.size.width * fraction)
             }
         }
-        .frame(height: palette.style.corners == .square ? 7 : 5)
+        .frame(height: palette.style.meters == .blocks ? 7 : 5)
     }
 
     private func segments(width: CGFloat) -> some View {
@@ -29,5 +29,6 @@ struct MeterBar: View {
                 Rectangle().fill(index < lit ? tint : palette.border).frame(width: Self.segment)
             }
         }
+        .transformEffect(CGAffineTransform(a: 1, b: 0, c: -0.35, d: 1, tx: 2.4, ty: 0))
     }
 }

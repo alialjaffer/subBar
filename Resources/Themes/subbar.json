@@ -1,27 +1,28 @@
 {
   "name": "Subbar",
   "style": {
-    "corners": "square",
-    "labels": "mono",
-    "calendar": "panel",
-    "backdrop": "horizon"
+    "corners": "round",
+    "labels": "poster",
+    "calendar": "poster",
+    "meters": "blocks",
+    "backdrop": "sunset"
   },
   "dark": {
-    "background": "#060609",
-    "card": "#0C0C11",
-    "cardEdge": "#060609",
-    "border": "#2B2A35",
-    "control": "#17171E",
-    "badge": "#1F1E29",
-    "text": "#F7F4F8",
-    "secondaryText": "#B9B4C4",
-    "mutedText": "#85809A",
-    "accent": "#FF4FC4",
-    "accentText": "#14000D",
-    "good": "#35E0C0",
-    "warning": "#FFB05C",
-    "critical": "#FF5A6A",
-    "horizon": "#FF4FC4",
-    "rim": "#6C8DFF"
+    "background": "#160A2B",
+    "card": "#1F1038",
+    "cardEdge": "#160A2B",
+    "border": "#4A2C73",
+    "control": "#2C1850",
+    "badge": "#3B2168",
+    "text": "#FFF4FB",
+    "secondaryText": "#CDB5E6",
+    "mutedText": "#9A7FBF",
+    "accent": "#FF3D8B",
+    "accentText": "#1E0316",
+    "good": "#2DE2D0",
+    "warning": "#FFC23C",
+    "critical": "#FF6B5E",
+    "sky": "#4A1466",
+    "outline": "#29D9E8"
   }
 }

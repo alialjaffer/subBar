@@ -17,7 +17,9 @@ package struct Palette {
     package let warning: Color
     package let critical: Color
     package var style = ThemeStyle.standard
-    package var horizon: HorizonColors?
+    package var sky: Color?
+    package var outline: Color?
+    package var iconTint: IconTint?
 
     package static let system = Palette(
         background: Color(nsColor: .windowBackgroundColor), card: Color(nsColor: .controlBackgroundColor),
@@ -37,7 +39,8 @@ extension Palette {
             mutedText: Color(colors.mutedText), accent: Color(colors.accent),
             accentText: Color(colors.accentText), good: Color(colors.good), warning: Color(colors.warning),
             critical: Color(colors.critical), style: style,
-            horizon: style.backdrop == .horizon ? HorizonColors(colors) : nil)
+            sky: colors.sky.map(Color.init), outline: colors.outline.map(Color.init),
+            iconTint: IconTint(shadow: colors.control, highlight: colors.accent))
     }
 }
 
@@ -57,10 +60,8 @@ extension Palette {
         RoundedRectangle(cornerRadius: corner(radius), style: .continuous)
     }
 
-    package var headline: AnyShapeStyle {
-        guard horizon != nil else { return AnyShapeStyle(text) }
-        return AnyShapeStyle(LinearGradient(colors: [warning, accent], startPoint: .leading, endPoint: .trailing))
-    }
+    package var isPoster: Bool { style.labels == .poster }
+    package var hasSunset: Bool { style.backdrop == .sunset }
 }
 
 private struct PaletteKey: EnvironmentKey {

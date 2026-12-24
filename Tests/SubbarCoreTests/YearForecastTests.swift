@@ -20,7 +20,7 @@ import Testing
         #expect(forecast.months[0].amount == 0)
         #expect(forecast.months[1].amount == 10)
         #expect(forecast.highest?.month == CalendarMonth(year: 2027, month: 2))
-        #expect(forecast.total == 210)
+        #expect(forecast.total == 220)
     }
 
     @Test func stopsAtTheEndDate() {

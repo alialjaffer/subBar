@@ -8,6 +8,10 @@ extension View {
     package func sectionTitle() -> some View {
         modifier(SectionTitle())
     }
+
+    package func headline(size: CGFloat) -> some View {
+        modifier(Headline(size: size))
+    }
 }
 
 private struct ThemedLabel: ViewModifier {
@@ -17,11 +21,11 @@ private struct ThemedLabel: ViewModifier {
     @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
-        if palette.style.labels == .mono {
+        if palette.isPoster, weight == .semibold {
             content
-                .font(.system(size: max(8.5, size * 0.88), weight: weight, design: .monospaced))
+                .font(.system(size: size * 1.1, weight: .black).width(.condensed).italic())
                 .textCase(.uppercase)
-                .tracking(0.8)
+                .tracking(0.4)
         } else {
             content.font(.system(size: size, weight: weight))
         }
@@ -32,10 +36,28 @@ private struct SectionTitle: ViewModifier {
     @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
-        if palette.style.labels == .mono {
-            content.themedLabel(size: 13, weight: .semibold).foregroundStyle(palette.accent)
+        content
+            .themedLabel(size: 16, weight: .semibold)
+            .foregroundStyle(palette.isPoster ? palette.warning : palette.text)
+    }
+}
+
+private struct Headline: ViewModifier {
+    let size: CGFloat
+
+    @Environment(\.palette) private var palette
+
+    func body(content: Content) -> some View {
+        if palette.isPoster {
+            let offset = size / 18
+            content
+                .font(.system(size: size * 1.16, weight: .black).width(.condensed).italic())
+                .foregroundStyle(palette.text)
+                .shadow(color: palette.accent, radius: 0, x: offset, y: offset)
+                .shadow(color: palette.outline ?? palette.good, radius: 0, x: -offset * 0.5, y: 0)
+                .padding(.trailing, offset * 2)
         } else {
-            content.font(.system(size: 16, weight: .semibold))
+            content.font(.system(size: size, weight: .semibold)).foregroundStyle(palette.text)
         }
     }
 }

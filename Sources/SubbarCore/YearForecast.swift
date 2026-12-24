@@ -9,6 +9,7 @@ public struct YearForecast: Equatable, Sendable {
     }
 
     public let months: [Month]
+    public let total: Decimal
 
     public init(_ subscriptions: [Subscription], from today: CalendarDay, using converter: CurrencyConverter) {
         months = (0..<12).map { offset in
@@ -16,9 +17,12 @@ public struct YearForecast: Equatable, Sendable {
             let charges = subscriptions.charges(in: month).filter { $0.day >= today }
             return Month(month: month, amount: charges.total(using: converter).amount)
         }
+        let end = CalendarDay(year: today.year + 1, month: today.month, day: today.day)
+        total = (0...12)
+            .flatMap { subscriptions.charges(in: today.calendarMonth.adding(months: $0)) }
+            .filter { $0.day >= today && $0.day < end }
+            .total(using: converter).amount
     }
-
-    public var total: Decimal { months.reduce(0) { $0 + $1.amount } }
 
     public var highest: Month? { months.max { $0.amount < $1.amount } }
 }

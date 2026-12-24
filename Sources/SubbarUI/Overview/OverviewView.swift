@@ -9,6 +9,7 @@ struct OverviewView: View {
     let onToggleThemes: () -> Void
 
     @Environment(CurrencyModel.self) private var currency
+    @Environment(\.palette) private var palette
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
 
     var body: some View {
@@ -32,6 +33,14 @@ struct OverviewView: View {
                 onDrop: { model.proposeMove(of: $0, to: $1, in: store.subscriptions) })
                 .padding(.horizontal, Metrics.margin)
                 .padding(.top, 22)
+                .background(alignment: .topTrailing) {
+                    if palette.hasSunset {
+                        Sun()
+                            .frame(width: 132, height: 132)
+                            .offset(x: -38, y: sunHeight)
+                            .animation(.spring(duration: 0.6, bounce: 0.15), value: model.month)
+                    }
+                }
             if !tracked.isEmpty {
                 UsageSection(subscriptions: tracked) { navigate(.editor($0)) }
                     .padding(.top, 24)
@@ -69,6 +78,11 @@ struct OverviewView: View {
         }
         .animation(.snappy(duration: 0.2), value: model.pendingMove)
     }
+
+    private var sunHeight: CGFloat {
+        let elapsed = model.month.progress(on: model.today)
+        return -98 + 86 * elapsed
+    }
 }
 
 private struct MonthTotal: View {
@@ -79,10 +93,9 @@ private struct MonthTotal: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: palette.horizon == nil ? .center : .leading, spacing: 2) {
+        VStack(alignment: palette.hasSunset ? .leading : .center, spacing: 2) {
             Text(currency.format.string(total.amount, in: currency.main))
-                .font(.system(size: palette.horizon == nil ? 42 : 38, weight: .semibold))
-                .foregroundStyle(palette.headline)
+                .headline(size: palette.hasSunset ? 36 : 42)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -94,8 +107,8 @@ private struct MonthTotal: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(palette.secondaryText)
         }
-        .frame(maxWidth: palette.horizon == nil ? nil : 238, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: palette.horizon == nil ? .center : .leading)
+        .frame(maxWidth: palette.hasSunset ? 206 : nil, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: palette.hasSunset ? .leading : .center)
         .padding(.horizontal, Metrics.margin)
         .accessibilityElement(children: .combine)
     }

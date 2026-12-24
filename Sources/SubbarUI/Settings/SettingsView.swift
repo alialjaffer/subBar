@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(\.palette) private var palette
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
     @AppStorage(PreferenceKey.showsUpcoming) private var showsUpcoming = PreferenceDefault.showsUpcoming
+    @AppStorage(PreferenceKey.iconsFollowTheme) private var iconsFollowTheme = false
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
     @State private var showsCurrencies = false
@@ -24,8 +25,9 @@ struct SettingsView: View {
                 LabeledContent("Week starts on") {
                     SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.full($0)) }, selection: $firstWeekday)
                 }
-                toggle("Show upcoming", isOn: $showsUpcoming)
-                toggle("Open at login", isOn: launchBinding)
+                ToggleRow(label: "Subscription icons follow theme", isOn: $iconsFollowTheme)
+                ToggleRow(label: "Show upcoming", isOn: $showsUpcoming)
+                ToggleRow(label: "Open at login", isOn: launchBinding)
                 if let loginError {
                     Text(loginError).font(.system(size: 11)).foregroundStyle(palette.critical)
                 }
@@ -56,14 +58,6 @@ struct SettingsView: View {
                 }
                 .transition(.scale(scale: 0.96, anchor: .top).combined(with: .opacity))
             }
-        }
-    }
-
-    private func toggle(_ label: String, isOn: Binding<Bool>) -> some View {
-        HStack {
-            Text(label).themedLabel(size: 12.5).foregroundStyle(palette.text)
-            Spacer()
-            Toggle(label, isOn: isOn).toggleStyle(ThemedToggleStyle())
         }
     }
 

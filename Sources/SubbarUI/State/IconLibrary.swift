@@ -1,6 +1,7 @@
 import AppKit
 import Observation
 import SubbarCore
+import SubbarDesign
 
 @MainActor
 @Observable
@@ -16,10 +17,25 @@ public final class IconLibrary {
 
     let catalog: any AppCatalog
     private let cache: IconCache
+    @ObservationIgnored private var tinted: [TintedIcon: NSImage] = [:]
+
+    private struct TintedIcon: Hashable {
+        let id: Int
+        let tint: IconTint
+    }
 
     public init(catalog: any AppCatalog, cache: IconCache) {
         self.catalog = catalog
         self.cache = cache
+    }
+
+    func image(for id: Int, tint: IconTint?) -> NSImage? {
+        guard let image = images[id], let tint else { return images[id] }
+        let key = TintedIcon(id: id, tint: tint)
+        if let ready = tinted[key] { return ready }
+        let result = tint.apply(to: image) ?? image
+        tinted[key] = result
+        return result
     }
 
     func loadPopular() async {

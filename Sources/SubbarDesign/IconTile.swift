@@ -4,14 +4,16 @@ package struct IconTile: View {
     private let name: String
     private let image: Image?
     private let size: CGFloat
+    private let isThemed: Bool
 
-    package init(name: String, image: Image?, size: CGFloat) {
+    @Environment(\.palette) private var palette
+
+    package init(name: String, image: Image?, size: CGFloat, isThemed: Bool = false) {
         self.name = name
         self.image = image
         self.size = size
+        self.isThemed = isThemed
     }
-
-    @Environment(\.palette) private var palette
 
     package var body: some View {
         artwork
@@ -32,13 +34,14 @@ package struct IconTile: View {
         } else {
             Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
                 .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(isThemed ? palette.accent : .white)
                 .frame(width: size, height: size)
                 .background(initialBackground)
         }
     }
 
     private var initialBackground: Color {
+        if isThemed { return palette.control }
         let palette: [UInt32] = [0x5B6CFF, 0xE8597A, 0x1E9E7A, 0xD9822B, 0x8A5BD6, 0x2F8FCE]
         let seed = name.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % palette.count }
         return Color(hex: palette[seed])

@@ -55,8 +55,7 @@ private struct MonthTotal: View {
         let total = snapshot.subscriptions.charges(in: month).total(using: snapshot.converter)
         VStack(alignment: .leading, spacing: 1) {
             Text(MoneyFormat(main: snapshot.mainCurrency).string(total.amount, in: snapshot.mainCurrency))
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(palette.headline)
+                .headline(size: 22)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

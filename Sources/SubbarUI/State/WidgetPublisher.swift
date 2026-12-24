@@ -81,6 +81,7 @@ public final class WidgetPublisher {
             rates: currency.rates,
             firstWeekday: defaults.object(forKey: PreferenceKey.firstWeekday) as? Int ?? PreferenceDefault.firstWeekday,
             theme: theme,
+            iconsFollowTheme: defaults.bool(forKey: PreferenceKey.iconsFollowTheme),
             usage: store.trackedSubscriptions.compactMap { subscription in
                 guard let account = subscription.usageAccount, case .report(let report) = usage.readings[account]
                 else { return nil }
@@ -93,5 +94,6 @@ extension WidgetSnapshot {
     fileprivate func differsOnlyInUsage(from other: WidgetSnapshot) -> Bool {
         subscriptions == other.subscriptions && mainCurrency == other.mainCurrency && rates == other.rates
             && firstWeekday == other.firstWeekday && light == other.light && dark == other.dark
+            && style == other.style && iconsFollowTheme == other.iconsFollowTheme
     }
 }

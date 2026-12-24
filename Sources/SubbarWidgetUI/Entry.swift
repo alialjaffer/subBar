@@ -1,4 +1,5 @@
 import SubbarCore
+import SubbarDesign
 import SwiftUI
 import WidgetKit
 
@@ -15,8 +16,9 @@ package struct SubbarEntry: TimelineEntry {
 
     var today: CalendarDay { CalendarDay(date) }
 
-    func image(for subscription: Subscription) -> Image? {
-        subscription.appID.flatMap { icons[$0] }.flatMap(NSImage.init(data:)).map(Image.init(nsImage:))
+    func image(for subscription: Subscription, tint: IconTint?) -> Image? {
+        guard let image = subscription.appID.flatMap({ icons[$0] }).flatMap(NSImage.init(data:)) else { return nil }
+        return Image(nsImage: tint?.apply(to: image) ?? image)
     }
 }
 

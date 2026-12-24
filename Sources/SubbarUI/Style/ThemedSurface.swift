@@ -4,7 +4,6 @@ import SwiftUI
 
 struct ThemedSurface: ViewModifier {
     let theme: Theme?
-    var isProminent = true
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -12,10 +11,7 @@ struct ThemedSurface: ViewModifier {
         content
             .foregroundStyle(palette.text)
             .tint(palette.accent)
-            .background(alignment: .topTrailing) {
-                HorizonBackdrop(size: CGSize(width: Metrics.panelSize.width, height: 420), radius: isProminent ? 230 : 104)
-            }
-            .background(palette.background)
+            .background(DuskBackground())
             .background(WindowAppearance(appearance: theme?.onlyAppearance))
             .environment(\.palette, palette)
     }

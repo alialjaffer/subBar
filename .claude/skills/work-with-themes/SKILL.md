@@ -22,16 +22,19 @@ A theme is a JSON file with a `name` and a `light` section, a `dark` section, or
 | `accent`, `accentText` | The main button, today, labels, and the text on them |
 | `good`, `warning`, `critical` | Meters above 30%, from 30% to 11%, and at 10% or less |
 
-Two more roles are optional: `horizon` and `rim` color the pixel planet. Without them, the planet uses `accent` and `good`.
+Two more roles are optional. `sky` tints the top of the panel, which fades into `background`. `outline` is a second bright color for the poster style. Without them, the panel is flat and the outline uses `border`.
 
 The optional `style` section changes shapes. Leave out a key to get the first value.
 
 | Key | Values |
 | --- | --- |
-| `corners` | `round`, `square`. Square also turns meters into blocks. |
-| `labels` | `plain`, `mono` for monospaced capitals |
-| `calendar` | `notebook` with rings and stacked pages, `panel` for a flat card |
-| `backdrop` | `none`, `horizon` for the pixel planet. It also moves the total and the titles to the left, away from the planet. |
+| `corners` | `round`, `square` |
+| `labels` | `plain`, `poster` for slanted capitals, and buttons that press into a hard shadow |
+| `calendar` | `notebook` with rings and stacked pages, `panel` for a flat card, `poster` for an outlined card with a hard shadow |
+| `meters` | `smooth`, `blocks` |
+| `backdrop` | `none`, `sunset` for a striped sun that sinks behind the calendar as the month passes |
+
+If people turn on **Subscription icons follow theme**, `IconTint` redraws each app icon from `control` to `accent`. Those two roles need clear contrast.
 
 ## Create a theme
 

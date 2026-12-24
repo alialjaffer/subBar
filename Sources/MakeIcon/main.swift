@@ -1,5 +1,4 @@
 import AppKit
-import SubbarCore
 import SubbarDesign
 
 func color(_ hex: UInt32) -> NSColor {
@@ -24,38 +23,40 @@ func withShadow(_ blur: CGFloat, _ offset: CGFloat, _ opacity: CGFloat, _ draw: 
 }
 
 func drawIcon() {
-    let frame = NSRect(x: 100, y: 100, width: 824, height: 824)
-    let plate = rounded(frame, 186)
-    withShadow(24, 12, 0.35) { color(0x060609).setFill(); plate.fill() }
+    let plate = rounded(NSRect(x: 100, y: 100, width: 824, height: 824), 186)
+    withShadow(24, 12, 0.35) { color(0x160A2B).setFill(); plate.fill() }
+    NSGradient(starting: color(0x5A1878), ending: color(0x160A2B))!.draw(in: plate, angle: -90)
 
-    NSGraphicsContext.saveGraphicsState()
-    plate.addClip()
-    let context = NSGraphicsContext.current!
-    context.imageInterpolation = .none
-    context.cgContext.interpolationQuality = .none
-    let planet = Horizon(width: 64, height: 64, center: CGPoint(x: 66, y: -4), radius: 46)
-    if let image = planet.image(colors) { context.cgContext.draw(image, in: frame) }
-    NSGraphicsContext.restoreGraphicsState()
+    let context = NSGraphicsContext.current!.cgContext
+    context.saveGState()
+    context.translateBy(x: 0, y: 1024)
+    context.scaleBy(x: 1, y: -1)
+    context.addPath(SunShape().path(in: CGRect(x: 262, y: 176, width: 500, height: 500)).cgPath)
+    context.clip()
+    let colors = [color(0xFF3D8B).cgColor, color(0xFFC23C).cgColor] as CFArray
+    let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 1])!
+    context.drawLinearGradient(
+        gradient, start: CGPoint(x: 0, y: 676), end: CGPoint(x: 0, y: 176), options: [])
+    context.restoreGState()
 
-    let page = NSRect(x: 212, y: 212, width: 420, height: 420)
-    color(0x0C0C11).setFill()
-    page.fill()
-    color(0xF7F4F8).setStroke()
-    let outline = NSBezierPath(rect: page.insetBy(dx: 11, dy: 11))
-    outline.lineWidth = 22
+    let page = NSRect(x: 252, y: 196, width: 520, height: 344)
+    color(0xFF3D8B).setFill()
+    rounded(page.offsetBy(dx: 26, dy: -26), 64).fill()
+    color(0x1F1038).setFill()
+    rounded(page, 64).fill()
+    color(0x29D9E8).setStroke()
+    let outline = rounded(page.insetBy(dx: 9, dy: 9), 55)
+    outline.lineWidth = 18
     outline.stroke()
 
-    let accents: [Int: UInt32] = [1: 0xFFB05C, 5: 0xFF4FC4, 6: 0x35E0C0]
-    for index in 0..<9 {
-        color(accents[index] ?? 0x3A3946).setFill()
-        NSRect(
-            x: 270 + CGFloat(index % 3) * 112, y: 494 - CGFloat(index / 3) * 112, width: 80, height: 80
+    let accents: [Int: UInt32] = [1: 0xFFC23C, 6: 0xFF3D8B, 3: 0x2DE2D0]
+    for index in 0..<8 {
+        color(accents[index] ?? 0x4A2C73).setFill()
+        rounded(
+            NSRect(x: 308 + CGFloat(index % 4) * 108, y: 392 - CGFloat(index / 4) * 116, width: 84, height: 84), 22
         ).fill()
     }
 }
-
-let theme = try Theme.stock(at: URL(filePath: "Resources/Themes/subbar.json"))
-let colors = HorizonColors(theme.colors(for: .dark))
 
 func png(pixels: Int) -> Data {
     let bitmap = NSBitmapImageRep(

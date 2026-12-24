@@ -67,9 +67,7 @@ private struct YearSummary: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("The next 12 months").themedLabel(size: 12).foregroundStyle(palette.secondaryText)
                 Text(money(forecast.total))
-                    .font(.system(size: 34, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.headline)
+                    .headline(size: 34)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text("\(money(forecast.total / 12)) a month on average")
