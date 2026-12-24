@@ -345,7 +345,9 @@ public final class FlowBox: Widget {
         columnSpacing: Int = 0
     ) {
         super.init(gtk_flow_box_new()!)
-        gtk_flow_box_set_max_children_per_line(flowPointer, UInt32(maxChildrenPerLine))
+        if maxChildrenPerLine > 0 {
+            gtk_flow_box_set_max_children_per_line(flowPointer, UInt32(maxChildrenPerLine))
+        }
         gtk_flow_box_set_homogeneous(flowPointer, homogeneous ? 1 : 0)
         gtk_flow_box_set_row_spacing(flowPointer, UInt32(rowSpacing))
         gtk_flow_box_set_column_spacing(flowPointer, UInt32(columnSpacing))
