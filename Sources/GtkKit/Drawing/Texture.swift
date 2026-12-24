@@ -91,8 +91,10 @@ public final class Texture {
         )
         guard let resized else { return nil }
         defer { g_object_unref(UnsafeMutableRawPointer(resized)) }
-        guard let texture = gdk_texture_new_for_pixbuf(resized) else { return nil }
-        return Texture(pointer: texture)
+        let stride = Int(gdk_pixbuf_get_rowstride(resized))
+        guard stride == newWidth * 4, let pixels = gdk_pixbuf_get_pixels(resized) else { return nil }
+        let scaledPixels = Data(bytes: pixels, count: stride * newHeight)
+        return Texture(rgba: scaledPixels, width: newWidth, height: newHeight)
     }
 
     deinit {

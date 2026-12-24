@@ -55,7 +55,7 @@ private func dialogURL(_ file: OpaquePointer?) -> URL? {
     return nil
 }
 
-private func fileDialogCallback(_ source: UnsafeMutableRawPointer?, _ result: OpaquePointer?, _ data: UnsafeMutableRawPointer?) {
+private func fileDialogCallback(_ source: UnsafeMutablePointer<GObject>?, _ result: OpaquePointer?, _ data: gpointer?) {
     guard let source, let result, let data else { return }
     let box = Unmanaged<FileDialogBox>.fromOpaque(data).takeRetainedValue()
     var error: UnsafeMutablePointer<GError>?
@@ -67,7 +67,7 @@ private func fileDialogCallback(_ source: UnsafeMutableRawPointer?, _ result: Op
     box.continuation.resume(returning: dialogURL(file))
 }
 
-private func saveDialogCallback(_ source: UnsafeMutableRawPointer?, _ result: OpaquePointer?, _ data: UnsafeMutableRawPointer?) {
+private func saveDialogCallback(_ source: UnsafeMutablePointer<GObject>?, _ result: OpaquePointer?, _ data: gpointer?) {
     guard let source, let result, let data else { return }
     let box = Unmanaged<FileDialogBox>.fromOpaque(data).takeRetainedValue()
     var error: UnsafeMutablePointer<GError>?
@@ -79,7 +79,7 @@ private func saveDialogCallback(_ source: UnsafeMutableRawPointer?, _ result: Op
     box.continuation.resume(returning: dialogURL(file))
 }
 
-private func alertDialogCallback(_ source: UnsafeMutableRawPointer?, _ result: OpaquePointer?, _ data: UnsafeMutableRawPointer?) {
+private func alertDialogCallback(_ source: UnsafeMutablePointer<GObject>?, _ result: OpaquePointer?, _ data: gpointer?) {
     guard let source, let result, let data else { return }
     let box = Unmanaged<AlertDialogBox>.fromOpaque(data).takeRetainedValue()
     var error: UnsafeMutablePointer<GError>?
@@ -110,8 +110,8 @@ public enum Dialogs {
         }
         return await withCheckedContinuation { continuation in
             let box = FileDialogBox(dialog: dialog, continuation: continuation)
-            let callback: @convention(c) (UnsafeMutableRawPointer?, OpaquePointer?, UnsafeMutableRawPointer?) -> Void = fileDialogCallback
-            gtk_file_dialog_open(dialog, nil, nil, unsafeBitCast(callback, to: GAsyncReadyCallback.self), Unmanaged.passRetained(box).toOpaque())
+            let callback: GAsyncReadyCallback = fileDialogCallback
+            gtk_file_dialog_open(dialog, nil, nil, callback, Unmanaged.passRetained(box).toOpaque())
         }
     }
 
@@ -125,8 +125,8 @@ public enum Dialogs {
         gtk_file_dialog_set_initial_name(dialog, name)
         return await withCheckedContinuation { continuation in
             let box = FileDialogBox(dialog: dialog, continuation: continuation)
-            let callback: @convention(c) (UnsafeMutableRawPointer?, OpaquePointer?, UnsafeMutableRawPointer?) -> Void = saveDialogCallback
-            gtk_file_dialog_save(dialog, nil, nil, unsafeBitCast(callback, to: GAsyncReadyCallback.self), Unmanaged.passRetained(box).toOpaque())
+            let callback: GAsyncReadyCallback = saveDialogCallback
+            gtk_file_dialog_save(dialog, nil, nil, callback, Unmanaged.passRetained(box).toOpaque())
         }
     }
 
@@ -140,8 +140,8 @@ public enum Dialogs {
         }
         return await withCheckedContinuation { continuation in
             let box = AlertDialogBox(dialog: dialog, continuation: continuation)
-            let callback: @convention(c) (UnsafeMutableRawPointer?, OpaquePointer?, UnsafeMutableRawPointer?) -> Void = alertDialogCallback
-            gtk_alert_dialog_choose(dialog, nil, nil, unsafeBitCast(callback, to: GAsyncReadyCallback.self), Unmanaged.passRetained(box).toOpaque())
+            let callback: GAsyncReadyCallback = alertDialogCallback
+            gtk_alert_dialog_choose(dialog, nil, nil, callback, Unmanaged.passRetained(box).toOpaque())
         }
     }
 }

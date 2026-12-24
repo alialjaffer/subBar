@@ -2,7 +2,7 @@ import GtkKit
 
 @MainActor
 func buildWindow() -> Window {
-    let column = Box(.vertical, spacing: 12, children: [
+    let left = Box(.vertical, spacing: 12, children: [
         Label("GtkKit gallery").css("title").xalign(0),
         Label("Labels wrap, ellipsize and keep their alignment when the window is narrow. This line is long enough to wrap.")
             .wrap().xalign(0),
@@ -10,9 +10,14 @@ func buildWindow() -> Window {
         sectionEntries(),
         sectionLayout(),
     ]).margin(20)
+    let right = Box(.vertical, spacing: 12, children: [
+        drawingGallery(),
+        buildInputGallery(),
+    ]).margin(20)
+    let columns = Box(.horizontal, spacing: 12, children: [left, right])
     return Window(title: "GtkGallery")
-        .defaultSize(width: 880, height: 900)
-        .content(ScrollArea(column))
+        .defaultSize(width: 1240, height: 940)
+        .content(ScrollArea(columns))
 }
 
 @MainActor
@@ -21,7 +26,9 @@ func main() {
     var window: Window?
     app.onActivate {
         if window == nil {
-            window = buildWindow()
+            let created = buildWindow()
+            app.add(created)
+            window = created
         }
         window?.present()
     }
