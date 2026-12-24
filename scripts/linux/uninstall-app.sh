@@ -21,11 +21,4 @@ for name in subbar subbar-statusline; do
     fi
 done
 
-rm -f "$desktop_file"
-rm -f "$autostart_file"
-
-if [[ -d "$icons_dir" ]]; then
-    find "$icons_dir" -type f -name 'com.subbar.app.*' -delete
-    find "$icons_dir" -depth -type d -empty -delete
-    rmdir "$(dirname "$icons_dir")" 2>/dev/null || true
-fi
+rm -f "$desktop_file" "$autostart_file" "$icons_dir/scalable/apps/com.subbar.app.svg"

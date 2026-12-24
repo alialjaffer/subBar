@@ -27,10 +27,11 @@ old="$HOME/.local/lib/.subbar-old"
 rm -rf "$new"
 trap 'rm -rf "$new"' EXIT
 
-mkdir -p "$new/Resources"
+mkdir -p "$new/Resources/linux"
 install -m 755 "$stage/subbar" "$new/subbar"
 install -m 755 "$stage/subbar-statusline" "$new/subbar-statusline"
 cp -R "$root/Resources/Themes" "$root/Resources/Fonts" "$new/Resources/"
+cp -R "$root/Resources/linux/icons" "$new/Resources/linux/"
 printf '{\n  "SubbarSourceFolder": "%s",\n  "SubbarSourceCommit": "%s"\n}\n' \
     "$(escape_json "$root")" "$(escape_json "$commit")" > "$new/build-info.json"
 
@@ -62,26 +63,10 @@ for name in subbar subbar-statusline; do
     mv -f "$temporary" "$link"
 done
 
-if [[ -d "$root/Resources/linux/icons/hicolor" ]]; then
-    while IFS= read -r -d '' file; do
-        relative="${file#"$root/Resources/linux/icons/hicolor/"}"
-        target="$icons_dir/$relative"
-        mkdir -p "$(dirname "$target")"
-        temporary="$target.tmp.$$"
-        cp "$file" "$temporary"
-        mv -f "$temporary" "$target"
-    done < <(find "$root/Resources/linux/icons/hicolor" -type f -print0)
-fi
-
-installed_icon=""
-if [[ -f "$icons_dir/scalable/apps/com.subbar.app.svg" ]]; then
-    installed_icon="$icons_dir/scalable/apps/com.subbar.app.svg"
-elif [[ -d "$icons_dir" ]]; then
-    installed_icon="$(find "$icons_dir" -type f -path '*/apps/com.subbar.app.png' | sort -V | tail -n 1)"
-fi
-if [[ -z "$installed_icon" ]]; then
-    installed_icon="com.subbar.app"
-fi
+app_icon="$icons_dir/scalable/apps/com.subbar.app.svg"
+mkdir -p "$(dirname "$app_icon")"
+cp "$root/Resources/linux/icons/hicolor/scalable/apps/com.subbar.app.svg" "$app_icon.tmp.$$"
+mv -f "$app_icon.tmp.$$" "$app_icon"
 
 desktop_quote() {
     local value="$1"
@@ -99,7 +84,6 @@ mkdir -p "$applications_dir"
 desktop_tmp="$applications_dir/.com.subbar.app.desktop.$$"
 while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line//@EXEC@/$exec_value}"
-    line="${line//@ICON@/$installed_icon}"
     printf '%s\n' "$line"
 done < "$root/Resources/linux/com.subbar.app.desktop.in" > "$desktop_tmp"
 mv -f "$desktop_tmp" "$desktop_file"

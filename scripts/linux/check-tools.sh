@@ -12,7 +12,8 @@ add_missing() {
 }
 
 if ! command -v swift >/dev/null 2>&1; then
-    add_missing "swift" "swiftlang" "swift-lang"
+    missing+=("Swift 6")
+    dnf_packages+=("swift-lang")
 fi
 
 if ! command -v pkg-config >/dev/null 2>&1; then
@@ -52,6 +53,13 @@ if [[ "$manager" == "dnf" ]]; then
     packages=("${dnf_packages[@]}")
 fi
 
-printf 'Missing: %s\n' "${missing[*]}" >&2
-printf 'Run: sudo %s install -y %s\n' "$manager" "${packages[*]}"
+printf 'Missing:' >&2
+printf ' %s.' "${missing[@]}" >&2
+printf '\n' >&2
+if [[ ${#packages[@]} -gt 0 ]]; then
+    printf 'Run: sudo %s install -y %s\n' "$manager" "${packages[*]}" >&2
+fi
+if [[ "$manager" == "apt" ]] && ! command -v swift >/dev/null 2>&1; then
+    printf 'Install Swift 6 from https://www.swift.org/install/linux/\n' >&2
+fi
 exit 1

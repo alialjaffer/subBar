@@ -16,6 +16,10 @@ public struct AppFolder: Sendable {
         url.appending(path: "Resources/Fonts")
     }
 
+    public var icons: URL {
+        url.appending(path: "Resources/linux/icons")
+    }
+
     public var helper: URL {
         ClaudeHelperLocation(appFolder: url).url
     }
