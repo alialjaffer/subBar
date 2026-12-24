@@ -7,12 +7,12 @@ import SubbarState
 import XCTest
 @testable import SubbarLinuxUI
 
-private struct MemoryRepository: SubscriptionRepository {
+private struct TimingMemoryRepository: SubscriptionRepository {
     func load() throws -> [Subscription] { [] }
     func save(_ subscriptions: [Subscription]) throws {}
 }
 
-private struct MemorySecrets: SecretStore {
+private struct TimingMemorySecrets: SecretStore {
     func read(_ id: UUID) throws -> String? { nil }
     func save(_ secret: String, for id: UUID) throws {}
     func delete(_ id: UUID) throws {}
@@ -48,7 +48,7 @@ private func time(_ runs: Int, _ build: () -> Void) -> Duration {
 @MainActor
 private func buildScreens() {
     XCTAssertTrue(gtk_init_check() != 0)
-    let store = SubscriptionStore(repository: MemoryRepository(), secrets: MemorySecrets())
+    let store = SubscriptionStore(repository: TimingMemoryRepository(), secrets: TimingMemorySecrets())
     let first = CalendarDay(year: 2026, month: 10, day: 1)
     for index in 0..<200 {
         store.save(Subscription(
