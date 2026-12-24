@@ -2,7 +2,6 @@
 #include <gio/gio.h>
 #include <glib-unix.h>
 #include <cairo.h>
-#include <dispatch/dispatch.h>
 
 static inline gpointer gtkkit_closure_new(gpointer data, GClosureMarshal marshal) {
     GClosure *closure = g_closure_new_simple(sizeof(GClosure), data);
@@ -96,8 +95,11 @@ static inline void gtkkit_noop(void *context) {
     (void)context;
 }
 
+extern void dispatch_async_f(void *queue, void *context, void (*work)(void *));
+extern char _dispatch_main_q[];
+
 static inline void gtkkit_touch_main_queue(void) {
-    dispatch_async_f(dispatch_get_main_queue(), NULL, gtkkit_noop);
+    dispatch_async_f(_dispatch_main_q, NULL, gtkkit_noop);
 }
 
 static inline void gtkkit_emit(gpointer instance, const gchar *signal) {
