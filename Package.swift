@@ -7,6 +7,7 @@ let products: [Product] = [
     .library(name: "SubbarTray", targets: ["SubbarTray"]),
     .library(name: "GtkKit", targets: ["GtkKit"]),
     .executable(name: "GtkGallery", targets: ["GtkGallery"]),
+    .executable(name: "subbar", targets: ["SubbarLinux"]),
     .executable(name: "linux-preview", targets: ["LinuxPreview"]),
     .executable(name: "subbar-statusline", targets: ["StatusLineHelper"])
 ]
@@ -35,7 +36,13 @@ let platformTargets: [Target] = [
     .systemLibrary(
         name: "CFontconfig", pkgConfig: "fontconfig",
         providers: [.apt(["libfontconfig-dev"]), .yum(["fontconfig-devel"])]),
-    .target(name: "SubbarLinuxUI", dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
+    .target(
+        name: "SubbarLinuxUI",
+        dependencies: ["CGtk", "CFontconfig", "GtkKit", "SubbarCore", "SubbarState", "SubbarLinuxStyle", "SubbarLinuxServices", "SubbarTray"]),
+    .executableTarget(name: "SubbarLinux", dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarLinuxServices"]),
+    .testTarget(
+        name: "SubbarLinuxUITests",
+        dependencies: ["SubbarLinuxUI", "SubbarCore", "SubbarState", "SubbarLinuxStyle"]),
     .executableTarget(
         name: "LinuxPreview",
         dependencies: ["SubbarLinuxUI", "GtkKit", "SubbarCore", "SubbarLinuxServices", "SubbarLinuxStyle", "SubbarState"])

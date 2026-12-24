@@ -23,24 +23,24 @@ public func subscriptionRow(
             Label(subscription.name).css("text-13-semibold").ellipsize(.end).xalign(0),
             Label(detail).css("text-11", "secondary").ellipsize(.end).xalign(0),
         ]).hexpand()
+        let pencil = Icon(IconName.pencil.resourceName, pixelSize: 11).css("secondary").visible(false)
         let row = Box(.horizontal, spacing: 10, children: [
             subscriptionIcon(subscription, size: 30, context: context),
             names,
             prices,
-            statusMark(isPaid: isPaid),
+            statusMark(isPaid: isPaid, pencil: pencil),
         ])
         .css("list-row")
         .sizeRequest(height: 42)
         .margin(top: 0, leading: 8, bottom: 0, trailing: 8)
+        .onHover { isInside in _ = pencil.visible(isInside && isPaid == nil) }
         return row.onClick(onOpen)
     }
 }
 
 @MainActor
-private func statusMark(isPaid: Bool?) -> Widget {
-    guard let isPaid else {
-        return Icon(IconName.pencil.resourceName, pixelSize: 11).css("secondary")
-    }
+private func statusMark(isPaid: Bool?, pencil: Icon) -> Widget {
+    guard let isPaid else { return pencil }
     return Icon(
         (isPaid ? IconName.checkmarkCircleFill : IconName.circle).resourceName, pixelSize: 14
     ).css(isPaid ? "good-text" : "muted")

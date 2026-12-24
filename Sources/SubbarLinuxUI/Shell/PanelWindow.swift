@@ -1,0 +1,211 @@
+import CGtk
+import Foundation
+import GtkKit
+import SubbarCore
+import SubbarLinuxStyle
+import SubbarState
+
+@MainActor
+package final class PanelWindow {
+    package let window: Window
+    private let context: AppContext
+    private let screens: Screens
+    private let panel: PanelModel
+    private let trayShown: @MainActor () -> Bool
+    private let quit: @MainActor () -> Void
+    private var column: Box?
+    private var swipe = SwipeTracker()
+    private var lastSwipeOffset = 0.0
+    private var measuredHeight = -1
+    private var windowIsVisible = false
+    private var dayWatch: Task<Void, Never>?
+
+    package init(
+        context: AppContext,
+        screens: Screens,
+        trayShown: @escaping @MainActor () -> Bool,
+        quit: @escaping @MainActor () -> Void
+    ) {
+        self.context = context
+        self.screens = screens
+        self.trayShown = trayShown
+        self.quit = quit
+        panel = PanelModel(overview: OverviewModel(today: CalendarDay(.now)), themes: context.themes)
+        window = Window(title: "Subbar")
+            .css("subbar-window")
+            .defaultSize(width: PanelMetrics.width, height: PanelMetrics.height)
+            .resizable(false)
+        _ = window.content(themedRoot(makeRoot()))
+        _ = window.onEscape { [weak self] in self?.escape() ?? false }
+        _ = window.onFocusChange { [weak self] focused in self?.focusChanged(focused) }
+        _ = window.onVisibility { [weak self] visible in self?.visibilityChanged(visible) }
+        startMeasuring()
+        startDayWatch()
+    }
+
+    package func present() {
+        window.present()
+    }
+
+    package func show(_ screen: PanelModel.Screen) {
+        panel.screen = screen
+        window.present()
+    }
+
+    package func addSubscription() {
+        show(.adding(panel.overview.today))
+    }
+
+    package func toggle() {
+        if windowIsVisible {
+            window.hide()
+        } else {
+            window.present()
+        }
+    }
+
+    private func makeRoot() -> Widget {
+        let side = Live { [weak self] in self?.sideWidget() ?? Box() }
+        return Box(.horizontal, children: [side, mainColumn()])
+    }
+
+    private func mainColumn() -> Widget {
+        let banner = Live { [weak self] in self?.bannerWidget() ?? Box() }
+        let screen = Live { [weak self] in self?.screenWidget() ?? Box() }
+        let scroll = ScrollArea(screen).bind { [weak self] widget in
+            guard let self, let area = widget as? ScrollArea else { return }
+            _ = area.maxHeight(PanelMetrics.maximumHeight(trackedCount: self.context.store.trackedSubscriptions.count))
+        }
+        let content = Box(.vertical, children: [banner, scroll])
+            .bind { [weak self] widget in
+                guard let self else { return }
+                _ = widget.sizeRequest(width: PanelMetrics.width, height: Int(self.panel.minimumHeight))
+            }
+            .onSwipe { [weak self] offset, phase in self?.swiped(offset, phase) }
+        column = content
+        return Overlay(child: content, overlays: [scrim()])
+    }
+
+    private func scrim() -> Widget {
+        Live { [weak self] in
+            guard let self, self.panel.closesOnOutsideClick else { return Box().visible(false) }
+            return Box().expand().onClick { [weak self] in self?.panel.closeSidePanel() }
+        }
+    }
+
+    private func bannerWidget() -> Widget {
+        let store = context.store
+        guard let message = store.errorMessage else { return Box() }
+        return errorBanner(message: message) { store.errorMessage = nil }
+    }
+
+    private func sideWidget() -> Widget {
+        let width = SidePanelLayout.width(of: panel.sidePanel, isEditingTheme: context.themes.draft != nil)
+        guard let kind = panel.sidePanel else { return Box().sizeRequest(width: 0) }
+        let route = makeRoute()
+        let content: Widget? = switch kind {
+        case .settings: screens.settings?(route)
+        case .themes: screens.themes?(route)
+        }
+        return sidePanelFrame(width: width, content ?? Box())
+    }
+
+    private func screenWidget() -> Widget {
+        let route = makeRoute()
+        switch panel.screen {
+        case .overview:
+            return screens.overview?(route) ?? Box()
+        case .adding(let day):
+            return screens.editor?(route, nil, day) ?? Box()
+        case .editor(let subscription):
+            return screens.editor?(route, subscription, subscription.firstCharge) ?? Box()
+        case .all:
+            return screens.all?(route) ?? Box()
+        case .statistics:
+            return screens.statistics?(route) ?? Box()
+        }
+    }
+
+    private func makeRoute() -> ScreenRoute {
+        ScreenRoute(
+            context: context,
+            today: panel.overview.today,
+            show: { [weak self] screen in self?.panel.screen = screen },
+            toggleSidePanel: { [weak self] kind in self?.panel.toggle(kind) },
+            closeSidePanel: { [weak self] in self?.panel.closeSidePanel() },
+            setHasUnsavedSubscription: { [weak self] isUnsaved in self?.panel.hasUnsavedSubscription = isUnsaved }
+        )
+    }
+
+    private func swiped(_ offset: Double, _ phase: SwipePhase) {
+        switch phase {
+        case .began:
+            swipe.begin()
+            lastSwipeOffset = 0
+        case .changed:
+            let delta = offset - lastSwipeOffset
+            lastSwipeOffset = offset
+            if let direction = swipe.move(x: delta, y: 0) {
+                panel.swiped(direction)
+            }
+        case .ended:
+            lastSwipeOffset = 0
+        }
+    }
+
+    private func escape() -> Bool {
+        guard panel.closesOnOutsideClick else { return false }
+        panel.closeSidePanel()
+        return true
+    }
+
+    private func focusChanged(_ focused: Bool) {
+        guard focused else {
+            panel.windowLostFocus()
+            return
+        }
+        let usage = context.usage
+        let accounts = context.store.usageAccounts
+        Task { await usage.refresh(accounts) }
+    }
+
+    private func visibilityChanged(_ visible: Bool) {
+        windowIsVisible = visible
+        guard !visible, CloseAction.afterClose(trayShown: trayShown()) == .quit else { return }
+        quit()
+    }
+
+    private func startMeasuring() {
+        _ = gtk_widget_add_tick_callback(window.pointer, { _, _, data in
+            guard let data else { return 1 }
+            MainActor.assumeIsolated {
+                Unmanaged<PanelWindow>.fromOpaque(data).takeUnretainedValue().measure()
+            }
+            return 1
+        }, Unmanaged.passUnretained(self).toOpaque(), nil)
+    }
+
+    private func measure() {
+        guard let column else { return }
+        let height = Int(gtk_widget_get_height(column.pointer))
+        guard height > 0, height != measuredHeight else { return }
+        measuredHeight = height
+        panel.heightChanged(to: CGFloat(height))
+    }
+
+    private func startDayWatch() {
+        dayWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                self?.refreshDay()
+            }
+        }
+    }
+
+    private func refreshDay() {
+        let today = CalendarDay(.now)
+        if today != panel.overview.today {
+            panel.overview.dayChanged(to: today)
+        }
+    }
+}
