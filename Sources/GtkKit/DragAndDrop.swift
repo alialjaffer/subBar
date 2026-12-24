@@ -50,7 +50,10 @@ public extension Widget {
         let target = gtk_drop_target_new(g_type_from_name("gchararray"), GDK_ACTION_COPY)!
         let targetPointer = UnsafeMutableRawPointer(target)
         inputSignalReturning(targetPointer, "drop") { [accept] returnValue, params in
-            guard let value = inputValue(params, 1), let text = g_value_get_string(value) else { return }
+            guard let boxed = inputValue(params, 1).flatMap({ g_value_get_boxed($0) }) else { return }
+            let value = boxed.assumingMemoryBound(to: GValue.self)
+            guard g_type_check_value_holds(value, g_type_from_name("gchararray")) != 0,
+                  let text = g_value_get_string(value) else { return }
             accept(String(cString: text))
             inputReturn(returnValue, true)
         }

@@ -15,6 +15,8 @@ enum PreviewCases {
         ("settings", SettingsPreview.build),
         ("themes", ThemesPreview.sidebar),
         ("theme-editor", ThemesPreview.editor),
+        ("overview", OverviewPreview.build),
+        ("overview-tinted", OverviewPreview.buildTinted),
     ]
 
     static var names: [String] { builders.map(\.name) }

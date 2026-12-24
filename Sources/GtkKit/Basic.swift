@@ -249,6 +249,26 @@ public final class ScrollArea: Widget {
         gtk_scrolled_window_set_child(scrolledPointer, child.pointer)
         return self
     }
+
+    public func scrollTo(_ target: Widget) {
+        guard let content = gtk_scrolled_window_get_child(scrolledPointer) else { return }
+        var x = 0.0
+        var y = 0.0
+        guard gtk_widget_translate_coordinates(target.pointer, content, 0, 0, &x, &y) != 0 else { return }
+        let width = Double(gtk_widget_get_width(target.pointer))
+        let height = Double(gtk_widget_get_height(target.pointer))
+        Self.center(gtk_scrolled_window_get_hadjustment(scrolledPointer), at: x + width / 2)
+        Self.center(gtk_scrolled_window_get_vadjustment(scrolledPointer), at: y + height / 2)
+    }
+
+    private static func center(_ adjustment: UnsafeMutablePointer<GtkAdjustment>?, at point: Double) {
+        guard let adjustment else { return }
+        let page = gtk_adjustment_get_page_size(adjustment)
+        let lower = gtk_adjustment_get_lower(adjustment)
+        let upper = gtk_adjustment_get_upper(adjustment)
+        let value = min(max(point - page / 2, lower), max(lower, upper - page))
+        gtk_adjustment_set_value(adjustment, value)
+    }
 }
 
 @MainActor

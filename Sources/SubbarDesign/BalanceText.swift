@@ -24,7 +24,7 @@ package struct MonthBalanceText: View {
     package var body: some View {
         VStack(alignment: alignment, spacing: 2) {
             if balance.isFullyPaid {
-                Text("All paid! 😊")
+                Text(MonthBalanceCaption.allPaidTitle)
                     .themedTitle(size: size * 0.8)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -52,16 +52,7 @@ package struct MonthBalanceText: View {
     }
 
     private var caption: String {
-        let month = balance.month.name
-        let text = if balance.isFullyPaid {
-            "\(money(balance.total.amount)) paid in \(month)"
-        } else if balance.isPartlyPaid {
-            "Left of \(money(balance.total.amount)) in \(month)"
-        } else {
-            "Due in \(month)"
-        }
-        guard balance.total.unconvertedCount > 0 else { return text }
-        return "\(text), without \(balance.total.unconvertedCount) in other currencies"
+        MonthBalanceCaption.caption(balance, format: format, currency: currency)
     }
 
     private func money(_ amount: Decimal) -> String {
