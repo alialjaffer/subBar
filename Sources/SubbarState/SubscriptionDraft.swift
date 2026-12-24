@@ -15,6 +15,7 @@ package struct SubscriptionDraft {
     package var hasEndDate: Bool
     package var endDate: Date
     package var toolLocation: String
+    package var signIn: String
     package var apiKey = ""
     package private(set) var appID: Int?
     package private(set) var listing: AppListing?
@@ -40,6 +41,7 @@ package struct SubscriptionDraft {
         hasEndDate = subscription?.endDate != nil
         endDate = (subscription?.endDate ?? first).date()
         toolLocation = subscription?.toolLocation ?? ""
+        signIn = subscription?.signIn ?? ""
         appID = subscription?.appID
         usage = subscription?.usage
         hasChosenIcon = subscription != nil
@@ -49,7 +51,11 @@ package struct SubscriptionDraft {
     }
 
     package var usageAccount: UsageAccount? {
-        usage.map { UsageAccount(provider: $0, location: toolLocation.trimmed.nilIfEmpty, subscriptionID: id) }
+        usage.map {
+            UsageAccount(
+                provider: $0, location: toolLocation.trimmed.nilIfEmpty, signIn: signIn.trimmed.nilIfEmpty,
+                subscriptionID: id)
+        }
     }
 
     package var subscription: Subscription? {
@@ -58,7 +64,7 @@ package struct SubscriptionDraft {
             id: id, name: name, badge: badge.trimmed.nilIfEmpty, price: price, currency: currency,
             cycle: cycle, firstCharge: CalendarDay(firstCharge),
             endDate: hasEndDate ? CalendarDay(endDate) : nil, appID: appID, usage: usage,
-            toolLocation: usageAccount?.location)
+            toolLocation: usageAccount?.location, signIn: usageAccount?.signIn)
         subscription.paymentMarks = original?.paymentMarks ?? []
         subscription.category = category
         return subscription
@@ -106,6 +112,7 @@ package struct SubscriptionDraft {
         guard usage != self.usage else { return }
         self.usage = usage
         toolLocation = ""
+        signIn = ""
         apiKey = ""
     }
 

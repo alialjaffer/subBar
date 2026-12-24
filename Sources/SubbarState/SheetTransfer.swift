@@ -21,11 +21,25 @@ package struct SheetTransfer {
         try SheetImport(data, into: store.subscriptions, currency: currency.main)
     }
 
+    package func hasAnythingToImport(_ sheet: SheetImport) -> Bool {
+        sheet.hasChanges || !sheet.lookalikes.isEmpty
+    }
+
     package func summary(for sheet: SheetImport) -> String {
-        [
+        var lines = [
             (sheet.addedCount, "will be added"), (sheet.updatedCount, "will be changed to match the file"),
             (sheet.unchangedCount, "stay the same"),
-        ].filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: "\n")
+        ].filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }
+        if !sheet.lookalikes.isEmpty {
+            lines.append("These look like plans you already have. Check the ones that you want to add as well.")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    package func plan(for subscription: Subscription) -> String {
+        let name = [subscription.name, subscription.badge].compactMap { $0 }.joined(separator: " ")
+        let price = currency.format.string(subscription.price, in: subscription.currency)
+        return "\(name), \(price) from \(subscription.firstCharge.mediumLabel)"
     }
 
     package func apply(_ sheet: SheetImport) {

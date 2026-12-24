@@ -19,7 +19,7 @@ You read receipts, and you write one CSV file. The person checks it and imports 
 
 If you already have a tool that searches this person's email, go to step 2.
 
-If you do not, ask which provider they use. Then read [references/connect.md](references/connect.md), and guide them through the steps for that provider only. It covers Gmail, Outlook, iCloud and Proton. In short: Gmail and Outlook use the connector of your app and a sign-in in the browser. iCloud and Proton use the read-only script in `scripts`.
+If you do not, ask which provider they use. Then read [references/connect.md](references/connect.md), and guide them through the steps for that provider only. It covers Gmail, Outlook, iCloud and Proton. In short: on a Mac, a small read-only script uses the accounts that are already in the Mail app, and nothing needs to be installed. Elsewhere, Gmail and Outlook use the connector of your app and a sign-in in the browser, and iCloud and Proton use an exported file.
 
 Never ask for a password in the chat.
 
@@ -35,7 +35,7 @@ Ask this before the first search, and wait for the answer. Say that looking furt
 
 Give this estimate for each 1,000 emails that the searches find, not for each 1,000 in the mailbox:
 
-- **About 300,000 to 500,000 tokens** if your email tool returns plain text.
+- **About 300,000 to 600,000 tokens** if your email tool returns plain text. In a test with a real mailbox, 150 matching emails took about 90,000.
 - **More than 1 million tokens** if it returns HTML.
 
 Say that this is a rough estimate. It assumes that you open about one email in three.
@@ -50,7 +50,7 @@ Run all eight searches, one at a time, and read every page of results. Do not sk
 1. newer_than:13m subject:(receipt OR invoice OR payment OR renewal OR subscription OR membership)
 2. newer_than:13m ("your subscription" OR "will renew" OR "next billing date" OR "auto-renew")
 3. newer_than:13m ("free trial" OR "trial ends")
-4. newer_than:13m (instalment OR instalments OR installment OR installments OR "pay in 4")
+4. newer_than:13m (instalment OR instalments OR installment OR installments OR "pay in 4" OR "split in")
 5. newer_than:13m subject:(cancelled OR canceled OR refund OR "price change")
 6. newer_than:13m (Rechnung OR Abo OR Abonnement OR facture OR abonnement OR reçu)
 7. newer_than:13m (factura OR recibo OR suscripción OR assinatura OR fattura OR abbonamento)
@@ -69,13 +69,15 @@ Before you go on, list every company that sent a receipt, in any language. Each 
 
 Group the emails by service and account. Then decide about each group.
 
+The person may already have some of these plans in Subbar. Keep them in the file. Subbar compares the names and apps when it imports, leaves out what is already there, and asks before it adds a second one.
+
 | What you find | What to do |
 | --- | --- |
 | The same charge at a regular interval | One row, not one row for each receipt |
 | One receipt that says it renews | One row |
 | One receipt with several subscriptions, as from Apple or Google | One row for each subscription |
-| A trial that becomes paid | One row. The first payment is the day of the first charge, even if it is in the future. |
-| Instalments | One row, monthly, with an end date on the day of the last payment |
+| A trial that becomes paid, or a cheap first period | One row with the normal price. The first payment is the day of the first normal charge, even if it is in the future. If only an attached receipt gives the length of the trial, ask the person. |
+| Instalments | One row, monthly, with an end date on the day of the last payment. Open the email that confirms the order, because it lists every date. |
 | Two accounts for the same service: receipts in the same month with different amounts, or sent to different addresses | Two rows, each with its own label |
 | Cancelled, and no charge after that | No row |
 | Cancelled, and started again later | One row. The first payment is the first charge after the cancellation, not the newest one. |
@@ -103,7 +105,7 @@ IKEA sofa,64.50,EUR,monthly,2026-10-28,2027-01-28,shopping,
 | `price` | The latest full amount charged, with tax. Digits and a point: `1299.00`. No symbol and no thousands separator. If a price change is announced, use the old price until the new one is charged, and tell the person. |
 | `currency` | The three-letter code of the currency charged. Do not convert it. A `$` can be US, Canadian, Australian or another dollar, so look for the country. |
 | `billed` | `weekly`, `monthly`, `quarterly` or `yearly`. Subbar has no other interval. Leave out a plan with another one, and tell the person. |
-| `first payment` | The date of the oldest charge that you found since the plan last started, as `2026-12-31`. If an email says when it started, use that date. |
+| `first payment` | The date of the oldest charge that you found since the plan last started, as `2026-12-31`. If an email says when it started, use that date. Subbar repeats this day, so it must be the day on which the plan is charged now. If the day changed, for example from the 10th to the 30th, use the oldest charge on the new day. |
 | `end date` | The date of the last charge, only if one is known. Otherwise leave it empty. |
 | `category` | `ai`, `video`, `music`, `games`, `work`, `storage`, `learning`, `news`, `health`, `social`, `finance`, `shopping`, `utilities` or `other`. `news` includes books and audiobooks, `health` includes sports and gyms, and `shopping` includes food. |
 | `label` | Up to three characters, only to tell two accounts apart: `WRK` |

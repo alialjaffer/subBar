@@ -6,7 +6,8 @@ struct CodexUsage: UsageSource {
 
     func report() async throws -> UsageReport {
         let answer = OSAllocatedUnfairLock<Data?>(initialState: nil)
-        try await account.tool().converse(["app-server"], opening: [Self.initialize]) { line in
+        let environment = try account.signInEnvironment()
+        try await account.tool().converse(["app-server"], environment: environment, opening: [Self.initialize]) { line in
             switch try? JSONDecoder().decode(Envelope.self, from: line).id {
             case Self.initializeID: return .send([Self.initialized, Self.readLimits])
             case Self.readLimitsID:

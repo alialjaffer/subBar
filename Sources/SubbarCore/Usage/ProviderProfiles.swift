@@ -9,6 +9,7 @@ extension UsageProvider {
                 appID: 6_448_311_069,
                 searchTerm: "ChatGPT",
                 access: .tool("codex"),
+                signIns: .folders(variable: "CODEX_HOME", standard: "~/.codex"),
                 note: nil,
                 source: { account, _ in CodexUsage(account: account) })
         case .claude:
@@ -79,6 +80,7 @@ extension UsageProvider {
                 appID: 6_788_226_734,
                 searchTerm: "OpenCode",
                 access: .tool("opencode"),
+                signIns: .listed,
                 note: nil,
                 source: { account, _ in OpenCodeGoUsage(account: account) })
         case .openRouter:
