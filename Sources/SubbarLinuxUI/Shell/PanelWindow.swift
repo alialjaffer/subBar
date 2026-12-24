@@ -39,7 +39,7 @@ package final class PanelWindow {
         _ = window.onEscape { [weak self] in self?.escape() ?? false }
         _ = window.onFocusChange { [weak self] focused in self?.focusChanged(focused) }
         _ = window.onVisibility { [weak self] visible in self?.visibilityChanged(visible) }
-        startMeasuring()
+        window.onSignal("realize") { [weak self] in self?.observeLayout() }
         startDayWatch()
     }
 
@@ -175,19 +175,18 @@ package final class PanelWindow {
         quit()
     }
 
-    private func startMeasuring() {
-        _ = gtk_widget_add_tick_callback(window.pointer, { _, _, data in
-            guard let data else { return 1 }
-            MainActor.assumeIsolated {
-                Unmanaged<PanelWindow>.fromOpaque(data).takeUnretainedValue().measure()
-            }
-            return 1
-        }, Unmanaged.passUnretained(self).toOpaque(), nil)
+    private func observeLayout() {
+        guard let surface = gtk_native_get_surface(OpaquePointer(window.pointer)) else { return }
+        window.onSignal("layout", on: UnsafeMutableRawPointer(surface)) { [weak self] in self?.measure() }
+        measure()
     }
 
     private func measure() {
         guard let column else { return }
-        let height = Int(gtk_widget_get_height(column.pointer))
+        var minimum: Int32 = 0
+        var natural: Int32 = 0
+        gtk_widget_measure(column.pointer, GTK_ORIENTATION_VERTICAL, -1, &minimum, &natural, nil, nil)
+        let height = Int(natural)
         guard height > 0, height != measuredHeight else { return }
         measuredHeight = height
         panel.heightChanged(to: CGFloat(height))
