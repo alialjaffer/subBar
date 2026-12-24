@@ -21,7 +21,7 @@ private func updateAction(_ updates: UpdateModel) -> Widget? {
     if updates.activity == .installing {
         return Box(.horizontal, spacing: 8, children: [
             Spinner().spinning(),
-            Label("Building the update. Subbar restarts when it is ready.")
+            Label("Building the update. subBar restarts when it is ready.")
                 .css("text-11", "secondary").wrap().xalign(0).hexpand(),
         ])
     }

@@ -12,6 +12,7 @@ public final class SegmentedChoice<Value: Hashable>: Box {
         css("segmented")
         for option in options {
             let button = Button(option.label) { [weak self] in
+                self?.select(option.value)
                 self?.onChange(option.value)
             }
             .css("text-12-medium")
