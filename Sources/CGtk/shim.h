@@ -37,6 +37,10 @@ static inline guint gtkkit_param_uint(gconstpointer params, guint index) {
     return g_value_get_uint(&((const GValue *)params)[index]);
 }
 
+static inline guint gtkkit_param_flags(gconstpointer params, guint index) {
+    return g_value_get_flags(&((const GValue *)params)[index]);
+}
+
 static inline void gtkkit_return_boolean(gpointer value, gboolean result) {
     g_value_set_boolean((GValue *)value, result);
 }
