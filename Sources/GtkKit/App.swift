@@ -6,7 +6,7 @@ public final class Application {
     private var activateHandler: (@MainActor () -> Void)?
 
     public init(id: String) {
-        pointer = id.withCString { gtk_application_new($0, G_APPLICATION_DEFAULT_FLAGS) }!
+        pointer = id.withCString { gtk_application_new($0, GApplicationFlags(rawValue: 0)) }!
         connectClosure(UnsafeMutableRawPointer(pointer), "activate") { [weak self] _, _ in
             self?.activateHandler?()
         }
