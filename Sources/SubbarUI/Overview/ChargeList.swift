@@ -26,7 +26,7 @@ struct ChargeList: View {
                 }
             }
             .frame(height: 26)
-            .padding(.horizontal, Layout.margin)
+            .padding(.horizontal, Metrics.margin)
 
             if charges.isEmpty {
                 Text(emptyMessage)
@@ -53,7 +53,7 @@ struct ChargeList: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(charges) { charge in
-                    SubscriptionRow(subscription: charge.subscription, detail: charge.day.longLabel)
+                    SubscriptionRow(subscription: charge.subscription, detail: charge.day.relativeLabel(to: model.today))
                         .chargeControl(charge, label: "\(charge.subscription.name), \(charge.day.longLabel)") {
                             onEdit(charge.subscription)
                         }
@@ -64,7 +64,7 @@ struct ChargeList: View {
                         }
                 }
             }
-            .padding(.horizontal, Layout.margin - 8)
+            .padding(.horizontal, Metrics.margin - 8)
             .padding(.bottom, 10)
         }
         .scrollIndicators(.never)

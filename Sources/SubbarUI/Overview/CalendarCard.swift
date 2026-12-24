@@ -6,6 +6,7 @@ struct CalendarCard: View {
     let model: OverviewModel
     let charges: [Charge]
     let onEdit: (Subscription) -> Void
+    let onAdd: (CalendarDay) -> Void
     let onDrop: (ChargeDrag, CalendarDay) -> Bool
 
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
@@ -17,7 +18,8 @@ struct CalendarCard: View {
             monthBar
             weekdayRow
             MonthGrid(
-                model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit, onDrop: onDrop)
+                model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit, onAdd: onAdd,
+                onDrop: onDrop)
                 .id(model.month)
                 .transition(pageTransition)
         }
@@ -29,7 +31,7 @@ struct CalendarCard: View {
         .overlay(alignment: .top) {
             if palette.style.calendar == .notebook { SpiralBinding().offset(y: -8) }
         }
-        .animation(.snappy(duration: 0.3), value: model.month)
+        .animation(.spring(duration: 0.28, bounce: 0.12), value: model.month)
     }
 
     private var monthBar: some View {

@@ -25,14 +25,14 @@ struct SubscriptionDraft {
     private var hasChosenIcon: Bool
     private var hasChosenUsage: Bool
 
-    init(_ subscription: Subscription?, today: CalendarDay, mainCurrency: String) {
+    init(_ subscription: Subscription?, day: CalendarDay, mainCurrency: String) {
         id = subscription?.id ?? UUID()
         name = subscription?.name ?? ""
         badge = subscription?.badge ?? ""
         price = subscription?.price
         currency = subscription?.currency ?? mainCurrency
         cycle = subscription?.cycle ?? .monthly
-        let first = subscription?.firstCharge ?? today
+        let first = subscription?.firstCharge ?? day
         firstCharge = first.date()
         hasEndDate = subscription?.endDate != nil
         endDate = (subscription?.endDate ?? first).date()
@@ -61,7 +61,6 @@ struct SubscriptionDraft {
     mutating func choose(_ listing: AppListing?) {
         hasChosenIcon = true
         setIcon(listing)
-        if name.trimmed.isEmpty, let listing { name = listing.brandName }
     }
 
     mutating func suggest(from results: [AppListing]) {

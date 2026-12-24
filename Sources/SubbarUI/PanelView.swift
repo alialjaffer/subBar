@@ -4,7 +4,8 @@ import SwiftUI
 public struct PanelView: View {
     enum Screen: Equatable {
         case overview
-        case editor(Subscription?)
+        case adding(CalendarDay)
+        case editor(Subscription)
         case all
         case settings
     }
@@ -44,7 +45,7 @@ public struct PanelView: View {
             }
             content
         }
-        .frame(width: Layout.panelSize.width, height: height)
+        .frame(width: Metrics.panelSize.width, height: height)
         .padding(.leading, showsThemes ? ThemeSidebar.width : 0)
         .overlay(alignment: .leading) {
             if showsThemes {
@@ -53,8 +54,8 @@ public struct PanelView: View {
         }
         .modifier(ThemedSurface(theme: themes.current, isProminent: screen == .overview))
         .environment(themes)
-        .animation(.snappy(duration: 0.25), value: screen)
-        .animation(.snappy(duration: 0.25), value: showsThemes)
+        .animation(Motion.quick, value: screen)
+        .animation(Motion.quick, value: showsThemes)
         .animation(.easeOut(duration: 0.15), value: themes.current?.id)
         .environment(icons)
         .environment(usage)
@@ -72,7 +73,7 @@ public struct PanelView: View {
 
     private var height: CGFloat? {
         if screen == .overview, !showsUpcoming { return nil }
-        return Layout.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
+        return Metrics.panelSize.height + UsageSection.height(for: store.trackedSubscriptions.count)
     }
 
     @ViewBuilder
@@ -83,31 +84,38 @@ public struct PanelView: View {
                 store: store, model: overview, navigate: { screen = $0 },
                 onToggleThemes: { showsThemes.toggle() })
                 .transition(.opacity)
+        case .adding(let day):
+            editor(for: nil, on: day)
         case .editor(let subscription):
-            EditorView(
-                subscription: subscription,
-                today: overview.today,
-                mainCurrency: currency.main,
-                onSave: { saved, apiKey in
-                    store.save(saved, apiKey: apiKey)
-                    screen = .overview
-                    if let account = saved.usageAccount {
-                        Task { await usage.refresh([account], force: true) }
-                    }
-                },
-                onDelete: { store.delete($0); screen = .overview },
-                onClose: { screen = .overview })
-                .transition(.move(edge: .trailing).combined(with: .opacity))
+            editor(for: subscription, on: subscription.firstCharge)
         case .all:
             AllSubscriptionsView(
                 subscriptions: store.subscriptions,
+                today: overview.today,
                 onEdit: { screen = .editor($0) },
-                onAdd: { screen = .editor(nil) },
+                onAdd: { screen = .adding(overview.today) },
                 onClose: { screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         case .settings:
             SettingsView { screen = .overview }
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         }
+    }
+
+    private func editor(for subscription: Subscription?, on day: CalendarDay) -> some View {
+        EditorView(
+            subscription: subscription,
+            day: day,
+            mainCurrency: currency.main,
+            onSave: { saved, apiKey in
+                store.save(saved, apiKey: apiKey)
+                screen = .overview
+                if let account = saved.usageAccount {
+                    Task { await usage.refresh([account], force: true) }
+                }
+            },
+            onDelete: { store.delete($0); screen = .overview },
+            onClose: { screen = .overview })
+            .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 }

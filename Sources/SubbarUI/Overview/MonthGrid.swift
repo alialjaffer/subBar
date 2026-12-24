@@ -8,6 +8,7 @@ struct MonthGrid: View {
     let chargesByDay: [CalendarDay: [Charge]]
     let model: OverviewModel
     let onEdit: (Subscription) -> Void
+    let onAdd: (CalendarDay) -> Void
     let onDrop: (ChargeDrag, CalendarDay) -> Bool
 
     init(
@@ -15,10 +16,12 @@ struct MonthGrid: View {
         charges: [Charge],
         firstWeekday: Int,
         onEdit: @escaping (Subscription) -> Void,
+        onAdd: @escaping (CalendarDay) -> Void,
         onDrop: @escaping (ChargeDrag, CalendarDay) -> Bool
     ) {
         self.model = model
         self.onEdit = onEdit
+        self.onAdd = onAdd
         self.onDrop = onDrop
         month = model.month
         weeks = model.month.weeks(startingOn: firstWeekday)
@@ -35,6 +38,7 @@ struct MonthGrid: View {
                             charges: chargesByDay[day] ?? [],
                             isInMonth: day.calendarMonth == month,
                             isToday: day == model.today,
+                            isPaid: day < model.today,
                             isSelected: day == model.selectedDay,
                             onSelect: { select(day) },
                             onDrop: { onDrop($0, day) })
@@ -45,10 +49,10 @@ struct MonthGrid: View {
     }
 
     private func select(_ day: CalendarDay) {
-        if let charges = chargesByDay[day], charges.count == 1 {
-            onEdit(charges[0].subscription)
-        } else {
-            model.toggleSelection(of: day)
+        switch chargesByDay[day]?.count ?? 0 {
+        case 0: onAdd(day)
+        case 1: onEdit(chargesByDay[day]![0].subscription)
+        default: model.toggleSelection(of: day)
         }
     }
 }
@@ -58,6 +62,7 @@ private struct DayCell: View {
     let charges: [Charge]
     let isInMonth: Bool
     let isToday: Bool
+    let isPaid: Bool
     let isSelected: Bool
     let onSelect: () -> Void
     let onDrop: (ChargeDrag) -> Bool
@@ -69,15 +74,20 @@ private struct DayCell: View {
     var body: some View {
         Group {
             if charges.isEmpty {
-                plainDay
+                Button(action: onSelect) { plainDay }
+                    .buttonStyle(PressableStyle(scale: 0.85))
+                    .onHover { isHovered = $0 }
+                    .help("Add a subscription on \(day.longLabel)")
             } else {
                 chargeDay
                     .chargeControl(charges[0], label: "\(day.longLabel), \(names)", action: onSelect)
                     .onHover { isHovered = $0 }
                     .help(names)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .transition(.scale(scale: 0.3).combined(with: .opacity))
             }
         }
+        .animation(Motion.pop, value: charges)
         .frame(maxWidth: .infinity)
         .frame(height: 36)
         .background(isTargeted ? palette.border : .clear, in: palette.shape(10))
@@ -86,6 +96,7 @@ private struct DayCell: View {
             drags.first.map(onDrop) ?? false
         } isTargeted: {
             isTargeted = $0
+            if $0 { Haptics.tick() }
         }
     }
 
@@ -98,7 +109,7 @@ private struct DayCell: View {
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(isToday ? palette.accentText : isInMonth ? palette.text : palette.mutedText.opacity(0.55))
             .frame(width: 26, height: 26)
-            .background(isToday ? palette.accent : .clear, in: palette.shape(13))
+            .background(isToday ? palette.accent : isHovered ? palette.control : .clear, in: palette.shape(13))
     }
 
     private var chargeDay: some View {
@@ -114,14 +125,19 @@ private struct DayCell: View {
         }
         .overlay(alignment: .bottomTrailing) { dayBadge.offset(x: 6, y: 4) }
         .scaleEffect(isHovered || isSelected ? 1.12 : 1)
-        .animation(.snappy(duration: 0.18), value: isHovered || isSelected)
+        .animation(.spring(duration: 0.2, bounce: 0.35), value: isHovered || isSelected)
         .contentShape(.rect)
     }
 
     private var dayBadge: some View {
         let isInverted = isToday || isSelected
-        return Text(String(day.day))
-            .font(.system(size: 8.5, weight: .semibold))
+        return HStack(spacing: 2) {
+            if isPaid {
+                Image(systemName: "checkmark").font(.system(size: 6.5, weight: .heavy)).foregroundStyle(palette.good)
+            }
+            Text(String(day.day)).font(.system(size: 8.5, weight: .semibold))
+        }
+            .fixedSize()
             .foregroundStyle(isInverted ? palette.accentText : palette.text)
             .padding(.horizontal, 3.5)
             .frame(minWidth: 14, minHeight: 13)

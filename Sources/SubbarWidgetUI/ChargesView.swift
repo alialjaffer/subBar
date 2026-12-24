@@ -78,7 +78,7 @@ private struct NextCharge: View {
             WidgetIcon(subscription: charge.subscription, entry: entry, size: 28)
             VStack(alignment: .leading, spacing: 0) {
                 Text(charge.subscription.name).font(.system(size: 12, weight: .semibold))
-                Text(charge.day == entry.today ? "Today" : charge.day.shortLabel)
+                Text(charge.day.relativeLabel(to: entry.today))
                     .font(.system(size: 10.5))
                     .foregroundStyle(palette.secondaryText)
             }

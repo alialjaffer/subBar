@@ -11,11 +11,14 @@ struct PillButtonStyle: ButtonStyle {
             .padding(.horizontal, 10)
             .frame(height: 24)
             .background(palette.control, in: palette.shape(100))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(Motion.quick, value: configuration.isPressed)
     }
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
+    var height: CGFloat = 30
+
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.palette) private var palette
 
@@ -24,13 +27,17 @@ struct PrimaryButtonStyle: ButtonStyle {
             .themedLabel(size: 13, weight: .semibold)
             .foregroundStyle(palette.accentText)
             .padding(.horizontal, 16)
-            .frame(height: 30)
+            .frame(height: height)
             .background(palette.accent, in: palette.shape(8))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35)
+            .opacity(isEnabled ? 1 : 0.35)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(Motion.quick, value: configuration.isPressed)
     }
 }
 
 struct SecondaryButtonStyle: ButtonStyle {
+    var height: CGFloat = 30
+
     @Environment(\.palette) private var palette
 
     func makeBody(configuration: Configuration) -> some View {
@@ -38,9 +45,10 @@ struct SecondaryButtonStyle: ButtonStyle {
             .themedLabel(size: 13, weight: .medium)
             .foregroundStyle(configuration.role == .destructive ? palette.critical : palette.text)
             .padding(.horizontal, 14)
-            .frame(height: 30)
+            .frame(height: height)
             .background(palette.control, in: palette.shape(8))
             .overlay(palette.shape(8).strokeBorder(palette.border, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.75 : 1)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(Motion.quick, value: configuration.isPressed)
     }
 }

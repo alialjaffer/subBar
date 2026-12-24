@@ -31,7 +31,7 @@ struct UsageSection: View {
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: CGFloat(Self.visibleRows(for: subscriptions.count)) * Self.rowHeight)
         }
-        .padding(.horizontal, Layout.margin)
+        .padding(.horizontal, Metrics.margin)
     }
 
     static func height(for count: Int) -> CGFloat {

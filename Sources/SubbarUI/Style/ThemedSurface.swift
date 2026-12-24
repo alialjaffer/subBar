@@ -13,7 +13,7 @@ struct ThemedSurface: ViewModifier {
             .foregroundStyle(palette.text)
             .tint(palette.accent)
             .background(alignment: .topTrailing) {
-                HorizonBackdrop(size: CGSize(width: Layout.panelSize.width, height: 420), radius: isProminent ? 230 : 104)
+                HorizonBackdrop(size: CGSize(width: Metrics.panelSize.width, height: 420), radius: isProminent ? 230 : 104)
             }
             .background(palette.background)
             .background(WindowAppearance(appearance: theme?.onlyAppearance))

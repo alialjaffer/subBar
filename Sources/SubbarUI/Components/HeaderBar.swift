@@ -18,7 +18,7 @@ struct HeaderBar<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .padding(.horizontal, Layout.margin - 6)
+        .padding(.horizontal, Metrics.margin - 6)
         .padding(.top, 14)
     }
 
@@ -44,7 +44,7 @@ struct IconButton: View {
                 .background { chrome }
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle(scale: 0.88))
         .onHover { isHovered = $0 }
         .help(label)
         .accessibilityLabel(label)

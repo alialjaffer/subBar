@@ -7,12 +7,24 @@ import SubbarCore
 public final class IconLibrary {
     private(set) var images: [Int: NSImage] = [:]
 
+    private(set) var popular: [AppListing] = []
+
+    private static let popularApps = [
+        363_590_051, 324_684_580, 6_448_311_069, 544_007_664, 545_519_333, 1_446_075_923, 6_473_753_684,
+        1_666_653_815, 1_108_187_390, 1_451_784_328,
+    ]
+
     let catalog: any AppCatalog
     private let cache: IconCache
 
     public init(catalog: any AppCatalog, cache: IconCache) {
         self.catalog = catalog
         self.cache = cache
+    }
+
+    func loadPopular() async {
+        guard popular.isEmpty, let listings = try? await catalog.listings(for: Set(Self.popularApps)) else { return }
+        popular = Self.popularApps.compactMap { id in listings.first { $0.id == id } }
     }
 
     func sync(with ids: Set<Int>) async {

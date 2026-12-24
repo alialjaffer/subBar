@@ -9,6 +9,18 @@ extension CalendarDay {
 }
 
 extension CalendarDay {
+    package var fullLabel: String {
+        date(timeZone: .gmt).formatted(.gregorian.weekday(.wide).month(.abbreviated).day().year())
+    }
+
+    package func relativeLabel(to today: CalendarDay) -> String {
+        switch self {
+        case today: "Today"
+        case today.next: "Tomorrow"
+        default: shortLabel
+        }
+    }
+
     package var shortLabel: String {
         date(timeZone: .gmt).formatted(.gregorian.weekday(.abbreviated).month(.abbreviated).day())
     }
@@ -21,6 +33,10 @@ extension CalendarDay {
 extension CalendarMonth {
     package var name: String {
         firstDay.date(timeZone: .gmt).formatted(.gregorian.month(.wide))
+    }
+
+    package var shortName: String {
+        firstDay.date(timeZone: .gmt).formatted(.gregorian.month(.abbreviated))
     }
 }
 

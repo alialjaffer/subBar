@@ -3,6 +3,8 @@ import SubbarDesign
 import SwiftUI
 
 struct EditorView: View {
+    private enum Drawer { case currency, firstCharge, endDate }
+
     let subscription: Subscription?
     let onSave: (Subscription, String?) -> Void
     let onDelete: (Subscription.ID) -> Void
@@ -10,14 +12,17 @@ struct EditorView: View {
 
     @State private var draft: SubscriptionDraft
     @State private var search = AppSearch()
-    @State private var iconQuery = ""
+    @State private var openDrawer: Drawer?
+    @State private var showsDetails: Bool
     @State private var isConfirmingDelete = false
     @Environment(IconLibrary.self) private var icons
+    @Environment(CurrencyModel.self) private var currency
+    @Environment(\.palette) private var palette
     @FocusState private var isNameFocused: Bool
 
     init(
         subscription: Subscription?,
-        today: CalendarDay,
+        day: CalendarDay,
         mainCurrency: String,
         onSave: @escaping (Subscription, String?) -> Void,
         onDelete: @escaping (Subscription.ID) -> Void,
@@ -27,128 +32,179 @@ struct EditorView: View {
         self.onSave = onSave
         self.onDelete = onDelete
         self.onClose = onClose
-        _draft = State(
-            initialValue: SubscriptionDraft(subscription, today: today, mainCurrency: mainCurrency))
+        _draft = State(initialValue: SubscriptionDraft(subscription, day: day, mainCurrency: mainCurrency))
+        _showsDetails = State(initialValue: subscription?.usage != nil)
     }
-
-    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: 0) {
-            HeaderBar(title: subscription == nil ? "New subscription" : "Edit subscription") {
+            HeaderBar(title: subscription == nil ? "Add subscription" : "Edit subscription") {
                 IconButton(label: "Back", systemImage: "chevron.left", action: onClose)
             } trailing: {
-                EmptyView()
+                if let subscription { deleteButton(subscription.id) }
             }
-            icon
-                .modifier(BadgeOverlay(text: draft.badge, iconSize: 56))
-                .padding(.vertical, 12)
-            fields
-            AppPicker(search: search, query: $iconQuery, selection: draft.appID) { draft.choose($0) }
-                .padding(.top, 12)
-            actions
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    nameRow
+                    AppStrip(listings: suggestions, selection: draft.appID, onSelect: pick)
+                        .padding(.horizontal, -Metrics.margin)
+                    priceRow
+                    LabeledContent("Billed") {
+                        SegmentedChoice(options: BillingCycle.allCases.map { ($0, $0.label) }, selection: $draft.cycle)
+                    }
+                    dateRow
+                    detailsRow
+                }
+                .padding(.horizontal, Metrics.margin)
+                .padding(.top, 18)
+                .padding(.bottom, 14)
+            }
+            .scrollIndicators(.never)
+            saveButton
         }
-        .task(id: searchTerm) {
-            await search.update(for: searchTerm, in: icons.catalog)
-            if iconQuery.isEmpty { draft.suggest(from: search.results) }
+        .labeledContentStyle(StackedFieldStyle())
+        .animation(Motion.quick, value: openDrawer)
+        .animation(Motion.quick, value: showsDetails)
+        .animation(Motion.quick, value: draft.hasEndDate)
+        .task(id: draft.name) {
+            await search.update(for: draft.name, in: icons.catalog)
+            draft.suggest(from: search.results)
         }
+        .task { await icons.loadPopular() }
         .onChange(of: draft.name) { draft.suggestUsage() }
         .onAppear { isNameFocused = subscription == nil }
         .onExitCommand(perform: onClose)
     }
 
-    private var searchTerm: String {
-        iconQuery.isEmpty ? draft.name : iconQuery
+    private var suggestions: [AppListing] {
+        search.results.isEmpty ? icons.popular : search.results
+    }
+
+    private func pick(_ listing: AppListing) {
+        draft.name = listing.brandName
+        draft.choose(listing)
+        Haptics.tick()
+    }
+
+    private var nameRow: some View {
+        HStack(spacing: 20) {
+            PreviewIcon(draft: draft)
+            LabeledContent("Name") {
+                TextField("Name", text: $draft.name, prompt: Text("Netflix, Spotify, your gym…"))
+                    .focused($isNameFocused)
+                    .themedField(height: 34, isFocused: isNameFocused)
+            }
+        }
+    }
+
+    private var priceRow: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .bottom, spacing: 8) {
+                LabeledContent("Price") {
+                    TextField("Price", value: $draft.price, format: .number, prompt: Text("9.99"))
+                        .themedField(height: 34)
+                }
+                LabeledContent("Currency") {
+                    DrawerButton(text: currency.format.menuLabel(for: draft.currency), isOpen: openDrawer == .currency) {
+                        toggle(.currency)
+                    }
+                }
+                .frame(width: 118)
+            }
+            if openDrawer == .currency {
+                CurrencyDrawer(selection: draft.currency) { code in
+                    if let code { draft.currency = code }
+                    openDrawer = nil
+                }
+                .transition(drawerTransition)
+            }
+        }
+    }
+
+    private var dateRow: some View {
+        LabeledContent("First payment") {
+            VStack(spacing: 8) {
+                let day = CalendarDay(draft.firstCharge)
+                DrawerButton(text: day.fullLabel, isOpen: openDrawer == .firstCharge) { toggle(.firstCharge) }
+                if openDrawer == .firstCharge {
+                    CalendarDrawer(selection: day) { picked in
+                        draft.firstCharge = picked.date()
+                        openDrawer = nil
+                    }
+                    .transition(drawerTransition)
+                }
+                HStack {
+                    Text("End date?").themedLabel(size: 12).foregroundStyle(palette.secondaryText)
+                    Spacer()
+                    Toggle("End date", isOn: $draft.hasEndDate).toggleStyle(ThemedToggleStyle())
+                }
+                .padding(.top, 4)
+                if draft.hasEndDate { endDateFields(after: day) }
+            }
+        }
     }
 
     @ViewBuilder
-    private var icon: some View {
-        if let listing = draft.listing {
-            ListingIcon(listing: listing, size: 56)
-        } else {
-            SubscriptionIcon(name: draft.name, appID: draft.appID, size: 56)
+    private func endDateFields(after first: CalendarDay) -> some View {
+        let day = CalendarDay(draft.endDate)
+        DrawerButton(text: day.fullLabel, isOpen: openDrawer == .endDate) { toggle(.endDate) }
+            .transition(drawerTransition)
+        if openDrawer == .endDate {
+            CalendarDrawer(selection: day, minimum: first) { picked in
+                draft.endDate = picked.date()
+                openDrawer = nil
+            }
+            .transition(drawerTransition)
         }
     }
 
-    private var fields: some View {
-        VStack(spacing: 8) {
-            LabeledContent("Name") {
+    private var detailsRow: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button { showsDetails.toggle() } label: {
                 HStack(spacing: 6) {
-                    TextField("Name", text: $draft.name, prompt: Text("Spotify"))
-                        .themedField()
-                        .focused($isNameFocused)
-                    TextField("Label", text: $draft.badge, prompt: Text("Label"))
-                        .themedField()
-                        .frame(width: 56)
-                        .help("Up to \(Subscription.badgeLimit) characters, shown on the icon")
+                    Text("More details").themedLabel(size: 12, weight: .medium)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .rotationEffect(.degrees(showsDetails ? 180 : 0))
                 }
+                .foregroundStyle(palette.secondaryText)
             }
-            LabeledContent("Price") {
-                HStack(spacing: 6) {
-                    TextField("Price", value: $draft.price, format: .number, prompt: Text("0.00"))
-                        .themedField()
-                    CurrencyPicker(selection: $draft.currency, tag: { $0 }) { EmptyView() }
-                        .frame(width: 96)
-                }
-            }
-            LabeledContent("Repeats") {
-                Picker("Repeats", selection: $draft.cycle) {
-                    ForEach(BillingCycle.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-            }
-            LabeledContent("First charge") {
-                DatePicker("First charge", selection: $draft.firstCharge, displayedComponents: .date)
-            }
-            LabeledContent("End date?") {
-                HStack {
-                    Toggle("End date", isOn: $draft.hasEndDate).toggleStyle(.checkbox)
-                    if draft.hasEndDate {
-                        DatePicker(
-                            "End date", selection: $draft.endDate, in: draft.firstCharge...,
-                            displayedComponents: .date)
-                    }
-                }
-                .frame(height: 22)
-            }
-            LabeledContent("AI limits") {
-                Picker("AI limits", selection: usageBinding) {
-                    Text("None").tag(UsageProvider?.none)
-                    ForEach(UsageProvider.allCases, id: \.self) { Text($0.profile.label).tag(Optional($0)) }
-                }
-            }
-            if let account = draft.usageAccount {
-                UsageAccountFields(
-                    account: account, isNew: account.provider != subscription?.usage,
-                    location: $draft.toolLocation, apiKey: $draft.apiKey)
+            .buttonStyle(PressableStyle())
+            if showsDetails {
+                DetailsSection(draft: $draft, savedProvider: subscription?.usage).transition(drawerTransition)
             }
         }
-        .environment(\.calendar, Calendar(identifier: .gregorian))
-        .labeledContentStyle(FieldRowStyle())
-        .padding(.horizontal, Layout.margin)
     }
 
-    private var usageBinding: Binding<UsageProvider?> {
-        Binding { draft.usage } set: { draft.choose($0) }
-    }
-
-    private var actions: some View {
-        HStack {
-            if let subscription {
-                Button(isConfirmingDelete ? "Click again to delete" : "Delete", role: .destructive) {
-                    if isConfirmingDelete { onDelete(subscription.id) }
-                    isConfirmingDelete = true
-                }
-                .buttonStyle(SecondaryButtonStyle())
-            }
-            Spacer()
-            Button("Save") {
-                if let result = draft.subscription { onSave(result, draft.newAPIKey) }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .keyboardShortcut(.defaultAction)
-            .disabled(draft.subscription == nil)
+    private var saveButton: some View {
+        Button {
+            guard let result = draft.subscription else { return }
+            Haptics.tick()
+            onSave(result, draft.newAPIKey)
+        } label: {
+            Text(subscription == nil ? "Add to calendar" : "Save").frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, Layout.margin)
+        .buttonStyle(PrimaryButtonStyle(height: 38))
+        .keyboardShortcut(.defaultAction)
+        .disabled(draft.subscription == nil)
+        .padding(.horizontal, Metrics.margin)
         .padding(.vertical, 14)
+    }
+
+    private func deleteButton(_ id: Subscription.ID) -> some View {
+        Button(isConfirmingDelete ? "Delete it" : "Delete", role: .destructive) {
+            if isConfirmingDelete { onDelete(id) }
+            isConfirmingDelete = true
+        }
+        .buttonStyle(SecondaryButtonStyle(height: 28))
+        .animation(Motion.quick, value: isConfirmingDelete)
+    }
+
+    private var drawerTransition: AnyTransition {
+        .scale(scale: 0.96, anchor: .top).combined(with: .opacity)
+    }
+
+    private func toggle(_ drawer: Drawer) {
+        openDrawer = openDrawer == drawer ? nil : drawer
     }
 }

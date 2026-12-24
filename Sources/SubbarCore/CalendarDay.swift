@@ -32,6 +32,8 @@ public struct CalendarDay: Hashable, Comparable, Sendable {
         Calendar.utcGregorian.component(.weekday, from: date(timeZone: .gmt))
     }
 
+    public var next: CalendarDay { adding(days: 1) }
+
     func adding(days: Int) -> CalendarDay {
         let shifted = Calendar.utcGregorian.date(byAdding: .day, value: days, to: date(timeZone: .gmt))!
         return CalendarDay(shifted, timeZone: .gmt)

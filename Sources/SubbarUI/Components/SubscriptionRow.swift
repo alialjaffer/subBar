@@ -5,6 +5,7 @@ import SwiftUI
 struct SubscriptionRow: View {
     let subscription: Subscription
     let detail: String
+    var yearAhead: Decimal?
 
     @Environment(CurrencyModel.self) private var currency
     @State private var isHovered = false
@@ -41,10 +42,18 @@ struct SubscriptionRow: View {
         return VStack(alignment: .trailing, spacing: 1) {
             Text(converted.map { currency.format.string($0, in: currency.main) } ?? original)
                 .font(.system(size: 13, weight: .semibold))
-            if converted != nil, subscription.currency != currency.main {
-                Text(original).font(.system(size: 11)).foregroundStyle(palette.secondaryText)
+            if let caption = caption(original: original, converted: converted) {
+                Text(caption).font(.system(size: 11)).foregroundStyle(palette.secondaryText)
             }
         }
         .monospacedDigit()
+    }
+
+    private func caption(original: String, converted: Decimal?) -> String? {
+        if let yearAhead {
+            let amount = currency.format.string(yearAhead, in: currency.main)
+            return subscription.endDate == nil ? "\(amount) a year" : "\(amount) left"
+        }
+        return converted != nil && subscription.currency != currency.main ? original : nil
     }
 }

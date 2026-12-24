@@ -17,7 +17,7 @@ struct OverviewView: View {
 
         VStack(spacing: 0) {
             HeaderBar(title: "Subscriptions") {
-                IconButton(label: "Add subscription", systemImage: "plus") { navigate(.editor(nil)) }
+                IconButton(label: "Add subscription", systemImage: "plus") { navigate(.adding(model.today)) }
                 IconButton(label: "Themes", systemImage: "paintpalette", action: onToggleThemes)
             } trailing: {
                 IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
@@ -28,8 +28,9 @@ struct OverviewView: View {
             CalendarCard(
                 model: model, charges: charges,
                 onEdit: { navigate(.editor($0)) },
+                onAdd: { navigate(.adding($0)) },
                 onDrop: { model.proposeMove(of: $0, to: $1, in: store.subscriptions) })
-                .padding(.horizontal, Layout.margin)
+                .padding(.horizontal, Metrics.margin)
                 .padding(.top, 22)
             if !tracked.isEmpty {
                 UsageSection(subscriptions: tracked) { navigate(.editor($0)) }
@@ -37,7 +38,7 @@ struct OverviewView: View {
             }
             if store.subscriptions.isEmpty {
                 EmptyLibrary(
-                    onAdd: { navigate(.editor(nil)) },
+                    onAdd: { navigate(.adding(model.today)) },
                     onAddExamples: { store.addExamples(in: model.today.calendarMonth) })
             } else {
                 if showsUpcoming || model.selectedDay != nil {
@@ -95,7 +96,7 @@ private struct MonthTotal: View {
         }
         .frame(maxWidth: palette.horizon == nil ? nil : 238, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: palette.horizon == nil ? .center : .leading)
-        .padding(.horizontal, Layout.margin)
+        .padding(.horizontal, Metrics.margin)
         .accessibilityElement(children: .combine)
     }
 
