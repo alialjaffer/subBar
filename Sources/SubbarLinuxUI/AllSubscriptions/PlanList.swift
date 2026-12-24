@@ -1,6 +1,7 @@
 import GtkKit
 import SubbarCore
 import SubbarLinuxStyle
+import SubbarState
 
 @MainActor
 func planList(

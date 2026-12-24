@@ -1,6 +1,7 @@
 import GtkKit
 import SubbarCore
 import SubbarLinuxStyle
+import SubbarState
 
 public final class StatisticsScreen: Box {
     public init(

@@ -1,8 +1,20 @@
 import Foundation
 import SubbarCore
 
-enum PlanOrdering {
-    static func plans(
+package struct PlanEntry: Identifiable, Equatable, Sendable {
+    package let subscription: Subscription
+    package let yearAhead: Decimal
+
+    package init(subscription: Subscription, yearAhead: Decimal) {
+        self.subscription = subscription
+        self.yearAhead = yearAhead
+    }
+
+    package var id: Subscription.ID { subscription.id }
+}
+
+package enum PlanOrdering {
+    package static func plans(
         _ subscriptions: [Subscription], today: CalendarDay, converter: CurrencyConverter
     ) -> [PlanEntry] {
         subscriptions
@@ -14,7 +26,7 @@ enum PlanOrdering {
             }
     }
 
-    static func detail(for subscription: Subscription, today: CalendarDay) -> String {
+    package static func detail(for subscription: Subscription, today: CalendarDay) -> String {
         guard let next = subscription.nextCharge(from: today) else { return "Ended" }
         return "\(subscription.cycle.label) · \(next.relativeLabel(to: today))"
     }

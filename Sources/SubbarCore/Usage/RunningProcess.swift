@@ -55,11 +55,14 @@ final class RunningProcess {
     }
 
     func stop() {
-        guard process.exitStatus == nil else { return }
-        process.terminate()
-        let limit = Date.now + Self.stopGrace
-        while process.exitStatus == nil, Date.now < limit { _ = exited.wait(timeout: .now() + 0.05) }
-        if process.exitStatus == nil { kill(process.processIdentifier, SIGKILL) }
+        if process.exitStatus == nil {
+            process.terminate()
+            let limit = Date.now + Self.stopGrace
+            while process.exitStatus == nil, Date.now < limit { _ = exited.wait(timeout: .now() + 0.05) }
+            if process.exitStatus == nil { kill(process.processIdentifier, SIGKILL) }
+        }
+        let reapLimit = Date.now + Self.stopGrace
+        while process.isRunning, Date.now < reapLimit { _ = exited.wait(timeout: .now() + 0.05) }
     }
 
     private func timeLeft() throws -> TimeInterval {
