@@ -18,6 +18,10 @@ let platformTargets: [Target] = [
         providers: [.apt(["libglib2.0-dev"]), .yum(["glib2-devel"])]),
     .target(name: "SubbarTray", dependencies: ["CGio"]),
     .testTarget(name: "SubbarTrayTests", dependencies: ["SubbarTray", "CGio"], resources: [.copy("FakeHost.py"), .copy("FakeWatcher.py")]),
+    .target(name: "SubbarLinuxStyle", dependencies: ["SubbarCore"]),
+    .testTarget(
+        name: "SubbarLinuxStyleTests", dependencies: ["SubbarLinuxStyle", "SubbarCore"],
+        exclude: ["csscheck.py", "render_sample.py"]),
 ]
 #else
 let products: [Product] = [
