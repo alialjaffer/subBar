@@ -1,7 +1,7 @@
 import Foundation
 import SubbarCore
 import Testing
-@testable import SubbarUI
+@testable import SubbarState
 
 @MainActor @Suite struct PanelModelTests {
     private let themes = ThemeModel(

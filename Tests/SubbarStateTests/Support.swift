@@ -1,7 +1,6 @@
 import Foundation
-import os
 import SubbarCore
-@testable import SubbarUI
+@testable import SubbarState
 
 struct NoSecrets: SecretStore {
     func read(_ id: UUID) throws -> String? { nil }
@@ -9,30 +8,52 @@ struct NoSecrets: SecretStore {
     func delete(_ id: UUID) throws {}
 }
 
+final class Box<Value>: Sendable {
+    private let lock = NSLock()
+    nonisolated(unsafe) private var value: Value
+
+    init(_ value: Value) {
+        self.value = value
+    }
+
+    func withValue<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body(&value)
+    }
+}
+
 final class Counts: Sendable {
-    private let values = OSAllocatedUnfairLock<[String: Int]>(initialState: [:])
-    func add(_ name: String) -> Int { values.withLock { $0[name, default: 0] += 1; return $0[name]! } }
-    subscript(name: String) -> Int { values.withLock { $0[name] ?? 0 } }
+    private let values = Box<[String: Int]>([:])
+
+    func add(_ name: String) -> Int {
+        values.withValue {
+            $0[name, default: 0] += 1
+            return $0[name]!
+        }
+    }
+
+    subscript(name: String) -> Int { values.withValue { $0[name] ?? 0 } }
 }
 
 final class FakeFile: SubscriptionRepository {
-    private let state: OSAllocatedUnfairLock<(items: [Subscription], error: CocoaError?)>
+    private let state: Box<(items: [Subscription], error: CocoaError?)>
 
     init(_ items: [Subscription] = [], error: CocoaError? = nil) {
-        state = OSAllocatedUnfairLock(initialState: (items, error))
+        state = Box((items, error))
     }
 
-    var items: [Subscription] { state.withLock { $0.items } }
-    func repair() { state.withLock { $0.error = nil } }
+    var items: [Subscription] { state.withValue { $0.items } }
+    func repair() { state.withValue { $0.error = nil } }
 
     func load() throws -> [Subscription] {
-        try state.withLock {
+        try state.withValue {
             if let error = $0.error { throw error }
             return $0.items
         }
     }
 
-    func save(_ subscriptions: [Subscription]) throws { state.withLock { $0.items = subscriptions } }
+    func save(_ subscriptions: [Subscription]) throws { state.withValue { $0.items = subscriptions } }
 }
 
 struct FakeShop: AppCatalog {
@@ -47,6 +68,18 @@ struct FakeShop: AppCatalog {
     }
 
     func artwork(at url: URL) async throws -> Data { Data() }
+}
+
+struct FakeImage: IconImage {
+    let tint: IconTint?
+
+    init() { tint = nil }
+
+    init?(data: Data) { tint = nil }
+
+    private init(tint: IconTint) { self.tint = tint }
+
+    func tinted(_ tint: IconTint) -> FakeImage? { FakeImage(tint: tint) }
 }
 
 func plan(_ name: String = "A", currency: String = "USD", appID: Int? = nil, usage: UsageProvider? = nil) -> Subscription {

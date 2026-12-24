@@ -1,11 +1,11 @@
+import Foundation
 import Observation
 import SubbarCore
-import SwiftUI
 
 @MainActor
 @Observable
-final class PanelModel {
-    enum Screen: Equatable {
+package final class PanelModel {
+    package enum Screen: Equatable {
         case overview
         case adding(CalendarDay)
         case editor(Subscription)
@@ -13,47 +13,47 @@ final class PanelModel {
         case statistics
     }
 
-    enum SidePanel {
+    package enum SidePanel {
         case themes, settings
     }
 
-    var screen = Screen.overview {
+    package var screen = Screen.overview {
         didSet { hasUnsavedSubscription = false }
     }
-    var hasUnsavedSubscription = false
-    private(set) var sidePanel: SidePanel?
+    package var hasUnsavedSubscription = false
+    package private(set) var sidePanel: SidePanel?
     private var overviewHeight: CGFloat = 0
     private var themesHeight: CGFloat = 0
 
-    let overview: OverviewModel
-    let themes: ThemeModel
+    package let overview: OverviewModel
+    package let themes: ThemeModel
 
-    init(overview: OverviewModel, themes: ThemeModel) {
+    package init(overview: OverviewModel, themes: ThemeModel) {
         self.overview = overview
         self.themes = themes
     }
 
-    var minimumHeight: CGFloat {
+    package var minimumHeight: CGFloat {
         guard screen == .overview else { return overviewHeight }
         return sidePanel == .themes ? themesHeight : 0
     }
 
-    func heightChanged(to height: CGFloat) {
+    package func heightChanged(to height: CGFloat) {
         guard screen == .overview else { return }
         overviewHeight = height
         if sidePanel == .themes { themesHeight = max(themesHeight, height) }
     }
 
-    var closesOnOutsideClick: Bool {
+    package var closesOnOutsideClick: Bool {
         sidePanel != nil && !themes.hasUnsavedEdits
     }
 
-    func closeSidePanel() {
+    package func closeSidePanel() {
         themes.cancelEditing()
         sidePanel = nil
     }
 
-    func toggle(_ panel: SidePanel) {
+    package func toggle(_ panel: SidePanel) {
         guard !themes.hasUnsavedEdits else { return }
         let isOpen = sidePanel == panel
         closeSidePanel()
@@ -62,7 +62,7 @@ final class PanelModel {
         sidePanel = panel
     }
 
-    func swiped(_ direction: SwipeTracker.Direction) {
+    package func swiped(_ direction: SwipeTracker.Direction) {
         if sidePanel != nil {
             if direction == .left, closesOnOutsideClick { closeSidePanel() }
             return
@@ -78,7 +78,7 @@ final class PanelModel {
         }
     }
 
-    func windowLostFocus() {
+    package func windowLostFocus() {
         themes.endPreview()
     }
 }

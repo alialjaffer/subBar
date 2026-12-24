@@ -1,4 +1,5 @@
 import SubbarCore
+import SubbarState
 import SwiftUI
 
 public struct PanelView: View {

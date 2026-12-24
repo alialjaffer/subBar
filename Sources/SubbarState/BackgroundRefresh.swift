@@ -11,7 +11,9 @@ public final class BackgroundRefresh {
     private let images: RestartingTask<Set<Int>>
     private let categories: RestartingTask<Set<Int>>
 
-    public init(store: SubscriptionStore, icons: IconLibrary, usage: UsageMonitor, currency: CurrencyModel) {
+    public init<Image: IconImage>(
+        store: SubscriptionStore, icons: IconLibrary<Image>, usage: UsageMonitor, currency: CurrencyModel
+    ) {
         self.store = store
         self.currency = currency
         limits = RestartingTask { await usage.keepFresh($0) }

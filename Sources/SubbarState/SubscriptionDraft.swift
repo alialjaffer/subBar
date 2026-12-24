@@ -1,26 +1,25 @@
 import Foundation
 import SubbarCore
-import SubbarDesign
 
-struct SubscriptionDraft {
-    var name: String
-    var badge: String {
+package struct SubscriptionDraft {
+    package var name: String
+    package var badge: String {
         didSet { if badge.count > Subscription.badgeLimit { badge = String(badge.prefix(Subscription.badgeLimit)) } }
     }
-    var price: Decimal?
-    var currency: String
-    var cycle: BillingCycle
-    var firstCharge: Date {
+    package var price: Decimal?
+    package var currency: String
+    package var cycle: BillingCycle
+    package var firstCharge: Date {
         didSet { endDate = max(endDate, firstCharge) }
     }
-    var hasEndDate: Bool
-    var endDate: Date
-    var toolLocation: String
-    var apiKey = ""
-    private(set) var appID: Int?
-    private(set) var listing: AppListing?
-    private(set) var usage: UsageProvider?
-    private(set) var category: SubscriptionCategory?
+    package var hasEndDate: Bool
+    package var endDate: Date
+    package var toolLocation: String
+    package var apiKey = ""
+    package private(set) var appID: Int?
+    package private(set) var listing: AppListing?
+    package private(set) var usage: UsageProvider?
+    package private(set) var category: SubscriptionCategory?
 
     private let original: Subscription?
     private let id: UUID
@@ -28,7 +27,7 @@ struct SubscriptionDraft {
     private var hasChosenUsage: Bool
     private var hasChosenCategory: Bool
 
-    init(_ subscription: Subscription?, day: CalendarDay, mainCurrency: String) {
+    package init(_ subscription: Subscription?, day: CalendarDay, mainCurrency: String) {
         original = subscription
         id = subscription?.id ?? UUID()
         name = subscription?.name ?? ""
@@ -49,11 +48,11 @@ struct SubscriptionDraft {
         hasChosenCategory = subscription?.category != nil
     }
 
-    var usageAccount: UsageAccount? {
+    package var usageAccount: UsageAccount? {
         usage.map { UsageAccount(provider: $0, location: toolLocation.trimmed.nilIfEmpty, subscriptionID: id) }
     }
 
-    var subscription: Subscription? {
+    package var subscription: Subscription? {
         guard let name = name.trimmed.nilIfEmpty, let price, price >= 0 else { return nil }
         var subscription = Subscription(
             id: id, name: name, badge: badge.trimmed.nilIfEmpty, price: price, currency: currency,
@@ -65,29 +64,29 @@ struct SubscriptionDraft {
         return subscription
     }
 
-    var isChanged: Bool {
+    package var isChanged: Bool {
         guard let original else { return !name.isEmpty || price != nil }
         return subscription != original || newAPIKey != nil
     }
 
-    var newAPIKey: String? { apiKey.trimmed.nilIfEmpty }
+    package var newAPIKey: String? { apiKey.trimmed.nilIfEmpty }
 
-    mutating func choose(_ listing: AppListing?) {
+    package mutating func choose(_ listing: AppListing?) {
         hasChosenIcon = true
         setIcon(listing)
     }
 
-    mutating func suggest(from results: [AppListing]) {
+    package mutating func suggest(from results: [AppListing]) {
         guard !hasChosenIcon else { return }
         setIcon(results.bestMatch(for: name))
     }
 
-    mutating func choose(_ usage: UsageProvider?) {
+    package mutating func choose(_ usage: UsageProvider?) {
         hasChosenUsage = true
         setUsage(usage)
     }
 
-    mutating func choose(_ category: SubscriptionCategory) {
+    package mutating func choose(_ category: SubscriptionCategory) {
         hasChosenCategory = true
         self.category = category
     }
@@ -97,7 +96,7 @@ struct SubscriptionDraft {
         category = SubscriptionCategory.suggested(name: name, genre: listing?.genre, usage: usage)
     }
 
-    mutating func suggestUsage() {
+    package mutating func suggestUsage() {
         defer { suggestCategory() }
         guard !hasChosenUsage else { return }
         setUsage(UsageProvider.matching(name))

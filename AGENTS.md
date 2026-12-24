@@ -36,15 +36,16 @@ Run `make uninstall`. If the user connected Claude Code, tell them to remove the
 | Module | Content |
 | --- | --- |
 | `SubbarCore` | Billing dates, currencies, themes, AI limits, and storage. No UI. |
+| `SubbarState` | Subscriptions, prices, usage, themes, updates, and icons. No UI. |
 | `SubbarDesign` | Colors and views that the app and the widgets share |
-| `SubbarUI` | The panel and its state |
+| `SubbarUI` | The panel and its views |
 | `SubbarWidgetUI`, `SubbarWidget` | The widgets, and the extension that contains them |
 | `StatusLineHelper` | The command that Claude Code runs to share its limits |
 | `MakeIcon` | Draws the app icon |
 
 - Build with `scripts/swiftpm.sh`, not with `swift` directly.
 - Do not add code comments.
-- Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarUI` go in `SubbarUITests`.
+- Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarState` go in `SubbarStateTests`.
 - Widgets run in a sandbox and can only read `~/Library/Application Support/Subbar`. The app writes `widget.json` there.
 - Use the skills in `.claude/skills` to add an AI provider or to work with themes.
 - Commit with a one-line message and no AI attribution.
