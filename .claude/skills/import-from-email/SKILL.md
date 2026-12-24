@@ -15,9 +15,28 @@ You read receipts, and you write one CSV file. The person checks it and imports 
 - Keep card numbers, addresses, order numbers and email addresses out of the file and out of your answer.
 - Never fill a gap from memory. Prices and dates come from an email, or the row waits for the person.
 
-## 1. Search
+## 1. Ask how far back to look
 
-Run all eight searches, one at a time, and read every page of results. Do not skip one because the others found a lot. Write down how many emails each one finds, because the person gets that list. They look back 13 months, so that yearly plans appear.
+Ask this before the first search, and wait for the answer. Say that looking further back uses more tokens, which count towards the limits or the bill of their AI service.
+
+| Period | What it finds |
+| --- | --- |
+| 3 months | Weekly, monthly and quarterly plans. It misses most yearly plans. |
+| 13 months, recommended | Yearly plans too |
+| 3 years, or everything | Better start dates, so that "Paid so far" in Subbar is closer to the truth |
+
+Give this estimate for each 1,000 emails that the searches find, not for each 1,000 in the mailbox:
+
+- **About 300,000 to 500,000 tokens** if your email tool returns plain text.
+- **More than 1 million tokens** if it returns HTML.
+
+Say that this is a rough estimate. It assumes that you open about one email in three.
+
+If nobody can answer, use 13 months and say so at the end.
+
+## 2. Search
+
+Run all eight searches, one at a time, and read every page of results. Do not skip one because the others found a lot. Write down how many emails each one finds, because the person gets that list. Replace `13m` with the period that the person chose, such as `3m` or `3y`. For everything, leave out `newer_than`.
 
 ```text
 1. newer_than:13m subject:(receipt OR invoice OR payment OR renewal OR subscription OR membership)
@@ -32,11 +51,13 @@ Run all eight searches, one at a time, and read every page of results. Do not sk
 
 This is the search language of Gmail. In other mailboxes, use the same words. Receipts come in other languages even to people who write in English, so 6 to 8 are for everybody. Add the words of any other language that you see.
 
-Then search for each service that you found by its name, without `newer_than`. Open the oldest emails and also those that say "welcome" or "welcome back", because the first charge is often in there and not in a receipt. This search also finds a second account, a cancellation and a price change. The newest receipt of a yearly plan is a renewal and not the first payment.
+Count the emails before you open any. If there are more than 1,000, tell the person the number and the new estimate, and ask whether to go on or to choose a shorter period.
+
+Then, in every case, search for each service that you found by its name, without `newer_than`. Open the oldest emails and also those that say "welcome" or "welcome back", because the first charge is often in there and not in a receipt. This search also finds a second account, a cancellation and a price change. The newest receipt of a yearly plan is a renewal and not the first payment. These searches go past the chosen period on purpose. They cost little, because you open only one or two old emails for each service.
 
 Before you go on, list every company that sent a receipt, in any language. Each one needs a row or a reason for having none.
 
-## 2. Decide
+## 3. Decide
 
 Group the emails by service and account. Then decide about each group.
 
@@ -56,7 +77,7 @@ Group the emails by service and account. Then decide about each group.
 
 A charge that PayPal, Apple, Google or a bank reports belongs to the service that was paid, not to the reporter. Count it once, even if both of them sent an email.
 
-## 3. Write the file
+## 4. Write the file
 
 Use UTF-8, commas, and this first row. Put a value in double quotes if it contains a comma.
 
@@ -81,13 +102,13 @@ IKEA sofa,64.50,EUR,monthly,2026-10-28,2027-01-28,shopping,
 
 Dates such as `03/04/2026` can mean March or April. Compare with the date of the email. The charge day is usually the same day or the day before.
 
-## 4. Check
+## 5. Check
 
 - In this repository on a Mac, run `make check-csv FILE=/path/to/subscriptions.csv`. It uses the same code as the import and names the row and column of a mistake.
 - Anywhere else, read the file again and compare each value with the table above.
 - Compare each row with its latest email once more: price, currency and interval.
 
-## 5. Hand it over
+## 6. Hand it over
 
 Give the person:
 
