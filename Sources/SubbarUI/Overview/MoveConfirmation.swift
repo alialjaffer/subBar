@@ -1,0 +1,39 @@
+import SubbarCore
+import SwiftUI
+
+struct MoveConfirmation: View {
+    let move: ChargeMove
+    let onConfirm: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.35).contentShape(.rect).onTapGesture(perform: onCancel)
+            VStack(spacing: 12) {
+                SubscriptionIcon(move.subscription, size: 48)
+                Text("Move \(move.subscription.name)?").font(.system(size: 15, weight: .semibold))
+                Text("\(move.from.longLabel) → \(move.to.longLabel)").font(.system(size: 13, weight: .medium))
+                Text("This changes the billing date for all \(move.subscription.cycle.rawValue) charges.")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
+                    Button("Move", action: onConfirm)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .keyboardShortcut(.defaultAction)
+                }
+                .controlSize(.large)
+                .padding(.top, 4)
+            }
+            .multilineTextAlignment(.center)
+            .padding(20)
+            .frame(width: 290)
+            .background {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Theme.card)
+                    .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
+            }
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+}

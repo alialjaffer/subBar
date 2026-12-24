@@ -6,6 +6,7 @@ struct UsageSection: View {
     static let rowHeight: CGFloat = 46
 
     let subscriptions: [Subscription]
+    let onEdit: (Subscription) -> Void
 
     @Environment(UsageMonitor.self) private var usage
 
@@ -25,6 +26,10 @@ struct UsageSection: View {
                 .frame(height: Self.rowHeight)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(subscription.name)
+                .contentShape(.rect)
+                .onTapGesture { onEdit(subscription) }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { onEdit(subscription) }
             }
         }
         .padding(.horizontal, Theme.margin)

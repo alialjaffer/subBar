@@ -1,0 +1,49 @@
+import CoreTransferable
+import SubbarCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ChargeDrag: Codable, Transferable {
+    let subscriptionID: Subscription.ID
+    let day: CalendarDay
+
+    init(_ charge: Charge) {
+        subscriptionID = charge.subscription.id
+        day = charge.day
+    }
+
+    static var transferRepresentation: some TransferRepresentation {
+        CodableRepresentation(contentType: .subbarCharge)
+    }
+}
+
+extension UTType {
+    fileprivate static let subbarCharge = UTType(exportedAs: "com.subbar.charge")
+}
+
+extension View {
+    func chargeControl(_ charge: Charge, label: String, action: @escaping () -> Void) -> some View {
+        contentShape(.rect)
+            .onTapGesture(perform: action)
+            .draggable(ChargeDrag(charge)) {
+                SubscriptionDragPreview(name: charge.subscription.name)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, action)
+    }
+}
+
+private struct SubscriptionDragPreview: View {
+    let name: String
+
+    var body: some View {
+        Text(name)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(Theme.primaryButtonLabel)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Theme.primaryButton, in: .capsule)
+    }
+}

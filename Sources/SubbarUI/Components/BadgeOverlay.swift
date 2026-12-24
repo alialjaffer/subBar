@@ -16,8 +16,7 @@ struct BadgeOverlay: ViewModifier {
                     .frame(minWidth: fontSize * 1.6, minHeight: fontSize * 1.6)
                     .background(Theme.primaryButton, in: .capsule)
                     .overlay(Capsule().strokeBorder(Theme.panel, lineWidth: 1))
-                    .alignmentGuide(.top) { $0[VerticalAlignment.center] - iconSize * 0.06 }
-                    .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] + iconSize * 0.06 }
+                    .offset(x: fontSize * 0.85, y: fontSize * -0.65)
             }
         }
     }

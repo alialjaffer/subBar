@@ -5,6 +5,7 @@ public struct PanelView: View {
     enum Screen: Equatable {
         case overview
         case editor(Subscription?)
+        case all
         case settings
     }
 
@@ -93,6 +94,13 @@ public struct PanelView: View {
                     }
                 },
                 onDelete: { store.delete($0); screen = .overview },
+                onClose: { screen = .overview })
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+        case .all:
+            AllSubscriptionsView(
+                subscriptions: store.subscriptions,
+                onEdit: { screen = .editor($0) },
+                onAdd: { screen = .editor(nil) },
                 onClose: { screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         case .settings:

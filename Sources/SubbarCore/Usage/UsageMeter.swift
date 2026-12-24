@@ -67,7 +67,7 @@ public enum UsageError: LocalizedError, Equatable {
         case .toolMissing(.claude): "Claude Code was not found"
         case .keyRejected: "Your OpenCode Go key has expired or is not valid"
         case .notSubscribed: "This OpenCode key has no Go subscription"
-        case .notConnected: "Click this subscription below to connect Claude Code"
+        case .notConnected: "Click here to connect Claude Code"
         case .noRecentData: "Use Claude Code to update these limits"
         case .unavailable: "Limits are not available right now"
         }

@@ -2,6 +2,15 @@ import Foundation
 
 public enum BillingCycle: String, Codable, CaseIterable, Sendable {
     case weekly, monthly, quarterly, yearly
+
+    var monthInterval: Int? {
+        switch self {
+        case .weekly: nil
+        case .monthly: 1
+        case .quarterly: 3
+        case .yearly: 12
+        }
+    }
 }
 
 public struct Subscription: Identifiable, Hashable, Codable, Sendable {

@@ -8,6 +8,7 @@ final class OverviewModel {
     private(set) var month: CalendarMonth
     private(set) var selectedDay: CalendarDay?
     private(set) var isMovingForward = true
+    private(set) var pendingMove: ChargeMove?
     var order = ChargeOrder.date
 
     init(today: CalendarDay) {
@@ -27,6 +28,17 @@ final class OverviewModel {
     }
 
     func clearSelection() {
+        selectedDay = nil
+    }
+
+    func proposeMove(of drag: ChargeDrag, to day: CalendarDay, in subscriptions: [Subscription]) -> Bool {
+        pendingMove = subscriptions.first { $0.id == drag.subscriptionID }
+            .flatMap { ChargeMove(subscription: $0, from: drag.day, to: day) }
+        return pendingMove != nil
+    }
+
+    func finishMove() {
+        pendingMove = nil
         selectedDay = nil
     }
 

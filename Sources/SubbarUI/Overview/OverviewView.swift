@@ -16,15 +16,20 @@ struct OverviewView: View {
             HeaderBar(title: "Subscriptions") {
                 IconButton(label: "Add subscription", systemImage: "plus") { navigate(.editor(nil)) }
             } trailing: {
+                IconButton(label: "All subscriptions", systemImage: "list.bullet") { navigate(.all) }
                 IconButton(label: "Settings", systemImage: "gearshape") { navigate(.settings) }
             }
             MonthTotal(month: model.month, total: charges.total(using: currency.converter))
                 .padding(.top, 16)
-            CalendarCard(model: model, charges: charges)
+            CalendarCard(
+                model: model, charges: charges,
+                onEdit: { navigate(.editor($0)) },
+                onDrop: { model.proposeMove(of: $0, to: $1, in: store.subscriptions) })
                 .padding(.horizontal, Theme.margin)
                 .padding(.top, 22)
             if !tracked.isEmpty {
-                UsageSection(subscriptions: tracked).padding(.top, 24)
+                UsageSection(subscriptions: tracked) { navigate(.editor($0)) }
+                    .padding(.top, 24)
             }
             if store.subscriptions.isEmpty {
                 EmptyLibrary(
@@ -40,6 +45,19 @@ struct OverviewView: View {
                 }
             }
         }
+        .overlay {
+            if let move = model.pendingMove {
+                MoveConfirmation(
+                    move: move,
+                    onConfirm: {
+                        store.save(move.result)
+                        model.finishMove()
+                    },
+                    onCancel: { model.finishMove() })
+                    .transition(.opacity)
+            }
+        }
+        .animation(.snappy(duration: 0.2), value: model.pendingMove)
     }
 }
 

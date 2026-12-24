@@ -46,7 +46,10 @@ struct ChargeList: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(charges) { charge in
-                    ChargeRow(charge: charge) { onEdit(charge.subscription) }
+                    SubscriptionRow(subscription: charge.subscription, detail: charge.day.longLabel)
+                        .chargeControl(charge, label: "\(charge.subscription.name), \(charge.day.longLabel)") {
+                            onEdit(charge.subscription)
+                        }
                         .scrollTransition(.interactive) { content, phase in
                             content
                                 .blur(radius: phase.isIdentity ? 0 : 5)
@@ -78,52 +81,5 @@ struct ChargeList: View {
         .buttonStyle(PillButtonStyle())
         .fixedSize()
         .accessibilityLabel("Sort, \(model.order.label)")
-    }
-}
-
-private struct ChargeRow: View {
-    let charge: Charge
-    let onEdit: () -> Void
-
-    @Environment(CurrencyModel.self) private var currency
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: onEdit) {
-            HStack(spacing: 10) {
-                SubscriptionIcon(charge.subscription, size: 30)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(charge.subscription.name)
-                        .font(.system(size: 13, weight: .semibold))
-                        .lineLimit(1)
-                    Text(charge.day.longLabel)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                prices
-            }
-            .padding(.horizontal, 8)
-            .frame(height: 42)
-            .background(isHovered ? Theme.control : .clear, in: .rect(cornerRadius: 10))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .help("Edit \(charge.subscription.name)")
-    }
-
-    private var prices: some View {
-        let subscription = charge.subscription
-        let original = currency.format.string(subscription.price, in: subscription.currency)
-        let converted = currency.converter.price(of: subscription)
-        return VStack(alignment: .trailing, spacing: 1) {
-            Text(converted.map { currency.format.string($0, in: currency.main) } ?? original)
-                .font(.system(size: 13, weight: .semibold))
-            if converted != nil, subscription.currency != currency.main {
-                Text(original).font(.system(size: 11)).foregroundStyle(.secondary)
-            }
-        }
-        .monospacedDigit()
     }
 }

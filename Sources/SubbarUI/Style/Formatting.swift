@@ -8,6 +8,12 @@ extension CalendarDay {
     }
 }
 
+extension CalendarDay {
+    var mediumLabel: String {
+        date(timeZone: .gmt).formatted(.gregorian.month(.abbreviated).day().year())
+    }
+}
+
 extension CalendarMonth {
     var name: String {
         firstDay.date(timeZone: .gmt).formatted(.gregorian.month(.wide))

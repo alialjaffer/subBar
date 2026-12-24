@@ -1,39 +1,68 @@
 # Subbar
 
-A macOS menu bar app that shows your subscriptions on a calendar.
+A macOS menu bar app that shows your subscriptions on a calendar. It needs macOS 14 or later.
 
-1. Run `make install` to build the app and open it from `/Applications`.
-2. Click the calendar icon in the menu bar.
-3. Click **+** to add a subscription.
+## Use
 
-Run `make test` for the tests.
+1. Click the calendar icon in the menu bar.
+2. Click **+** to add a subscription.
+3. Click an icon in the calendar, or a row in any list, to edit a subscription.
+4. Drag an icon or a row to another day to change its billing date. Subbar asks you to confirm.
 
-The app keeps your subscriptions on this Mac in `~/Library/Application Support/Subbar`.
+The list button shows every subscription, including those with no charge this month.
 
-The app sends the name you type to the Apple App Store search to find an icon. It saves an icon only when a subscription uses it.
+- **Label:** add up to 3 characters to tell apart two subscriptions to the same app.
+- **Icon:** search for another app if you want to use its icon.
+- **Currency:** each subscription has its own currency. Totals use your main currency.
+
+Subbar picks your main currency from the time zone of your Mac. You can change it in **Settings**.
 
 ## AI limits
 
 Set **AI limits** on a subscription to show how much of each limit remains.
 
-- **OpenCode Go** shows the 5-hour, weekly, and monthly limits. The app runs `opencode auth export opencode-go` to get your Go keys and sends them only to `opencode.ai`. It tries the active key first, then the others.
-- **Gemini** shows the 5-hour and weekly limits for Gemini models in Antigravity. The app runs `agy usage --json`, so it needs the Antigravity CLI, signed in. The Gemini website counts its own usage separately.
-- **Claude** shows the 5-hour and weekly limits. Claude Code reports no monthly limit. The numbers update only while you use Claude Code.
+| Service | Limits | What Subbar needs |
+| --- | --- | --- |
+| Claude | 5-hour, weekly | Claude Code. Click **Connect** in the subscription. |
+| Gemini | 5-hour, weekly | The Antigravity CLI (`agy`), signed in |
+| OpenCode Go | 5-hour, weekly, monthly | OpenCode, signed in |
 
-Claude needs `jq` and one setting. Add this to `~/.claude/settings.json`. You can also use the full path to `Resources/claude-statusline.sh` in this folder:
+Each service has a default location, such as `~/.claude`. Change it in the subscription if your tool is somewhere else.
 
-```json
-"statusLine": {
-  "type": "command",
-  "command": "/Applications/Subbar.app/Contents/Resources/claude-statusline.sh"
-}
-```
+**Connect** adds a `statusLine` entry to the `settings.json` file of Claude Code. It saves a copy of the file first, as `settings.json.before-subbar`. It does not replace a status line that you already have. Claude limits update only while you use Claude Code.
 
-The icons belong to their owners.
+## Privacy
 
-## Build scripts
+Subbar has no account and no analytics. Your data stays in `~/Library/Application Support/Subbar`. Subbar contacts these services:
+
+| Service | Sent | When |
+| --- | --- | --- |
+| Apple App Store search | The name that you type | When you add or edit a subscription |
+| Frankfurter | Nothing about you | Once a day, if you use more than one currency |
+| OpenCode | Your OpenCode Go key | When you track OpenCode Go limits |
+
+## Develop
+
+| Command | Result |
+| --- | --- |
+| `make test` | Runs the tests |
+| `make install` | Builds the app and installs it in `/Applications` |
+| `make icon` | Draws the app icon again |
+| `make release` | Builds, signs, and notarizes the disk image |
 
 `scripts/swiftpm.sh` runs SwiftPM. It works around two faults that a Command Line Tools update can leave behind, without changing system files:
 
 - A stale `module.modulemap` that defines `SwiftBridging` twice.
 - Stale private interfaces that do not match the SwiftPM manifest library.
+
+## Release
+
+You need an Apple Developer Program membership.
+
+1. Install a **Developer ID Application** certificate in your keychain.
+2. Save your notarization login: `xcrun notarytool store-credentials subbar`.
+3. Set the version in `Resources/Info.plist`.
+4. Run `SIGN_IDENTITY="Developer ID Application: NAME (TEAM)" NOTARY_PROFILE=subbar make release`.
+5. Publish the disk image from the `build` folder.
+
+App icons in the app belong to their owners.

@@ -4,6 +4,8 @@ import SwiftUI
 struct CalendarCard: View {
     let model: OverviewModel
     let charges: [Charge]
+    let onEdit: (Subscription) -> Void
+    let onDrop: (ChargeDrag, CalendarDay) -> Bool
 
     @AppStorage(PreferenceKey.firstWeekday) private var firstWeekday = PreferenceDefault.firstWeekday
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -12,7 +14,8 @@ struct CalendarCard: View {
         VStack(spacing: 10) {
             monthBar
             weekdayRow
-            MonthGrid(model: model, charges: charges, firstWeekday: firstWeekday)
+            MonthGrid(
+                model: model, charges: charges, firstWeekday: firstWeekday, onEdit: onEdit, onDrop: onDrop)
                 .id(model.month)
                 .transition(pageTransition)
         }

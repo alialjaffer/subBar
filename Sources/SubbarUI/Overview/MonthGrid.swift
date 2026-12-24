@@ -6,9 +6,19 @@ struct MonthGrid: View {
     let weeks: [[CalendarDay]]
     let chargesByDay: [CalendarDay: [Charge]]
     let model: OverviewModel
+    let onEdit: (Subscription) -> Void
+    let onDrop: (ChargeDrag, CalendarDay) -> Bool
 
-    init(model: OverviewModel, charges: [Charge], firstWeekday: Int) {
+    init(
+        model: OverviewModel,
+        charges: [Charge],
+        firstWeekday: Int,
+        onEdit: @escaping (Subscription) -> Void,
+        onDrop: @escaping (ChargeDrag, CalendarDay) -> Bool
+    ) {
         self.model = model
+        self.onEdit = onEdit
+        self.onDrop = onDrop
         month = model.month
         weeks = model.month.weeks(startingOn: firstWeekday)
         chargesByDay = Dictionary(grouping: charges, by: \.day)
@@ -24,11 +34,20 @@ struct MonthGrid: View {
                             charges: chargesByDay[day] ?? [],
                             isInMonth: day.calendarMonth == month,
                             isToday: day == model.today,
-                            isSelected: day == model.selectedDay
-                        ) { model.toggleSelection(of: day) }
+                            isSelected: day == model.selectedDay,
+                            onSelect: { select(day) },
+                            onDrop: { onDrop($0, day) })
                     }
                 }
             }
+        }
+    }
+
+    private func select(_ day: CalendarDay) {
+        if let charges = chargesByDay[day], charges.count == 1 {
+            onEdit(charges[0].subscription)
+        } else {
+            model.toggleSelection(of: day)
         }
     }
 }
@@ -40,24 +59,32 @@ private struct DayCell: View {
     let isToday: Bool
     let isSelected: Bool
     let onSelect: () -> Void
+    let onDrop: (ChargeDrag) -> Bool
 
     @State private var isHovered = false
+    @State private var isTargeted = false
 
     var body: some View {
         Group {
             if charges.isEmpty {
                 plainDay
             } else {
-                Button(action: onSelect) { chargeDay }
-                    .buttonStyle(.plain)
+                chargeDay
+                    .chargeControl(charges[0], label: "\(day.longLabel), \(names)", action: onSelect)
                     .onHover { isHovered = $0 }
                     .help(names)
-                    .accessibilityLabel("\(day.longLabel), \(names)")
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .frame(maxWidth: .infinity)
         .frame(height: 36)
+        .background(isTargeted ? Theme.control : .clear, in: .rect(cornerRadius: 10))
+        .contentShape(.rect)
+        .dropDestination(for: ChargeDrag.self) { drags, _ in
+            drags.first.map(onDrop) ?? false
+        } isTargeted: {
+            isTargeted = $0
+        }
     }
 
     private var names: String {
