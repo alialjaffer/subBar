@@ -2,6 +2,10 @@
 
 Subbar is a macOS menu bar app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 14 or later.
 
+![The Subbar panel in its light and dark themes, with subscriptions on a December calendar](docs/screenshots/calendar.webp)
+
+The screenshots use made-up data.
+
 ## Use Subbar
 
 Click the calendar icon in the menu bar, and click **+** to add a subscription. Subbar finds the icon in the App Store when you type a name. If you want the icon of a different app, open **More details** and search for it there.
@@ -13,6 +17,8 @@ Subbar picks a category for each subscription from its name, its AI service or i
 Two subscriptions to the same app can look identical on the calendar. Give each one a label of up to three characters under **More details**, and the label appears on its icon. If a plan stops on a known date, as instalments do, turn on **End date?** and pick the last day.
 
 Prices can be in any currency. Subbar converts them and shows totals in your main currency, which it picks from the time zone of your Mac until you choose another one in **Settings**.
+
+![The statistics page next to the list of all plans](docs/screenshots/statistics.webp)
 
 ## Export and import
 
@@ -28,6 +34,8 @@ Netflix,15.49,2022-05-03
 Export once to see the other columns. Dates look like `2026-12-31`, and prices use a point for decimals. Importing adds new rows, changes the subscriptions whose `id` is in the file, and deletes nothing. Subbar shows you the counts first.
 
 ## AI limits
+
+![AI limits under the full calendar and under the minimal calendar](docs/screenshots/ai-limits.webp)
 
 Pick a service under **AI limits** in a subscription, and the panel shows how much of each limit remains.
 
@@ -51,9 +59,13 @@ To connect Claude, Subbar adds a `statusLine` entry to the `settings.json` file 
 
 ## Themes
 
+![Six themes: Nord, Gruvbox, Dracula, Solarized, Catppuccin and Paper](docs/screenshots/themes.webp)
+
 Subbar has a soft pastel theme of its own, with a day and a night version. It also has a paper notebook, and five more that use the colors of [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Solarized](https://github.com/altercation/solarized).
 
 Click the palette at the top of the panel to open the list, and point at a theme to try it on. Click **Customize** to change it. You can set every color, use any font on your Mac, change the shapes and the binding rings, swap the calendar for a single row of the days that have charges, and put a gradient, soft washes of color or your own picture behind the panel. The panel shows each change while you work, and tells you if text becomes hard to read.
+
+![The theme editor with a color picker open beside the panel](docs/screenshots/customize.webp)
 
 Your themes are saved as JSON files. To share one, right-click it and choose **Show in Finder**. To use a theme from somebody else, click **Add theme…**. If it uses a font that you do not have, Subbar uses the system font instead.
 
@@ -82,6 +94,8 @@ To remove the app, run `make uninstall`.
 If you use a coding agent, you can ask it to install Subbar. [AGENTS.md](AGENTS.md) tells it what to run and what to leave alone.
 
 ## Widgets
+
+![Small, medium and large widgets for charges and AI limits](docs/screenshots/widgets.webp)
 
 Right-click the desktop, choose **Edit Widgets**, and search for Subbar. One widget shows what is due this month, and at the large size it shows the calendar. The other shows what is left of your AI plans.
 
