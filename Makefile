@@ -1,4 +1,4 @@
-.PHONY: app test run install icon uninstall clean
+.PHONY: app test run install check-csv icon uninstall clean
 
 app:
 	./scripts/build-app.sh
@@ -11,6 +11,9 @@ run: app
 
 install: app
 	./scripts/install-app.sh
+
+check-csv:
+	./scripts/swiftpm.sh run --quiet CheckSheet "$(FILE)"
 
 icon:
 	./scripts/make-icon.sh

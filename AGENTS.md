@@ -23,6 +23,10 @@ A local build has no quarantine flag, so macOS does not block it. If macOS does 
 - Do not edit the `settings.json` file of Claude Code. The **Connect** button in Subbar does that, and saves a copy first.
 - Do not delete `~/Library/Application Support/Subbar` unless the user asks. It holds their subscriptions.
 
+## Fill a CSV from email
+
+If the user asks you to find their subscriptions in their email, use the skill in `.claude/skills/import-from-email`.
+
 ## Remove it
 
 Run `make uninstall`. If the user connected Claude Code, tell them to remove the `statusLine` entry from `~/.claude/settings.json`. Ask before you delete their data in `~/Library/Application Support/Subbar`. API keys are in the keychain under `com.subbar.app.api-keys`.
