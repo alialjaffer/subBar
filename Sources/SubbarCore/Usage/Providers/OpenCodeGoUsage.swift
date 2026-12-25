@@ -36,7 +36,7 @@ struct OpenCodeGoUsage: UsageSource {
         let credentials = try JSONDecoder().decode([Credential].self, from: export)
         return SignIn.numbered(credentials.compactMap { credential in
             guard let id = credential.id, credential.value.key != nil else { return nil }
-            return SignIn(id: id, label: credential.label ?? "Account")
+            return SignIn(id: id, label: credential.label ?? "Account", isActive: credential.active == true)
         })
     }
 

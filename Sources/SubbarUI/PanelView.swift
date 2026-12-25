@@ -124,6 +124,11 @@ public struct PanelView: View {
                 .transition(.opacity)
         case .adding(let day):
             editor(for: nil, on: day)
+        case .detecting(let day):
+            DetectedAccountsView(
+                store: store, currency: currency.main, today: panel.overview.today,
+                onAdded: { panel.screen = .overview }, onClose: { panel.screen = .adding(day) })
+                .transition(.move(edge: .trailing).combined(with: .opacity))
         case .editor(let subscription):
             editor(for: subscription, on: subscription.firstCharge)
         case .all:
@@ -159,6 +164,7 @@ public struct PanelView: View {
                 }
             },
             onDelete: { store.delete($0); panel.screen = .overview },
+            onDetect: { panel.screen = .detecting(day) },
             onClose: { panel.screen = .overview })
             .transition(.move(edge: .trailing).combined(with: .opacity))
     }

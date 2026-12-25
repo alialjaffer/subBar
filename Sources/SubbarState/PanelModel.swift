@@ -8,6 +8,7 @@ package final class PanelModel {
     package enum Screen: Equatable {
         case overview
         case adding(CalendarDay)
+        case detecting(CalendarDay)
         case editor(Subscription)
         case all
         case statistics
@@ -52,7 +53,7 @@ package final class PanelModel {
     private var isEditing: Bool {
         switch screen {
         case .adding, .editor: true
-        case .overview, .all, .statistics: false
+        case .overview, .detecting, .all, .statistics: false
         }
     }
 
@@ -83,6 +84,8 @@ package final class PanelModel {
         case .overview:
             guard overview.pendingMove == nil else { return }
             overview.show(overview.month.adding(months: direction == .left ? 1 : -1))
+        case .detecting(let day):
+            if direction == .right { screen = .adding(day) }
         case .all, .statistics:
             if direction == .right { screen = .overview }
         case .adding, .editor:

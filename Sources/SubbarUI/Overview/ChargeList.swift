@@ -9,10 +9,6 @@ struct ChargeList: View {
     let onEdit: (Subscription) -> Void
     let onTogglePaid: (Charge) -> Void
 
-    static func compactHeight(for count: Int) -> CGFloat {
-        40 + CGFloat(min(count, 4)) * 42
-    }
-
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -20,12 +16,7 @@ struct ChargeList: View {
             HStack {
                 Text(title).themedTitle(size: 16)
                 Spacer()
-                if model.selectedDay == nil {
-                    orderMenu
-                } else {
-                    Button("Show all") { model.clearSelection() }
-                        .buttonStyle(PillButtonStyle())
-                }
+                orderMenu
             }
             .frame(height: 26)
             .padding(.horizontal, Metrics.margin)
@@ -42,8 +33,7 @@ struct ChargeList: View {
     }
 
     private var title: String {
-        if let day = model.selectedDay { return day.longLabel }
-        return model.month < model.today.calendarMonth ? "Past" : "Upcoming"
+        model.month < model.today.calendarMonth ? "Past" : "Upcoming"
     }
 
     private var emptyMessage: String {

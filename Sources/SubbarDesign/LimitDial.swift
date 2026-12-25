@@ -87,7 +87,7 @@ package struct LimitCaption: View {
 
     package var body: some View {
         if let balance = report.balance {
-            Text(format.string(balance.amount, in: balance.currency))
+            Text(format.short(balance.amount, in: balance.currency))
                 .themedFigure(size: 11)
                 .foregroundStyle(tint(for: balance))
         } else if let credits = report.creditsInUse(at: now) {

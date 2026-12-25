@@ -100,6 +100,7 @@ private struct DayCell: View {
                     .help("Add a subscription on \(day.longLabel)")
             } else {
                 chargeDay
+                    .opacity(isSelected ? 0 : 1)
                     .chargeControl(charges[0], label: "\(day.longLabel), \(names)\(isPaid ? ", paid" : "")", onClick: onSelect, onEdit: onEdit)
                     .onHover { isHovered = $0 }
                     .help(hint)
@@ -109,6 +110,7 @@ private struct DayCell: View {
         }
         .animation(Motion.pop, value: charges.map(\.id))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .anchorPreference(key: DayCardAnchorKey.self, value: .bounds) { DayCardAnchors(day: isSelected ? $0 : nil) }
         .background(isTargeted ? palette.border : .clear, in: palette.shape(10))
         .contentShape(.rect)
         .dropDestination(for: ChargeDrag.self) { drags, _ in
@@ -141,7 +143,7 @@ private struct DayCell: View {
     private var chargeDay: some View {
         ZStack {
             if charges.count > 1 {
-                SubscriptionIcon(charges[1].subscription, size: 27)
+                SubscriptionIcon(charges[1].subscription, size: 27, showsBadge: false)
                     .rotationEffect(.degrees(palette.style.iconTilt * 1.6))
                     .offset(x: 4, y: -2)
             }
