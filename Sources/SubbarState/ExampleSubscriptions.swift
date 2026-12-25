@@ -9,6 +9,12 @@ extension Subscription {
         }
     }
 
+    var sharesAppWithExample: Bool {
+        appID.map(Self.exampleApps.contains) ?? false
+    }
+
+    private static let exampleApps = Set(examples(in: CalendarMonth(year: 2000, month: 1)).compactMap(\.appID))
+
     static func examples(in month: CalendarMonth) -> [Subscription] {
         let rows: [(name: String, cents: Int, day: Int, appID: Int)] = [
             ("Notion", 1200, 2, 1_232_780_281),
