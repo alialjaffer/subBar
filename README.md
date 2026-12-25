@@ -48,7 +48,7 @@ There is no signed download, so subBar builds from source.
 
 Add a subscription with **+** and subBar pulls its icon from the App Store. Past charges tick themselves while the header counts down what is left this month, converted to the currency of your system time zone.
 
-Click icons to mark them paid, right-click to edit, or drag them to move a billing date. The list view forecasts 12 months, and statistics show totals by plan and category. *Paid totals use each plan's current price back to its start date.*
+Click icons to mark them paid, right-click to edit, or drag them to move a billing date. A day with several subscriptions opens a card with its total and each one. The list view forecasts 12 months, and statistics show totals by plan and category. *Paid totals use each plan's current price back to its start date.*
 
 ![The statistics page next to the list of all plans](docs/screenshots/statistics.webp)
 
@@ -56,7 +56,7 @@ Click icons to mark them paid, right-click to edit, or drag them to move a billi
 
 ![AI limits under the full calendar and under the minimal calendar, and the limits of one plan](docs/screenshots/ai-limits.webp)
 
-Click **+**, choose **AI usage**, and pick a service. Turn on **Recurring payment** to show it on the calendar too.
+Click **+**, choose **AI usage**, and click **Detect AI tools** to add every account that you are signed in to, or pick a service. Turn on **Recurring payment** to show it on the calendar too.
 
 | Service | What you see | What it needs |
 | --- | --- | --- |

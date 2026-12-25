@@ -59,6 +59,7 @@ enum CSSControls {
             CSSFonts.block(
                 "button.button-plain, button.button-plain:hover, button.button-plain:active",
                 ["background-color: transparent;", "border: none;", "min-width: 0;", "min-height: 0;", "padding: 0;"]),
+            CSSFonts.block("button.button-plain:disabled", ["opacity: 0.55;"]),
         ]
     }
 
