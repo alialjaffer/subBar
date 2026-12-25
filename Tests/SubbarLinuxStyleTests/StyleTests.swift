@@ -155,6 +155,7 @@ final class StyleTests: XCTestCase {
         }
         let tray = try String(contentsOf: actions.appending(path: "subbar-tray-symbolic.svg"), encoding: .utf8)
         XCTAssertTrue(tray.contains("<svg"))
+        XCTAssertFalse(tray.contains("stroke"), "GNOME recolors only fills in tray icons")
         let app = root.appending(path: "Resources/linux/icons/hicolor/scalable/apps/com.subbar.app.svg")
         let appText = try String(contentsOf: app, encoding: .utf8)
         XCTAssertTrue(appText.contains("width=\"1024\""))
