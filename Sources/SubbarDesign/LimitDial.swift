@@ -71,12 +71,13 @@ package struct LimitDial<Icon: View>: View {
             let tint = isBlocked ? palette.critical : palette.accent
             ForEach(0..<LimitRing.notches, id: \.self) { notch in
                 let edge = isBlocked ? 0 : ring.edge(at: notch)
-                let growth = LimitRing.growth * edge
+                let outward = LimitRing.outwardGrowth * edge
+                let inward = LimitRing.inwardGrowth * edge
                 Capsule()
                     .fill(ring.isLit(notch) ? tint : palette.softTrack)
                     .overlay { Capsule().fill(palette.highlight).opacity(edge) }
-                    .frame(width: 1.8 * scale, height: (5 + growth) * scale)
-                    .offset(y: (2.5 - growth / 2) * scale - size / 2)
+                    .frame(width: 1.8 * scale, height: (5 + outward + inward) * scale)
+                    .offset(y: (5 + inward - outward) / 2 * scale - size / 2)
                     .rotationEffect(.degrees(Double(notch) * 360 / Double(LimitRing.notches)))
             }
         } else {

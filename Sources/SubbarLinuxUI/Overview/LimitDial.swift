@@ -21,12 +21,13 @@ enum LimitDialMetrics {
     static func tickRect(for size: Double, edge: Double = 0) -> (width: Double, height: Double, top: Double, radius: Double) {
         let factor = scale(for: size)
         let width = 1.8 * factor
-        let growth = LimitRing.growth * edge * factor
-        return (width: width, height: 5 * factor + growth, top: -size / 2 - growth, radius: width / 2)
+        let outward = LimitRing.outwardGrowth * edge * factor
+        let inward = LimitRing.inwardGrowth * edge * factor
+        return (width: width, height: 5 * factor + outward + inward, top: -size / 2 - outward, radius: width / 2)
     }
 
     static func margin(for size: Double) -> Double {
-        (LimitRing.growth * scale(for: size)).rounded(.up)
+        (LimitRing.outwardGrowth * scale(for: size)).rounded(.up)
     }
 
     static func fallbackRing(for size: Double) -> (radius: Double, lineWidth: Double) {

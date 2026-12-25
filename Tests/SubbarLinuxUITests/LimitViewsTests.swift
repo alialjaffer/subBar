@@ -194,8 +194,8 @@ final class LimitViewsTests: XCTestCase {
 
         let edge = LimitDialMetrics.tickRect(for: 53, edge: 1)
         XCTAssertEqual(edge.height, 8.5, accuracy: 0.0001)
-        XCTAssertEqual(edge.top + edge.height, rect.top + rect.height, accuracy: 0.0001)
-        XCTAssertGreaterThanOrEqual(LimitDialMetrics.margin(for: 53), edge.height - rect.height)
+        XCTAssertEqual(edge.top, -29, accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(LimitDialMetrics.margin(for: 53), rect.top - edge.top)
 
         let ring = LimitDialMetrics.fallbackRing(for: 53)
         XCTAssertEqual(ring.lineWidth, 1.8, accuracy: 0.0001)

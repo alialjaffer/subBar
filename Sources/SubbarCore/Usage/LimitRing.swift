@@ -1,6 +1,7 @@
 public struct LimitRing: Equatable, Sendable {
     public static let notches = 30
-    public static let growth = 3.5
+    public static let outwardGrowth = 2.5
+    public static let inwardGrowth = 1.0
     private static let edgeLength = 6
 
     public let lit: Int
