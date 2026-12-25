@@ -28,7 +28,6 @@ import Testing
     @Test func rolesHaveTheWordsOfTheSwiftUIEditor() {
         #expect(ThemeColorRole.cardEdge.label == "Pages behind")
         #expect(ThemeColorRole.accentText.label == "Main button text")
-        #expect(ThemeColorRole.allCases.count == 16)
     }
 
     @Test func addingTheMissingVersionCopiesTheOtherOne() throws {

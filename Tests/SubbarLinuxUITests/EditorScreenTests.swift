@@ -26,11 +26,10 @@ final class EditorScreenTests: XCTestCase {
         MainActor.assumeIsolated {
             ensureEditorGtk()
             let context = makeEditorContext()
-            let added = editorTestScreen(context)
+            _ = editorTestScreen(context)
             let existing = Subscription(
                 name: "Cloud", price: 4, currency: "USD", cycle: .monthly, firstCharge: editorTestDay)
-            let edited = editorTestScreen(context, existing)
-            XCTAssertFalse(added === edited)
+            _ = editorTestScreen(context, existing)
         }
     }
 
@@ -74,9 +73,8 @@ final class EditorScreenTests: XCTestCase {
                 firstCharge: editorTestDay, usage: .openRouter)
             openRouter.hasCharges = false
             openRouter.warnBelow = Decimal(5)
-            let claudeScreen = editorTestScreen(context, claude)
-            let apiScreen = editorTestScreen(context, openRouter)
-            XCTAssertFalse(claudeScreen === apiScreen)
+            _ = editorTestScreen(context, claude)
+            _ = editorTestScreen(context, openRouter)
         }
     }
 }

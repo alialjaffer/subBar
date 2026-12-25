@@ -30,9 +30,9 @@ import CGtk
     @Test @MainActor func popoverAndMenuButtonBuild() {
         prepareGtk()
         let menu = MenuButton(label: "Menu", content: Label("Inside").margin(8))
-        #expect(menu.pointer != menu.popover.pointer)
+        #expect(UnsafeMutableRawPointer(gtk_menu_button_get_popover(OpaquePointer(menu.pointer))) == UnsafeMutableRawPointer(menu.popover.pointer))
         let iconMenu = MenuButton(icon: "open-menu-symbolic", content: Label("Other").margin(8))
-        #expect(iconMenu.popover.pointer != iconMenu.pointer)
+        #expect(UnsafeMutableRawPointer(gtk_menu_button_get_popover(OpaquePointer(iconMenu.pointer))) == UnsafeMutableRawPointer(iconMenu.popover.pointer))
     }
 
     @Test @MainActor func dateFieldKeepsSelectedDay() throws {
@@ -59,12 +59,11 @@ import CGtk
             .fileDropTarget(accept: { _ in }, onHover: { _ in })
     }
 
-    @Test @MainActor func stylesLoadReplacesProvider() {
+    @Test @MainActor func stylesLoadAndWatchDarkMode() {
         prepareGtk()
         Styles.load(css: ".first { color: red; }")
         Styles.load(css: ".second { color: blue; }")
-        let dark = Styles.prefersDark
-        #expect(dark == true || dark == false)
+        _ = Styles.prefersDark
         Styles.onDarkChange { _ in }
     }
 }
