@@ -12,6 +12,7 @@ fi
 
 root="$PWD"
 commit="$(git -C "$root" rev-parse HEAD 2>/dev/null || true)"
+version="$(sed -n 's|.*<key>CFBundleShortVersionString</key><string>\(.*\)</string>.*|\1|p' "$root/Resources/Info.plist")"
 escape_json() {
     local value="$1"
     value="${value//\\/\\\\}"
@@ -32,8 +33,8 @@ install -m 755 "$stage/subbar" "$new/subbar"
 install -m 755 "$stage/subbar-statusline" "$new/subbar-statusline"
 cp -R "$root/Resources/Themes" "$root/Resources/Fonts" "$new/Resources/"
 cp -R "$root/Resources/linux/icons" "$new/Resources/linux/"
-printf '{\n  "SubbarSourceFolder": "%s",\n  "SubbarSourceCommit": "%s"\n}\n' \
-    "$(escape_json "$root")" "$(escape_json "$commit")" > "$new/build-info.json"
+printf '{\n  "SubbarSourceFolder": "%s",\n  "SubbarSourceCommit": "%s",\n  "SubbarVersion": "%s"\n}\n' \
+    "$(escape_json "$root")" "$(escape_json "$commit")" "$(escape_json "$version")" > "$new/build-info.json"
 
 pkill -x subbar 2>/dev/null || true
 for _ in {1..50}; do

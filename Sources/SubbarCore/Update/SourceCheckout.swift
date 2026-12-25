@@ -3,7 +3,7 @@ import Foundation
 public struct SourceCheckout: Sendable {
     public enum Status: Equatable, Sendable {
         case current
-        case available(changes: [String])
+        case available(version: String, changes: [String])
         case noRemote
     }
 
@@ -30,15 +30,18 @@ public struct SourceCheckout: Sendable {
     public func status() async throws -> Status {
         guard FileManager.default.fileExists(atPath: folder + "/.git") else { throw UpdateError.sourceMissing(folder) }
         guard try await git("rev-parse", "--abbrev-ref", "@{upstream}").status == 0 else { return .noRemote }
-        guard try await git("fetch", "--quiet").status == 0 else { throw UpdateError.checkFailed }
-        let log = try await git("log", "--format=%s", "\(builtCommit)..@{upstream}")
-        guard log.status == 0 else { throw UpdateError.checkFailed }
-        let changes = String(decoding: log.output, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
-        return changes.isEmpty ? .current : .available(changes: changes)
+        guard try await git("fetch", "--quiet", "--tags", "--force").status == 0 else { throw UpdateError.checkFailed }
+        guard let release = try await release(before: "@{upstream}") else { return .current }
+        switch try await git("merge-base", "--is-ancestor", release, builtCommit).status {
+        case 0: return .current
+        case 1: return .available(version: release, changes: try await changes(in: release))
+        default: throw UpdateError.checkFailed
+        }
     }
 
     public func install() async throws {
-        guard try await git("merge", "--ff-only", "--quiet", "@{upstream}").status == 0 else {
+        guard let release = try await release(before: "@{upstream}") else { throw UpdateError.checkFailed }
+        guard try await git("merge", "--ff-only", "--quiet", release).status == 0 else {
             throw UpdateError.sourceChanged(folder)
         }
         let build = try await tool("/usr/bin/make").run(["-C", folder, "app"], timeLimit: Self.buildTimeLimit)
@@ -47,7 +50,31 @@ public struct SourceCheckout: Sendable {
         guard swap.status == 0 else { throw UpdateError.installFailed(folder) }
     }
 
+    private func release(before commit: String) async throws -> String? {
+        try await lines(of: "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", commit).first
+    }
+
+    private func changes(in release: String) async throws -> [String] {
+        let changelog = try await git("show", "\(release):CHANGELOG.md")
+        let changes = changelog.status == 0
+            ? Changelog.changes(
+                in: String(decoding: changelog.output, as: UTF8.self), after: try await self.release(before: builtCommit))
+            : []
+        return changes.isEmpty
+            ? try await lines(of: "log", "--no-merges", "--format=%s", "\(builtCommit)..\(release)") : changes
+    }
+
+    private func lines(of arguments: String...) async throws -> [String] {
+        let result = try await git(arguments)
+        guard result.status == 0 else { return [] }
+        return String(decoding: result.output, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
+    }
+
     private func git(_ arguments: String...) async throws -> CommandLineTool.Result {
+        try await git(arguments)
+    }
+
+    private func git(_ arguments: [String]) async throws -> CommandLineTool.Result {
         try await tool("/usr/bin/git").run(["-C", folder] + arguments, environment: ["GIT_TERMINAL_PROMPT": "0"])
     }
 

@@ -16,7 +16,7 @@ if application.isRunningElsewhere() {
     exit(0)
 }
 let finder = AppFinder(catalog: AppStoreClient())
-let version = BuildInfo(appFolder: folder.url).map { String($0.commit.prefix(7)) } ?? "dev"
+let version = BuildInfo(appFolder: folder.url).map { $0.version ?? String($0.commit.prefix(7)) } ?? "dev"
 let helper = folder.url.appending(path: "subbar-statusline")
 let screens = Screens(
     overview: { route in

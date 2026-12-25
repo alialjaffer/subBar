@@ -26,7 +26,7 @@ struct UpdateSection: View {
 
     private var news: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("New in this update").themedText(size: 12, weight: .semibold)
+            Text("New in \(model.version ?? "this update")").themedText(size: 12, weight: .semibold)
             ForEach(Array(model.changes.prefix(Self.shownChanges).enumerated()), id: \.offset) { _, change in
                 Text(change).themedText(size: 11).foregroundStyle(palette.secondaryText).lineLimit(2)
             }

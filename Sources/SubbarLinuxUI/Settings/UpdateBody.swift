@@ -5,7 +5,7 @@ import SubbarState
 func updateBody(_ updates: UpdateModel) -> Widget {
     var children: [Widget] = []
     if updates.isAvailable, updates.activity != .installing {
-        children.append(updateNews(changes: updates.changes))
+        children.append(updateNews(version: updates.version, changes: updates.changes))
     }
     if let message = updates.message {
         children.append(PassingMessage(text: message) { updates.dismissMessage() })

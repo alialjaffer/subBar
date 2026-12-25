@@ -6,15 +6,18 @@ public struct BuildInfo: Codable, Equatable, Sendable {
 
     public let folder: String
     public let commit: String
+    public let version: String?
 
     private enum CodingKeys: String, CodingKey {
         case folder = "SubbarSourceFolder"
         case commit = "SubbarSourceCommit"
+        case version = "SubbarVersion"
     }
 
-    public init(folder: String, commit: String) {
+    public init(folder: String, commit: String, version: String? = nil) {
         self.folder = folder
         self.commit = commit
+        self.version = version
     }
 
     public init?(appFolder: URL, fileManager: FileManager = .default) {

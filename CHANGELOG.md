@@ -2,6 +2,17 @@
 
 What changed for people who use subBar. The newest version is first.
 
+## Unreleased
+
+### Added
+
+- Two Grok or Cursor accounts work side by side. Give each one its own **Account folder**.
+
+### Changed
+
+- subBar updates only to released versions. Settings shows what is new in plain words.
+- Linux: Settings shows the version number.
+
 ## v0.2.0
 
 ### Added

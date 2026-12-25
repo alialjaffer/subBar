@@ -1,9 +1,9 @@
 import GtkKit
 
 @MainActor
-func updateNews(changes: [String]) -> Widget {
+func updateNews(version: String?, changes: [String]) -> Widget {
     let shown = changes.prefix(4)
-    var lines: [Widget] = [Label("New in this update").css("text-12-semibold").xalign(0)]
+    var lines: [Widget] = [Label("New in \(version ?? "this update")").css("text-12-semibold").xalign(0)]
     for change in shown {
         lines.append(Label(change).css("text-11", "secondary").wrap().ellipsize(.end).lines(2).xalign(0))
     }

@@ -9,6 +9,14 @@ fail() {
     exit 1
 }
 
+use_latest_release() {
+    local tag
+    git -C "$dir" fetch --quiet --tags --force < /dev/null || return 1
+    tag="$(git -C "$dir" describe --tags --abbrev=0 --match 'v[0-9]*' '@{upstream}' 2> /dev/null)" || return 1
+    git -C "$dir" "$@" "$tag" < /dev/null || return 1
+    printf 'Using subBar %s.\n' "$tag"
+}
+
 main() {
     export GIT_TERMINAL_PROMPT=0
 
@@ -55,10 +63,11 @@ main() {
             fail "$dir points to a different repository ($remote). Move it or set SUBBAR_DIR to another folder."
         fi
         printf 'Updating %s...\n' "$dir"
-        git -C "$dir" pull --ff-only < /dev/null || fail "Could not fast-forward $dir. Update it manually and run make install there."
+        use_latest_release merge --quiet --ff-only || fail "Could not fast-forward $dir. Update it manually and run make install there."
     else
         printf 'Cloning subBar into %s...\n' "$dir"
         git clone "$repo" "$dir" < /dev/null
+        use_latest_release reset --quiet --hard || fail "Could not find a released version in $dir."
     fi
 
     printf 'Building and installing subBar...\n'

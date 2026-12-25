@@ -50,7 +50,7 @@ There is no signed download, so subBar builds from source.
 - Ubuntu / Debian: `sudo apt install -y pkg-config libgtk-4-dev libsecret-1-dev make`, plus [Swift 6](https://www.swift.org/install/linux/).
 - Linux build: `./scripts/linux/check-tools.sh && make test && make install` (installs to `~/.local/lib/subbar`, linked in `~/.local/bin`).
 
-**Keep the cloned folder** so subBar can update itself. Once a day it checks for new commits. Click **Update and restart** in **Settings** to pull and rebuild. Local changes stay untouched, and a failed build keeps your current version.
+**Keep the cloned folder** so subBar can update itself. Once a day it checks for a new [release](https://github.com/alialjaffer/subBar/releases). Click **Update and restart** in **Settings** to get it and rebuild. Local changes stay untouched, and a failed build keeps your current version.
 
 Run `make uninstall` to remove the app.
 
@@ -105,7 +105,8 @@ Add one subscription per account and give each a label to tell them apart.
 | Claude | Use a second `CLAUDE_CONFIG_DIR` folder as **Tool folder**. |
 | DeepSeek API, OpenRouter | Enter each account's API key. |
 | OpenCode Go | Sign in to both accounts in OpenCode and pick one under **Account**. |
-| Cursor, Gemini, Grok, Muse | Single signed-in account only for now. |
+| Grok, Cursor | `mkdir ~/.grok-work && GROK_HOME=~/.grok-work grok login`, then set **Account folder** to `~/.grok-work`. |
+| Gemini, Muse | Single signed-in account only for now. |
 
 Connecting Claude adds `statusLine` to Claude Code's `settings.json` after saving `settings.json.before-subbar`. If you already have one, subBar leaves the file alone.
 

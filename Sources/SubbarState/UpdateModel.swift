@@ -8,6 +8,7 @@ public final class UpdateModel {
     package enum Activity { case none, checking, installing }
 
     package private(set) var activity = Activity.none
+    package private(set) var version: String?
     package private(set) var changes: [String] = []
     package private(set) var message: String?
 
@@ -20,7 +21,7 @@ public final class UpdateModel {
     }
 
     package var canUpdate: Bool { checkout != nil }
-    package var isAvailable: Bool { !changes.isEmpty }
+    package var isAvailable: Bool { version != nil }
 
     public func start() {
         guard canUpdate else { return }
@@ -42,7 +43,7 @@ public final class UpdateModel {
         defer { activity = .none }
         do {
             let status = try await checkout.status()
-            changes = if case .available(let changes) = status { changes } else { [] }
+            (version, changes) = if case .available(let version, let changes) = status { (version, changes) } else { (nil, []) }
             message = isQuiet ? nil : Self.message(for: status)
             return true
         } catch {

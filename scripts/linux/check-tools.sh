@@ -36,6 +36,10 @@ if ! command -v make >/dev/null 2>&1; then
     add_missing "make" "make" "make"
 fi
 
+if ! command -v pkill >/dev/null 2>&1; then
+    add_missing "pkill" "procps" "procps-ng"
+fi
+
 if [[ ${#missing[@]} -eq 0 ]]; then
     exit 0
 fi
