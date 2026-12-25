@@ -134,10 +134,6 @@ static inline gboolean gtkkit_emit_drop(gpointer target, GValue *value) {
     return result;
 }
 
-static inline gboolean gtkkit_motion_contains_pointer(gpointer motion) {
-    return gtk_event_controller_motion_contains_pointer(GTK_EVENT_CONTROLLER_MOTION(motion));
-}
-
 static inline void gtkkit_add_action(gpointer application, gpointer action) {
     g_action_map_add_action(G_ACTION_MAP(application), G_ACTION(action));
 }

@@ -30,6 +30,21 @@ private func runTool(_ arguments: [String]) -> String {
     while g_main_context_iteration(nil, 0) != 0 {}
 }
 
+private final class Criticals {
+    var messages: [String] = []
+}
+
+@MainActor private func criticals(during work: () -> Void) -> [String] {
+    let criticals = Criticals()
+    let handler = g_log_set_handler("Gtk", GLogLevelFlags(rawValue: 1 << 3), { _, _, message, data in
+        guard let data, let message else { return }
+        Unmanaged<Criticals>.fromOpaque(data).takeUnretainedValue().messages.append(String(cString: message))
+    }, Unmanaged.passUnretained(criticals).toOpaque())
+    work()
+    g_log_remove_handler("Gtk", handler)
+    return criticals.messages
+}
+
 @MainActor private func showWindow(_ window: Window) -> String {
     window.present()
     pump(until: { gtk_widget_get_mapped(window.pointer) != 0 })
@@ -85,6 +100,33 @@ final class InputEventTests: XCTestCase {
             _ = runTool(["xdotool", "mousemove", "--window", id, "300", "250"])
             pump(until: { events == [true, false] }, timeout: 2)
             XCTAssertEqual(events, [true, false])
+            window.destroy()
+        }
+    }
+
+    func testHoverMayReplaceTheWidgetUnderThePointer() {
+        MainActor.assumeIsolated {
+            ensureGtk()
+            let row = Box(.vertical)
+            var isReplaced = false
+            let button = Button(child: Label("inside").sizeRequest(width: 200, height: 100))
+            button.onHover { [weak row, weak button] isInside in
+                guard isInside, let row, let button else { return }
+                gtk_box_remove(UnsafeMutableRawPointer(row.pointer).assumingMemoryBound(to: GtkBox.self), button.pointer)
+                isReplaced = true
+            }
+            row.append(button)
+            let window = Window(title: "replace").defaultSize(width: 400, height: 300).content(
+                Box(.vertical).append(row).align(horizontal: .start, vertical: .start))
+            let id = showWindow(window)
+            _ = runTool(["xdotool", "mousemove", "--window", id, "350", "280"])
+            pump(until: { false }, timeout: 0.3)
+            let messages = criticals {
+                _ = runTool(["xdotool", "mousemove", "--window", id, "20", "20"])
+                pump(until: { isReplaced }, timeout: 2)
+            }
+            XCTAssertTrue(isReplaced)
+            XCTAssertEqual(messages, [])
             window.destroy()
         }
     }

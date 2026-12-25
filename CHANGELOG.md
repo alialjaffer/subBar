@@ -13,6 +13,10 @@ What changed for people who use subBar. The newest version is first.
 - subBar updates only to released versions. Settings shows what is new in plain words.
 - Linux: Settings shows the version number.
 
+### Fixed
+
+- Linux: moving the pointer onto an AI limit no longer fills the log with GTK warnings.
+
 ## v0.2.0
 
 ### Added

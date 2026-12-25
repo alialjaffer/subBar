@@ -67,6 +67,7 @@ final class SharedPartsTests: XCTestCase {
             XCTAssertEqual(gtk_widget_get_visible(mark), 0)
 
             emitMotionEnter(motion!, x: 8, y: 8)
+            while g_main_context_iteration(nil, 0) != 0 {}
             XCTAssertEqual(gtk_widget_get_visible(mark), 1)
 
             emitMotionLeave(motion!)
