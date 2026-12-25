@@ -6,8 +6,6 @@ import SubbarState
 
 enum LimitDialMetrics {
     static let defaultSize: Double = 53
-    static let tickCount = 30
-
     static func scale(for size: Double) -> Double {
         size / defaultSize
     }
@@ -16,24 +14,19 @@ enum LimitDialMetrics {
         Int((36 * scale(for: size)).rounded())
     }
 
-    static func tickLitCount(timeLeft: Double) -> Int {
-        let clamped = min(max(timeLeft, 0), 1)
-        return Int((clamped * Double(tickCount)).rounded(.up))
-    }
-
-    static func tickIsLit(index: Int, litCount: Int) -> Bool {
-        tickCount - index <= litCount
-    }
-
     static func tickAngle(index: Int) -> Double {
-        Double(index) * (2 * .pi / Double(tickCount))
+        Double(index) * (2 * .pi / Double(LimitRing.notches))
     }
 
-    static func tickRect(for size: Double) -> (width: Double, height: Double, top: Double, radius: Double) {
+    static func tickRect(for size: Double, edge: Double = 0) -> (width: Double, height: Double, top: Double, radius: Double) {
         let factor = scale(for: size)
         let width = 1.8 * factor
-        let height = 5 * factor
-        return (width: width, height: height, top: -size / 2, radius: width / 2)
+        let growth = LimitRing.growth * edge * factor
+        return (width: width, height: 5 * factor + growth, top: -size / 2 - growth, radius: width / 2)
+    }
+
+    static func margin(for size: Double) -> Double {
+        (LimitRing.growth * scale(for: size)).rounded(.up)
     }
 
     static func fallbackRing(for size: Double) -> (radius: Double, lineWidth: Double) {
@@ -98,24 +91,27 @@ func drawLimitDialRing(
     _ cr: Cairo,
     width: Double,
     height: Double,
+    diameter: Double? = nil,
     timeLeft: Double?,
     isBlocked: Bool,
     isLowBalance: Bool,
     turns: Double = 0,
     palette: LinuxPalette?
 ) {
-    let size = min(width, height)
+    let size = diameter ?? min(width, height)
     guard size > 0 else { return }
     let centerX = width / 2
     let centerY = height / 2
     let track = limitSoftTrackColor(palette)
     if let timeLeft {
-        let lit = LimitDialMetrics.tickLitCount(timeLeft: timeLeft)
+        let ring = LimitRing(timeLeft: timeLeft)
+        let highlight = palette?.highlight.rgba() ?? RGBA(hex: 0x0A84FF)
         let tint = isBlocked
             ? (palette?.critical.rgba() ?? RGBA(hex: 0xE5484D))
             : (palette?.accent.rgba() ?? RGBA(hex: 0x0A84FF))
-        let rect = LimitDialMetrics.tickRect(for: size)
-        for index in 0..<LimitDialMetrics.tickCount {
+        for index in 0..<LimitRing.notches {
+            let edge = isBlocked ? 0 : ring.edge(at: index)
+            let rect = LimitDialMetrics.tickRect(for: size, edge: edge)
             cr.save()
             cr.translate(x: centerX, y: centerY)
             cr.rotate(LimitDialMetrics.tickAngle(index: index) + 2 * .pi * turns)
@@ -126,7 +122,8 @@ func drawLimitDialRing(
                 height: rect.height,
                 radius: rect.radius
             )
-            cr.fill(color: LimitDialMetrics.tickIsLit(index: index, litCount: lit) ? tint : track)
+            cr.fill(color: ring.isLit(index) ? tint : track, preserve: true)
+            cr.fill(color: RGBA(red: highlight.red, green: highlight.green, blue: highlight.blue, alpha: edge))
             cr.restore()
         }
     } else {
@@ -159,6 +156,7 @@ func limitDial(
             cr,
             width: width,
             height: height,
+            diameter: size,
             timeLeft: timeLeft,
             isBlocked: wait != nil,
             isLowBalance: isLowBalance,
@@ -166,7 +164,10 @@ func limitDial(
             palette: palette
         )
     }
-    .sizeRequest(width: pixelSize, height: pixelSize)
+    .sizeRequest(
+        width: pixelSize + 2 * Int(LimitDialMetrics.margin(for: size)),
+        height: pixelSize + 2 * Int(LimitDialMetrics.margin(for: size)))
+    .align(horizontal: .center, vertical: .center)
 
     let iconWidget = limitDialIcon(plan: plan, size: iconPixels, context: context)
     var center: Widget
@@ -189,12 +190,13 @@ func limitDial(
     if let badge = plan.badge, !badge.isEmpty {
         center = Overlay(
             child: center,
-            overlays: [Label(badge).css("day-badge", "text-8-bold").align(horizontal: .end, vertical: .start)]
+            overlays: [Label(badge).css("icon-label").align(horizontal: .center, vertical: .end)]
         )
     }
 
-    return Overlay(child: ring, overlays: [center.align(horizontal: .center, vertical: .center)])
-        .sizeRequest(width: pixelSize, height: pixelSize)
+    return Overlay(
+        child: Box().sizeRequest(width: pixelSize, height: pixelSize),
+        overlays: [ring, center.align(horizontal: .center, vertical: .center)])
 }
 
 @MainActor

@@ -74,7 +74,7 @@ public final class SubscriptionIcon: Widget {
         let tile = RotatedScaled(content)
         var overlays: [Widget] = []
         if let badge, !badge.isEmpty {
-            overlays.append(Label(badge).css("day-badge", "text-8-bold").align(horizontal: .end, vertical: .start))
+            overlays.append(Label(badge).css("icon-label").align(horizontal: .end, vertical: .start))
         }
         let overlay = Overlay(child: tile, overlays: overlays)
         self.tile = tile
