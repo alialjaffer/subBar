@@ -13,6 +13,7 @@ public final class AppContext {
     public let themes: ThemeModel
     public let updates: UpdateModel
     public let alerts: LowLimitAlerts
+    public let preferences: SettingsPreferences
     public var prefersDark = false
 
     public init(
@@ -22,8 +23,10 @@ public final class AppContext {
         currency: CurrencyModel,
         themes: ThemeModel,
         updates: UpdateModel,
-        alerts: LowLimitAlerts? = nil
+        alerts: LowLimitAlerts? = nil,
+        preferences: SettingsPreferences? = nil
     ) {
+        self.preferences = preferences ?? SettingsPreferences()
         self.store = store
         self.icons = icons
         self.usage = usage
@@ -42,8 +45,9 @@ public final class AppContext {
         themes.current.map { LinuxPalette(theme: $0, appearance: appearance) }
     }
 
-    public var iconTint: IconTint? {
-        palette.map { IconTint(shadow: $0.iconTintShadow, highlight: $0.iconTintHighlight) }
+    var iconTint: IconTint? {
+        guard preferences.iconsFollowTheme else { return nil }
+        return palette.map { IconTint(shadow: $0.iconTintShadow, highlight: $0.iconTintHighlight) }
     }
 }
 

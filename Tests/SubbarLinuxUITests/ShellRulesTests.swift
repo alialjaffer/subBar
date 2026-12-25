@@ -1,5 +1,7 @@
 import Foundation
 import SubbarCore
+import SubbarLinuxServices
+import SubbarLinuxStyle
 import SubbarLinuxUI
 import SubbarState
 import Testing
@@ -38,6 +40,13 @@ struct ShellRulesTests {
     @Test func closingHidesOnlyWhenTheTrayIsShown() {
         #expect(CloseAction.afterClose(trayShown: true) == .hide)
         #expect(CloseAction.afterClose(trayShown: false) == .quit)
+    }
+
+    @Test func trayFolderHoldsTheTrayIconItself() {
+        let root = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let icon = AppFolder(url: root).trayIcons.appending(path: IconName.tray.fileName)
+        #expect(FileManager.default.fileExists(atPath: icon.path))
     }
 
     @Test func backgroundFlagKeepsTheWindowHidden() {

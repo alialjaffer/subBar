@@ -67,6 +67,13 @@ private func fileDialogCallback(_ source: UnsafeMutablePointer<GObject>?, _ resu
     box.continuation.resume(returning: dialogURL(file))
 }
 
+private func folderDialogCallback(_ source: UnsafeMutablePointer<GObject>?, _ result: OpaquePointer?, _ data: gpointer?) {
+    guard let data else { return }
+    let box = Unmanaged<FileDialogBox>.fromOpaque(data).takeRetainedValue()
+    let file = gtk_file_dialog_select_folder_finish(box.dialog, result, nil)
+    box.continuation.resume(returning: dialogURL(file))
+}
+
 private func saveDialogCallback(_ source: UnsafeMutablePointer<GObject>?, _ result: OpaquePointer?, _ data: gpointer?) {
     guard let source, let result, let data else { return }
     let box = Unmanaged<FileDialogBox>.fromOpaque(data).takeRetainedValue()
@@ -112,6 +119,20 @@ public enum Dialogs {
             let box = FileDialogBox(dialog: dialog, continuation: continuation)
             let callback: GAsyncReadyCallback = fileDialogCallback
             gtk_file_dialog_open(dialog, nil, nil, callback, Unmanaged.passRetained(box).toOpaque())
+        }
+    }
+
+    @MainActor
+    public static func openFolder(title: String? = nil) async -> URL? {
+        let dialog = gtk_file_dialog_new()!
+        gtk_file_dialog_set_modal(dialog, 1)
+        if let title {
+            gtk_file_dialog_set_title(dialog, title)
+        }
+        return await withCheckedContinuation { continuation in
+            let box = FileDialogBox(dialog: dialog, continuation: continuation)
+            let callback: GAsyncReadyCallback = folderDialogCallback
+            gtk_file_dialog_select_folder(dialog, nil, nil, callback, Unmanaged.passRetained(box).toOpaque())
         }
     }
 

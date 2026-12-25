@@ -156,15 +156,15 @@ final class EditorModel {
     }
 
     var followsTheme: Bool {
-        UserDefaults.standard.bool(forKey: PreferenceKey.iconsFollowTheme)
+        context.preferences.iconsFollowTheme
     }
 
     var firstWeekday: Int {
-        UserDefaults.standard.object(forKey: PreferenceKey.firstWeekday) as? Int ?? PreferenceDefault.firstWeekday
+        context.preferences.firstWeekday
     }
 
     func image(for appID: Int) -> PixelIcon? {
-        context.icons.image(for: appID, tint: followsTheme ? context.iconTint : nil)
+        context.icons.image(for: appID, tint: context.iconTint)
     }
 
     private func startNameSearch(for name: String) {

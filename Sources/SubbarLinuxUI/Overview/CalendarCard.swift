@@ -17,6 +17,7 @@ func calendarCard(context: AppContext, actions: OverviewActions) -> Widget {
     let hasRings = style == .notebook && rings != .none
     let inner = Box(.vertical, spacing: 10, children: [monthBar(actions: actions), body])
         .margin(top: hasRings ? 20 : 12, leading: 14, bottom: 12, trailing: 14)
+        .opacity(model.selectedDay == nil ? 1 : 0.4)
     let card = Box(.vertical, children: [inner]).css("card")
     guard style == .notebook else { return card }
     return notebookFrame(card, hasRings: hasRings, palette: palette)
@@ -44,12 +45,13 @@ private func monthBar(actions: OverviewActions) -> Widget {
 
 @MainActor
 private func gridBody(context: AppContext, actions: OverviewActions, charges: [Charge]) -> Widget {
-    Box(.vertical, spacing: 0, children: [weekdayRow(), monthGrid(context: context, actions: actions, charges: charges)])
+    Box(.vertical, spacing: 0, children: [
+        weekdayRow(startingOn: context.preferences.firstWeekday), monthGrid(context: context, actions: actions, charges: charges)])
 }
 
 @MainActor
-private func weekdayRow() -> Widget {
-    let labels = WeekdayLabels.short(startingOn: OverviewPreferences.firstWeekday).map { label in
+private func weekdayRow(startingOn firstWeekday: Int) -> Widget {
+    let labels = WeekdayLabels.short(startingOn: firstWeekday).map { label in
         Label(label).css("text-10-5-medium", "muted").align(horizontal: .center).hexpand()
     }
     return Box(.horizontal, spacing: 0, children: labels)

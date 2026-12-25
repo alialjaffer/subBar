@@ -3,10 +3,14 @@ import GtkKit
 
 @MainActor
 final class EditorForm: Box {
-    init(model: EditorModel, bundledHelper: URL, submit: @escaping @MainActor () -> Void) {
+    init(model: EditorModel, bundledHelper: URL, onDetect: (@MainActor () -> Void)?, submit: @escaping @MainActor () -> Void) {
         super.init(.vertical, spacing: 16)
         margin(top: 18, leading: 0, bottom: 14, trailing: 0)
         append(editorInset(editorKindRow(model: model)))
+        if model.isNew, let onDetect {
+            let detect = Button("Detect AI tools", onClick: onDetect).buttonRole(.secondary).sizeRequest(height: 34)
+            append(editorVisibility(editorInset(detect)) { model.shape.kind == .usage })
+        }
         append(editorVisibility(editorInset(editorUsageChoices(model: model))) { model.shape.kind == .usage })
         append(editorVisibility(editorInset(editorNameRow(model: model, submit: submit))) {
             model.shape.kind == .subscription || model.shape.usage != nil

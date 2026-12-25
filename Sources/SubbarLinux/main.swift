@@ -48,10 +48,16 @@ let screens = Screens(
                 route.setHasUnsavedSubscription(false)
                 route.show(.overview)
             },
+            onDetect: { route.show(.detecting(day)) },
             onClose: {
                 route.setHasUnsavedSubscription(false)
                 route.show(.overview)
             })
+    },
+    detecting: { route, day in
+        DetectedAccountsScreen(
+            context: route.context, search: AccountSearch(secrets: KeyringStore()), bundledHelper: helper,
+            today: route.today, onAdded: { route.show(.overview) }, onClose: { route.show(.adding(day)) })
     },
     all: { route in
         Live {
@@ -89,13 +95,7 @@ let screens = Screens(
             onClose: route.closeSidePanel,
             onQuit: route.quit)
     },
-    themes: { route in
-        ThemeSidebar(
-            model: route.context.themes,
-            prefersDark: { Styles.prefersDark },
-            defaults: .standard,
-            onClose: route.closeSidePanel)
-    }
+    themes: { route in themePanel(context: route.context, onClose: route.closeSidePanel) }
 )
 let shell = Shell(application: application, folder: folder, screens: screens)
 application.onActivate { shell.activate(startsInBackground: background) }

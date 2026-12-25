@@ -20,6 +20,15 @@ public struct MoneyFormat: Sendable {
         return narrow(amount, currency)
     }
 
+    public func short(_ amount: Decimal, in currency: String) -> String {
+        let units: [(Decimal, String)] = [(1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K")]
+        guard abs(amount) >= 100_000, let (size, letter) = units.first(where: { abs(amount) >= $0.0 }) else {
+            return string(amount, in: currency)
+        }
+        let text = (amount / size).formatted(.number.precision(.fractionLength(0...1)).rounded(rule: .down).locale(locale))
+        return symbol(for: currency) + text + letter
+    }
+
     public func symbol(for currency: String) -> String {
         narrow(0, currency).trimmingCharacters(
             in: .decimalDigits.union(.whitespaces).union(.controlCharacters).union(CharacterSet(charactersIn: ".,٫٬")))

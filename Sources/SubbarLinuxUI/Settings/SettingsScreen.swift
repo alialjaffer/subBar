@@ -13,14 +13,13 @@ public final class SettingsScreen: Box {
         context: AppContext,
         transfer: SubscriptionTransfer,
         version: String,
-        defaults: UserDefaults = .standard,
         launchAtLogin: LaunchAtLogin = LaunchAtLogin(),
         onClose: @escaping @MainActor () -> Void,
         onQuit: @escaping @MainActor () -> Void
     ) {
         let state = SettingsState()
         state.launchesAtLogin = launchAtLogin.isEnabled
-        let preferences = SettingsPreferences(defaults: defaults)
+        let preferences = context.preferences
         let updates = context.updates
 
         let header = Box(.horizontal, spacing: 8, children: [

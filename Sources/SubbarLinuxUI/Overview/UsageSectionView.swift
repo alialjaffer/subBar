@@ -105,7 +105,8 @@ final class UsageSectionView: Box {
                 onEdit: { [weak self] plan in self?.onEdit(plan) }
             )
             currentStrip = strip
-            body = strip
+            body = LimitStripMetrics.rowCount(for: subscriptions.count) > LimitStripMetrics.mostRows
+                ? ScrollArea(strip).sizeRequest(height: LimitStripMetrics.height(for: subscriptions.count)) : strip
         }
 
         return Box(.vertical, children: [header, body])

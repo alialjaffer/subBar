@@ -79,8 +79,8 @@ final class StyleTests: XCTestCase {
 
     func testStylesheetHasCompleteClassesAndFonts() throws {
         let theme = try Theme(
-            data: Data(contentsOf: root.appending(path: "Resources/Themes/subbar.json")),
-            origin: .stock, fileName: "subbar")
+            data: Data(contentsOf: root.appending(path: "Resources/Themes/pastel.json")),
+            origin: .stock, fileName: "pastel")
         let css = ThemeStylesheet.css(
             for: theme, appearance: .light, picturePath: "/tmp/Subbar Picture.png")
         let classes = [
@@ -155,10 +155,11 @@ final class StyleTests: XCTestCase {
         }
         let tray = try String(contentsOf: actions.appending(path: "subbar-tray-symbolic.svg"), encoding: .utf8)
         XCTAssertTrue(tray.contains("<svg"))
+        XCTAssertFalse(tray.contains("stroke"), "GNOME recolors only fills in tray icons")
         let app = root.appending(path: "Resources/linux/icons/hicolor/scalable/apps/com.subbar.app.svg")
         let appText = try String(contentsOf: app, encoding: .utf8)
         XCTAssertTrue(appText.contains("width=\"1024\""))
-        XCTAssertTrue(appText.contains("#F4ACB7"))
+        XCTAssertTrue(appText.contains("#B11623"))
     }
 
     func testGtkParsesEveryStockThemeInBothAppearances() throws {

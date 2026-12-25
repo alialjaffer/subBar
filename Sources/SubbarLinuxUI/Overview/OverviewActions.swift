@@ -1,3 +1,5 @@
+import Foundation
+import GtkKit
 import SubbarCore
 import SubbarState
 
@@ -23,6 +25,15 @@ final class OverviewActions {
 
     var store: SubscriptionStore { context.store }
 
+    weak var root: Widget?
+    weak var calendar: Widget?
+    private var place: DayCardPlace?
+
+    var openCard: DayCardPlace? {
+        guard let day = model.selectedDay, let place, place.day == day else { return nil }
+        return place
+    }
+
     private var stripScrolledMonth: CalendarMonth?
 
     func claimStripScroll() -> Bool {
@@ -44,7 +55,14 @@ final class OverviewActions {
         navigate(.adding(day))
     }
 
-    func select(_ day: CalendarDay) {
+    func open(_ day: CalendarDay, charges: [Charge], from cell: Widget?) {
+        guard let root, let bounds = cell?.frame(in: root), let calendar = calendar?.frame(in: root),
+              let height = root.frame(in: root)?.height
+        else { return }
+        place = DayCardPlace(
+            day: day, charges: charges,
+            layout: DayCardLayout(
+                day: CGPoint(x: bounds.midX, y: bounds.midY), calendar: calendar, height: height, count: charges.count))
         model.toggleSelection(of: day)
     }
 

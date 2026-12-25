@@ -65,7 +65,7 @@ private func buildScreens() {
     let theme = model.selected!
 
     let sidebar = time(5) {
-        _ = ThemeSidebar(model: model, prefersDark: { false }, defaults: defaults, onClose: {})
+        _ = ThemeSidebar(model: model, prefersDark: { false }, preferences: SettingsPreferences(defaults: defaults), onClose: {})
     }
     model.startEditing(theme, in: .light)
     let editor = time(5) {

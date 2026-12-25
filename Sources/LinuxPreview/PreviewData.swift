@@ -35,7 +35,7 @@ func makePreviewContext(library: ThemeLibrary, defaults: UserDefaults, prefersDa
         usage: UsageMonitor { _ in PreviewUsage() },
         currency: CurrencyModel(cache: ExchangeRateCache(), defaults: defaults, detected: "USD"),
         themes: ThemeModel(library: library, defaults: defaults),
-        updates: UpdateModel(checkout: nil))
+        updates: UpdateModel(checkout: nil), preferences: SettingsPreferences(defaults: defaults))
     context.prefersDark = prefersDark
     return context
 }

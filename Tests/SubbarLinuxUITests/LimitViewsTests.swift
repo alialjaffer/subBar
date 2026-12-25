@@ -184,17 +184,6 @@ final class LimitViewsTests: XCTestCase {
         XCTAssertEqual(LimitDialMetrics.iconSize(for: 53), 36)
         XCTAssertEqual(LimitDialMetrics.iconSize(for: 106), 72)
 
-        XCTAssertEqual(LimitDialMetrics.tickLitCount(timeLeft: 0), 0)
-        XCTAssertEqual(LimitDialMetrics.tickLitCount(timeLeft: 0.5), 15)
-        XCTAssertEqual(LimitDialMetrics.tickLitCount(timeLeft: 0.01), 1)
-        XCTAssertEqual(LimitDialMetrics.tickLitCount(timeLeft: 1), 30)
-        XCTAssertEqual(LimitDialMetrics.tickLitCount(timeLeft: 1.5), 30)
-        XCTAssertEqual(LimitDialMetrics.tickLitCount(timeLeft: -0.2), 0)
-
-        XCTAssertFalse(LimitDialMetrics.tickIsLit(index: 0, litCount: 15))
-        XCTAssertFalse(LimitDialMetrics.tickIsLit(index: 14, litCount: 15))
-        XCTAssertTrue(LimitDialMetrics.tickIsLit(index: 15, litCount: 15))
-        XCTAssertTrue(LimitDialMetrics.tickIsLit(index: 29, litCount: 15))
         XCTAssertEqual(LimitDialMetrics.tickAngle(index: 15), .pi, accuracy: 0.0001)
 
         let rect = LimitDialMetrics.tickRect(for: 53)
@@ -202,6 +191,11 @@ final class LimitViewsTests: XCTestCase {
         XCTAssertEqual(rect.height, 5, accuracy: 0.0001)
         XCTAssertEqual(rect.top, -26.5, accuracy: 0.0001)
         XCTAssertEqual(rect.radius, 0.9, accuracy: 0.0001)
+
+        let edge = LimitDialMetrics.tickRect(for: 53, edge: 1)
+        XCTAssertEqual(edge.height, 8.5, accuracy: 0.0001)
+        XCTAssertEqual(edge.top, -29, accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(LimitDialMetrics.margin(for: 53), rect.top - edge.top)
 
         let ring = LimitDialMetrics.fallbackRing(for: 53)
         XCTAssertEqual(ring.lineWidth, 1.8, accuracy: 0.0001)

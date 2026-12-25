@@ -20,6 +20,10 @@ public struct AppFolder: Sendable {
         url.appending(path: "Resources/linux/icons")
     }
 
+    public var trayIcons: URL {
+        icons.appending(path: "hicolor/scalable/actions")
+    }
+
     public var helper: URL {
         ClaudeHelperLocation(appFolder: url).url
     }

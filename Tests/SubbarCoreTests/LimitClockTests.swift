@@ -9,6 +9,22 @@ import Testing
         UsageMeter(window: window, percent: used, resetsAt: hoursLeft.map { now + $0 * 3600 })
     }
 
+    @Test(arguments: [(0.0, 0), (0.01, 1), (0.5, 15), (1, 30), (1.5, 30), (-0.2, 0)])
+    func theRingShowsTheTimeLeft(timeLeft: Double, lit: Int) {
+        let ring = LimitRing(timeLeft: timeLeft)
+        #expect(ring.lit == lit)
+        #expect((0..<LimitRing.notches).count { ring.isLit($0) } == lit)
+    }
+
+    @Test func theEdgeFadesBackFromTheLastLitNotch() {
+        let ring = LimitRing(timeLeft: 0.5)
+        #expect(ring.edge(at: 14) == 0)
+        #expect(ring.edge(at: 15) == 1)
+        #expect(ring.edge(at: 18) == 0.5)
+        #expect(ring.edge(at: 21) == 0)
+        #expect((0..<LimitRing.notches).allSatisfy { LimitRing(timeLeft: 0).edge(at: $0) == 0 })
+    }
+
     @Test func theClockFollowsTheChosenLimit() {
         let report = UsageReport(meters: [meter(.weekly, hoursLeft: 42), meter(.fiveHour, hoursLeft: 4)])
         #expect(report.timeLeft(on: .fiveHour, at: now) == 0.8)

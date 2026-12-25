@@ -10,6 +10,7 @@ struct EditorView: View {
     let onChange: (Bool) -> Void
     let onSave: (Subscription, String?) -> Void
     let onDelete: (Subscription.ID) -> Void
+    let onDetect: () -> Void
     let onClose: () -> Void
 
     @State private var draft: SubscriptionDraft
@@ -29,12 +30,14 @@ struct EditorView: View {
         onChange: @escaping (Bool) -> Void = { _ in },
         onSave: @escaping (Subscription, String?) -> Void,
         onDelete: @escaping (Subscription.ID) -> Void,
+        onDetect: @escaping () -> Void = {},
         onClose: @escaping () -> Void
     ) {
         self.subscription = subscription
         self.onChange = onChange
         self.onSave = onSave
         self.onDelete = onDelete
+        self.onDetect = onDetect
         self.onClose = onClose
         _draft = State(initialValue: SubscriptionDraft(subscription, day: day, mainCurrency: mainCurrency))
     }
@@ -58,6 +61,10 @@ struct EditorView: View {
                         AppStrip(listings: suggestions, selection: draft.appID, onSelect: pick)
                             .padding(.horizontal, -Metrics.margin)
                     case .usage:
+                        if subscription == nil {
+                            Button(action: onDetect) { Text("Detect AI tools").frame(maxWidth: .infinity) }
+                                .buttonStyle(SecondaryButtonStyle(height: 34))
+                        }
                         ServicePicker(draft: $draft)
                         if draft.usage != nil { nameRow }
                         UsageFields(draft: $draft, savedProvider: subscription?.usage)

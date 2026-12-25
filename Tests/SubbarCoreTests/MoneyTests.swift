@@ -30,6 +30,14 @@ private struct FakeRates: ExchangeRateSource {
             firstCharge: CalendarDay(year: 2027, month: 1, day: 1))
     }
 
+    @Test func longAmountsHaveAShortForm() {
+        let format = MoneyFormat(main: "USD", locale: english)
+        #expect(format.short(Decimal(string: "1234567.89")!, in: "USD") == "$1.2M")
+        #expect(format.short(Decimal(string: "99999.5")!, in: "USD") == format.string(Decimal(string: "99999.5")!, in: "USD"))
+        #expect(format.short(-250_000, in: "USD") == "$-250K")
+        #expect(format.short(3_000_000_000, in: "USD") == "$3B")
+    }
+
     @Test func totalsUseTheMainCurrencyAndCountMissingRates() {
         let rates = ExchangeRates(fetchedAt: .now, perDollar: ["SAR": Decimal(string: "3.75")!, "EUR": Decimal(string: "0.5")!])
         let charges = [item(10, "USD"), item(2, "EUR"), item(5, "SAR"), item(1, "XYZ")]

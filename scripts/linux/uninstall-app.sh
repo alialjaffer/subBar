@@ -22,3 +22,6 @@ for name in subbar subbar-statusline; do
 done
 
 rm -f "$desktop_file" "$autostart_file" "$icons_dir/scalable/apps/com.subbar.app.svg"
+if [[ -d "$icons_dir" ]]; then
+    touch "$icons_dir"
+fi

@@ -54,6 +54,13 @@ public final class SubscriptionStore {
         }
     }
 
+    package func save(_ changed: [Subscription]) {
+        let ids = Set(changed.map(\.id))
+        let known = Set(subscriptions.map(\.id))
+        let byID = Dictionary(changed.map { ($0.id, $0) }) { $1 }
+        commit(subscriptions.map { ids.contains($0.id) ? byID[$0.id]! : $0 } + changed.filter { !known.contains($0.id) })
+    }
+
     package func togglePaid(_ charge: Charge, today: CalendarDay) {
         guard var subscription = subscriptions.first(where: { $0.id == charge.subscription.id }) else { return }
         subscription.setPaid(!charge.isPaid(today: today), on: charge.day, today: today)

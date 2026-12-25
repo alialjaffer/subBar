@@ -67,6 +67,7 @@ app_icon="$icons_dir/scalable/apps/com.subbar.app.svg"
 mkdir -p "$(dirname "$app_icon")"
 cp "$root/Resources/linux/icons/hicolor/scalable/apps/com.subbar.app.svg" "$app_icon.tmp.$$"
 mv -f "$app_icon.tmp.$$" "$app_icon"
+touch "$icons_dir"
 
 desktop_quote() {
     local value="$1"

@@ -15,8 +15,13 @@ public struct AppStoreClient: AppCatalog {
     private let http: HTTPClient
     private let country: String
 
-    public init(country: String = Locale.current.region?.identifier ?? "US") {
-        self.init(http: .shared, country: country)
+    public init(country: String? = Locale.current.region?.identifier) {
+        self.init(http: .shared, country: Self.storefront(for: country))
+    }
+
+    static func storefront(for region: String?) -> String {
+        guard let region, region.count == 2 else { return "US" }
+        return region
     }
 
     init(http: HTTPClient, country: String) {

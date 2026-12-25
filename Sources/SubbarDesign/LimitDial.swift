@@ -28,13 +28,28 @@ package struct LimitDial<Icon: View>: View {
         let iconSize = 36 * scale
         icon(iconSize)
             .overlay { if let wait { cover(wait) } }
-            .modifier(BadgeOverlay(text: plan.badge, iconSize: iconSize))
+            .overlay(alignment: .bottom) { label }
             .frame(width: size, height: size)
             .background { ring(isBlocked: wait != nil).rotationEffect(.degrees(360 * turns)) }
     }
 
     private var scale: CGFloat { size / 53 }
-    private var tickCount: Int { 30 }
+
+    @ViewBuilder
+    private var label: some View {
+        if let badge = plan.badge, !badge.isEmpty {
+            Text(badge)
+                .themedText(size: 8 * scale, weight: .bold)
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(palette.highlightText)
+                .padding(.horizontal, 3.5 * scale)
+                .frame(minHeight: 11.5 * scale)
+                .background(palette.highlight, in: palette.shape(100))
+                .overlay(palette.shape(100).strokeBorder(palette.background, lineWidth: 1))
+                .offset(y: 1.5 * scale)
+        }
+    }
 
     private func cover(_ wait: String) -> some View {
         Circle()
@@ -52,14 +67,18 @@ package struct LimitDial<Icon: View>: View {
     @ViewBuilder
     private func ring(isBlocked: Bool) -> some View {
         if let timeLeft = report?.timeLeft(on: plan.clock, at: now) {
-            let lit = Int((timeLeft * Double(tickCount)).rounded(.up))
+            let ring = LimitRing(timeLeft: timeLeft)
             let tint = isBlocked ? palette.critical : palette.accent
-            ForEach(0..<tickCount, id: \.self) { tick in
+            ForEach(0..<LimitRing.notches, id: \.self) { notch in
+                let edge = isBlocked ? 0 : ring.edge(at: notch)
+                let outward = LimitRing.outwardGrowth * edge
+                let inward = LimitRing.inwardGrowth * edge
                 Capsule()
-                    .fill(tickCount - tick <= lit ? tint : palette.softTrack)
-                    .frame(width: 1.8 * scale, height: 5 * scale)
-                    .offset(y: 2.5 * scale - size / 2)
-                    .rotationEffect(.degrees(Double(tick) * 360 / Double(tickCount)))
+                    .fill(ring.isLit(notch) ? tint : palette.softTrack)
+                    .overlay { Capsule().fill(palette.highlight).opacity(edge) }
+                    .frame(width: 1.8 * scale, height: (5 + outward + inward) * scale)
+                    .offset(y: (5 + inward - outward) / 2 * scale - size / 2)
+                    .rotationEffect(.degrees(Double(notch) * 360 / Double(LimitRing.notches)))
             }
         } else {
             let isLow = report.map(plan.hasLowBalance) ?? false
@@ -87,7 +106,7 @@ package struct LimitCaption: View {
 
     package var body: some View {
         if let balance = report.balance {
-            Text(format.string(balance.amount, in: balance.currency))
+            Text(format.short(balance.amount, in: balance.currency))
                 .themedFigure(size: 11)
                 .foregroundStyle(tint(for: balance))
         } else if let credits = report.creditsInUse(at: now) {

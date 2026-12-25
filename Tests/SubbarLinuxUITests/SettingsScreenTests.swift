@@ -50,7 +50,6 @@ final class SettingsScreenTests: XCTestCase {
                 context: context,
                 transfer: SubscriptionTransfer(store: context.store, currency: context.currency, finder: AppFinder(catalog: SettingsTestCatalog())),
                 version: "1.0.0",
-                defaults: makeSettingsDefaults("screen-prefs"),
                 launchAtLogin: LaunchAtLogin(autostartFolder: folder, executable: folder.appending(path: "subbar")),
                 onClose: {},
                 onQuit: {})

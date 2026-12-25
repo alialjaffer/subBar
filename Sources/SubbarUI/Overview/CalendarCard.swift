@@ -35,7 +35,9 @@ struct CalendarCard: View {
         .padding(.top, hasRings ? 20 : 12)
         .padding(.bottom, 12)
         .clipped()
+        .opacity(model.selectedDay == nil ? 1 : 0.4)
         .background { CardBackground() }
+        .transformAnchorPreference(key: DayCardAnchorKey.self, value: .bounds) { $0.calendar = $1 }
         .overlay(alignment: .top) {
             if hasRings { BindingRings().offset(y: -BindingRings.overhang) }
         }

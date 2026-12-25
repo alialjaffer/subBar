@@ -123,6 +123,18 @@ final class DrawingTests: XCTestCase {
         }
     }
 
+    func testZoomingNeverChangesTheLayout() {
+        MainActor.assumeIsolated {
+            gtk_init()
+            let zoomed = RotatedScaled(Box().sizeRequest(width: 40, height: 30))
+            zoomed.setTransform(angleDegrees: 20, scale: 2)
+            var size = GtkRequisition()
+            gtk_widget_get_preferred_size(zoomed.pointer, nil, &size)
+            XCTAssertEqual(size.width, 40)
+            XCTAssertEqual(size.height, 30)
+        }
+    }
+
     func testRotatedScaledChildRenders() {
         MainActor.assumeIsolated {
             XCTAssertTrue(requireGtk())

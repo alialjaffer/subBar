@@ -60,7 +60,7 @@ package final class Shell {
         self.panel = panel
         theme = ThemeApplier(context: context, window: panel.window)
         tray = TrayController(
-            iconFolder: folder.icons,
+            iconFolder: folder.trayIcons,
             open: { [weak self] in self?.panel?.toggle() },
             addSubscription: { [weak self] in self?.panel?.addSubscription() },
             quit: { [weak self] in self?.application.quit() })

@@ -27,6 +27,85 @@ private final class RecordingNotifier: Notifier {
 }
 
 final class ShellWiringTests: XCTestCase {
+    func testAChangeNeverRebuildsAnOpenScreen() throws {
+        try MainActor.assumeIsolated {
+            startGtk()
+            let context = try ListsFixture.context()
+            var builds = 0
+            let panel = PanelWindow(
+                context: context,
+                screens: Screens(overview: { route in
+                    builds += 1
+                    return Label("\(route.context.store.subscriptions.count)")
+                }),
+                trayShown: { true }, quit: {})
+            runMainLoop(milliseconds: 50)
+            context.store.addExamples(in: CalendarMonth(year: 2026, month: 1))
+            runMainLoop(milliseconds: 100)
+            XCTAssertEqual(builds, 1)
+            panel.window.destroy()
+        }
+    }
+
+    func testCustomizeOpensTheEditorAndEditsKeepItOpen() throws {
+        try MainActor.assumeIsolated {
+            startGtk()
+            let context = try ListsFixture.context()
+            var shown: [Widget] = []
+            let panel = PanelWindow(
+                context: context,
+                screens: Screens(themes: { route in
+                    let side = themePanel(context: route.context, onClose: route.closeSidePanel)
+                    shown.append(side)
+                    return side
+                }),
+                trayShown: { true }, quit: {})
+            panel.toggleSidePanel(.themes)
+            runMainLoop(milliseconds: 50)
+            XCTAssertTrue(shown.last is ThemeSidebar)
+            context.themes.startEditing(try XCTUnwrap(context.themes.selected), in: .light)
+            runMainLoop(milliseconds: 50)
+            XCTAssertTrue(shown.last is ThemeEditor)
+            context.themes.draft?.content.style.radius = 3
+            runMainLoop(milliseconds: 50)
+            XCTAssertEqual(shown.count, 2)
+            panel.window.destroy()
+        }
+    }
+
+    func testAPreferenceUpdatesWhatIsOnTheScreen() {
+        MainActor.assumeIsolated {
+            startGtk()
+            let preferences = SettingsPreferences(defaults: makeSettingsDefaults("live"))
+            var seen: [Bool] = []
+            let live = Live {
+                seen.append(preferences.showsUpcoming)
+                return Box()
+            }
+            preferences.showsUpcoming.toggle()
+            runMainLoop(milliseconds: 50)
+            XCTAssertEqual(seen, [false, true])
+            _ = live
+        }
+    }
+
+    func testNothingCoversThePanel() throws {
+        try MainActor.assumeIsolated {
+            startGtk()
+            let context = try ListsFixture.context()
+            let target = Button("Target").expand()
+            let panel = PanelWindow(
+                context: context, screens: Screens(overview: { _ in target.sizeRequest(height: 300) }),
+                trayShown: { true }, quit: {})
+            panel.present()
+            runMainLoop(milliseconds: 300)
+            let hit = gtk_widget_pick(panel.window.pointer, 180, 150, GTK_PICK_DEFAULT)
+            XCTAssertNotNil(hit)
+            XCTAssertTrue(hit == target.pointer || gtk_widget_is_ancestor(hit, target.pointer) != 0)
+            panel.window.destroy()
+        }
+    }
+
     func testThemeApplierCleansBackdropTempFiles() throws {
         try MainActor.assumeIsolated {
             let harness = try ThemeTestHarness()

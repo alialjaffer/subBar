@@ -22,8 +22,14 @@ import Testing
         await #expect(throws: ToolError.timedOut("tool")) { try await tool.run([], timeLimit: 4) }
         #expect(Date.now.timeIntervalSince(start) < 15)
         let pid = try #require(Int32(String(contentsOf: folder.appending(path: "pid"), encoding: .utf8).trimmingCharacters(in: .newlines)))
-        for _ in 0..<50 where kill(pid, 0) == 0 { try await Task.sleep(for: .milliseconds(50)) }
-        #expect(kill(pid, 0) != 0)
+        for _ in 0..<50 where Self.isRunning(pid) { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(!Self.isRunning(pid))
+    }
+
+    private static func isRunning(_ pid: Int32) -> Bool {
+        guard kill(pid, 0) == 0 else { return false }
+        guard let status = try? String(contentsOfFile: "/proc/\(pid)/status", encoding: .utf8) else { return true }
+        return !status.contains("State:\tZ")
     }
 
     @Test func aToolCanCleanUpWhenItIsStopped() async throws {

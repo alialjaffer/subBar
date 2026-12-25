@@ -17,12 +17,12 @@ public func subscriptionRow(
             subscription, original: original, converted: converted, yearAhead: yearAhead, context: context)
         let prices = Box(.vertical, spacing: 1, children: [
             Label(amount).css("figure-13").xalign(1),
-            caption.map { Label($0).css("figure-10-5-regular", "secondary").xalign(1) } ?? Label(""),
-        ]).align(horizontal: .end)
+            caption.map { Label($0).css("figure-10-5-regular", "secondary").xalign(1) },
+        ].compactMap { $0 }).align(horizontal: .end, vertical: .center)
         let names = Box(.vertical, spacing: 1, children: [
             Label(subscription.name).css("text-13-semibold").ellipsize(.end).xalign(0),
             Label(detail).css("text-11", "secondary").ellipsize(.end).xalign(0),
-        ]).hexpand()
+        ]).align(vertical: .center).hexpand()
         let pencil = Icon(IconName.pencil.resourceName, pixelSize: 11).css("secondary").visible(false)
         let row = Box(.horizontal, spacing: 10, children: [
             subscriptionIcon(subscription, size: 30, context: context),
@@ -43,7 +43,7 @@ private func statusMark(isPaid: Bool?, pencil: Icon) -> Widget {
     guard let isPaid else { return pencil }
     return Icon(
         (isPaid ? IconName.checkmarkCircleFill : IconName.circle).resourceName, pixelSize: 14
-    ).css(isPaid ? "good-text" : "muted")
+    ).css(isPaid ? "good-text" : "muted").align(vertical: .center)
 }
 
 @MainActor
