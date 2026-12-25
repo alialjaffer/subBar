@@ -79,5 +79,4 @@ Run `make test`. If the user has an account, run `make install` and compare the 
 ## 5. Finish
 
 - Add a row to the **AI limits** table in `README.md`. Update the **Privacy** table if subBar contacts a new service.
-- Do not add code comments.
 - Commit with a one-line message and no AI attribution.

@@ -65,7 +65,6 @@ Run `make uninstall`. If the user connected Claude Code, tell them to remove the
 - On Linux, do not mark `XCTestCase` classes with `@MainActor` (it aborts XCTest on Fedora); use a plain class and wrap test bodies in `MainActor.assumeIsolated`.
 - Linux inherits a blocked signal mask into child processes; use `ProcessSignals` / `withDefaultSignalMask` when spawning helpers in tests.
 - Run headless Linux GTK tests with `xvfb-run -a dbus-run-session env GTK_A11Y=none swift test` (use `GTK_A11Y=test` for accessibility property tests).
-- Do not add code comments.
 - Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarState` go in `SubbarStateTests`.
 - Widgets run in a sandbox and can only read `~/Library/Application Support/Subbar`. The app writes `widget.json` there.
 - Use the skills in `.claude/skills` to add an AI provider or to work with themes.
