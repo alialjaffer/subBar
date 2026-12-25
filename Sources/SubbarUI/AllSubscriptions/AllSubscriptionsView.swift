@@ -12,7 +12,6 @@ struct AllSubscriptionsView: View {
 
     @Environment(CurrencyModel.self) private var currency
     @Environment(\.palette) private var palette
-    @State private var layout: Layout?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,51 +21,33 @@ struct AllSubscriptionsView: View {
                 IconButton(label: "Add subscription", systemImage: "plus", action: onAdd)
             }
             ScrollView {
-                if let layout {
-                    VStack(alignment: .leading, spacing: 18) {
-                        YearSummary(forecast: layout.forecast)
-                            .padding(.horizontal, Metrics.margin)
-                        LazyVStack(spacing: 0) {
-                            ForEach(layout.plans) { plan in
-                                let detail = PlanOrdering.detail(for: plan.subscription, today: today)
-                                SubscriptionRow(
-                                    subscription: plan.subscription, detail: detail, yearAhead: plan.yearAhead)
-                                    .help("Edit \(plan.subscription.name)")
-                                    .onTapGesture { onEdit(plan.subscription) }
-                                    .accessibilityElement(children: .combine)
-                                    .accessibilityAddTraits(.isButton)
-                                    .accessibilityAction { onEdit(plan.subscription) }
-                            }
+                VStack(alignment: .leading, spacing: 18) {
+                    YearSummary(forecast: YearForecast(subscriptions, from: today, using: currency.converter))
+                        .padding(.horizontal, Metrics.margin)
+                    LazyVStack(spacing: 0) {
+                        ForEach(plans) { plan in
+                            let detail = PlanOrdering.detail(for: plan.subscription, today: today)
+                            SubscriptionRow(
+                                subscription: plan.subscription, detail: detail, yearAhead: plan.yearAhead)
+                                .help("Edit \(plan.subscription.name)")
+                                .onTapGesture { onEdit(plan.subscription) }
+                                .accessibilityElement(children: .combine)
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { onEdit(plan.subscription) }
                         }
-                        .padding(.horizontal, Metrics.margin - 8)
                     }
-                    .padding(.top, 20)
-                    .padding(.bottom, 14)
+                    .padding(.horizontal, Metrics.margin - 8)
                 }
+                .padding(.top, 20)
+                .padding(.bottom, 14)
             }
             .scrollIndicators(.never)
-        }
-        .onChange(
-            of: Inputs(subscriptions: subscriptions, today: today, main: currency.main, rates: currency.rates),
-            initial: true
-        ) {
-            layout = Layout(
-                plans: PlanOrdering.plans(subscriptions, today: today, converter: currency.converter),
-                forecast: YearForecast(subscriptions, from: today, using: currency.converter))
         }
         .onExitCommand(perform: onClose)
     }
 
-    private struct Inputs: Equatable {
-        let subscriptions: [Subscription]
-        let today: CalendarDay
-        let main: String
-        let rates: ExchangeRates?
-    }
-
-    private struct Layout {
-        let plans: [PlanEntry]
-        let forecast: YearForecast
+    private var plans: [PlanEntry] {
+        PlanOrdering.plans(subscriptions, today: today, converter: currency.converter)
     }
 }
 
