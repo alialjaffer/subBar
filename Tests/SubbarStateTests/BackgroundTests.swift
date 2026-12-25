@@ -72,6 +72,7 @@ private struct SlowLimits: UsageSource {
         try JSONEncoder().encode(old).write(to: file)
         let model = CurrencyModel(
             cache: ExchangeRateCache(file: file, source: StalledRates()), defaults: scratchDefaults(), detected: "SAR")
+        model.chosen = "SAR"
         let loop = Task { await model.keepFresh(for: ["USD"]) }
         for _ in 0..<500 where model.rates == nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(model.rates == old)
