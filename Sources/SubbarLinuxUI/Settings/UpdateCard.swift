@@ -26,6 +26,8 @@ private func updateCard(_ card: UpdateModel.Card, onClose: @escaping @MainActor 
     return Box(.vertical, children: [Box(.vertical, spacing: 6, children: lines).margin(12)])
         .css("card")
         .margin(top: 0, leading: 10, bottom: 0, trailing: 10)
+        .align(horizontal: .fill, vertical: .end)
+        .vexpand()
         .tooltip("Click to close")
         .onClick(onClose)
 }

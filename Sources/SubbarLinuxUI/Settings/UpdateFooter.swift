@@ -4,7 +4,7 @@ import SubbarState
 
 @MainActor
 func updateFooter(_ updates: UpdateModel, version: String) -> Widget {
-    let button = Live { updateButton(updates) }
+    let button = Live { updateButton(updates) }.sizeRequest(height: 32)
     let caption = Live { updateCaption(updates, version: version) }.sizeRequest(height: 16)
     let changelog = linkButton("Changelog") { LinkOpener.open(Changelog.page) }
         .align(horizontal: .center)
@@ -23,8 +23,9 @@ private func updateButton(_ updates: UpdateModel) -> Widget {
     return Button(child: content) { Task { await updates.perform(control) } }
         .buttonRole(isOffer ? .primary : .secondary)
         .accessibleLabel(control.title)
+        .cssClass("busy", !control.isEnabled)
         .sensitive(control.isEnabled)
-        .hexpand()
+        .expand()
 }
 
 @MainActor

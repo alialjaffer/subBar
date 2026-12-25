@@ -116,6 +116,7 @@ enum CSSControls {
             ]))
         rules.append(CSSFonts.block(
             "button.button-secondary:disabled, .button-secondary:disabled", ["opacity: 0.4;"]))
+        rules.append(CSSFonts.block("button.button-secondary.busy:disabled", ["opacity: 1;"]))
 
         var danger = secondary
         danger.removeAll { $0.hasPrefix("color:") }

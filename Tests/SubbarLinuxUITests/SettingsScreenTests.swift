@@ -1,10 +1,25 @@
 import Foundation
+import CGtk
 import GtkKit
 import SubbarCore
 import SubbarLinuxServices
 @testable import SubbarLinuxUI
-import SubbarState
+@testable import SubbarState
 import XCTest
+
+private struct FakeUpdateSource: UpdateSource {
+    let found: SourceCheckout.Status
+
+    func status() async throws -> SourceCheckout.Status { found }
+    func install() async throws { throw UpdateError.checkFailed }
+}
+
+@MainActor private func height(of widget: Widget) -> Int32 {
+    runMainLoop(milliseconds: 50)
+    var natural: Int32 = 0
+    gtk_widget_measure(widget.pointer, GTK_ORIENTATION_VERTICAL, 212, nil, &natural, nil, nil)
+    return natural
+}
 
 final class SettingsScreenTests: XCTestCase {
     override func setUp() {
@@ -53,6 +68,29 @@ final class SettingsScreenTests: XCTestCase {
                 launchAtLogin: LaunchAtLogin(autostartFolder: folder, executable: folder.appending(path: "subbar")),
                 onClose: {},
                 onQuit: {})
+        }
+    }
+
+    func testTheUpdateFooterKeepsItsHeight() throws {
+        try MainActor.assumeIsolated {
+            Styles.load(css: SharedStyle.css(for: try ListsFixture.palette(ListsFixture.context())))
+            let offer = SourceCheckout.Status.available(version: "v9.9.9", changes: ["One change.", "Another change."])
+            for found in [SourceCheckout.Status.current, offer] {
+                let updates = UpdateModel(checkout: FakeUpdateSource(found: found))
+                let footer = updateFooter(updates, version: "1.0.0")
+                let card = updateCardSlot(updates)
+                let before = height(of: footer)
+                Task { await updates.check() }
+                runMainLoop(milliseconds: 200)
+                XCTAssertEqual(updates.isAvailable, found == offer)
+                XCTAssertGreaterThan(before, 50)
+                XCTAssertEqual(before, height(of: footer))
+                XCTAssertEqual(gtk_widget_get_visible(card.pointer), 0)
+                guard updates.isAvailable else { continue }
+                updates.toggleNews()
+                XCTAssertEqual(before, height(of: footer))
+                XCTAssertEqual(gtk_widget_get_visible(card.pointer), 1)
+            }
         }
     }
 
