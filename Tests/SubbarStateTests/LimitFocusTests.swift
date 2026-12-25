@@ -17,7 +17,7 @@ import Testing
         try await settle { focus.plan == plan }
         #expect(focus.plan == plan)
         focus.pointerMoved(to: nil)
-        try await Task.sleep(for: pause)
+        try await settle { focus.plan == nil }
         #expect(focus.plan == nil)
     }
 
