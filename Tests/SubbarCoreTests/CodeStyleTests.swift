@@ -13,7 +13,7 @@ import Testing
                 let text = try String(contentsOf: file, encoding: .utf8)
                 for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
                     let code = line.trimmingCharacters(in: .whitespaces)
-                    if code.hasPrefix("//") || code.hasPrefix("/*") || (line.contains("//") && !line.contains("://")) {
+                    if code.hasPrefix("//") || code.hasPrefix("/*") || (line.range(of: "(?<![:/])//", options: .regularExpression) != nil) {
                         offenders.append("\(file.lastPathComponent):\(index + 1)")
                     }
                 }
