@@ -155,4 +155,6 @@ subBar has no account and no analytics.
 
 ## Contributing & License
 
+The calendar design is inspired by a video by [@marten_maxxx](https://x.com/marten_maxxx).
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for builds, tests, and module layout. Code is [MIT No Attribution](LICENSE). App icons belong to their owners, and Fraunces, Karla, and Spline Sans Mono use the SIL Open Font License in `Resources/Fonts`.
