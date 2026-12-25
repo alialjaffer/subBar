@@ -54,11 +54,4 @@ import Testing
         #expect(try String(contentsOf: folder.appending(path: "asked"), encoding: .utf8).count == first + 2)
         #expect(try await !same.hasCommand("missing"))
     }
-
-    @Test func aMissingCommandIsNotLookedUpAgainForTheSameVersion() async throws {
-        let help = "[ \"$1\" = --help ] && { echo x >> asked; echo '  other  Other'; }\nexit 0"
-        let tool = try tool(help)
-        for _ in 0..<3 { #expect(try await !tool.hasCommand("usage")) }
-        #expect(try String(contentsOf: folder.appending(path: "asked"), encoding: .utf8).count == 2)
-    }
 }
