@@ -8,6 +8,6 @@ for system in "${@:-ubuntu:noble}"; do
     version="${system##*:}"
     image="subbar-test-$name:$version"
     "$engine" build --quiet --build-arg "VERSION=$version" --tag "$image" - < "scripts/linux/$name.Dockerfile"
-    "$engine" run --rm --env SCRATCH=/build --cap-add IPC_LOCK --volume "$PWD:/source:ro" --volume "subbar-build-$name-$version:/build" \
+    "$engine" run --rm --env SCRATCH=/build --cap-add IPC_LOCK --security-opt label=disable --volume "$PWD:/source:ro" --volume "subbar-build-$name-$version:/build" \
         "$image" /source/scripts/linux/run-tests.sh
 done
