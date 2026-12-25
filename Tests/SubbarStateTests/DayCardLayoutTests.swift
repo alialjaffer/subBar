@@ -28,7 +28,7 @@ import CoreGraphics
 
     @Test func longDaysShowHalfARow() {
         let layout = DayCardLayout(day: Self.day(row: 4, column: 0), calendar: Self.calendar, height: 690, count: 8)
-        #expect(layout.rowsHeight == 180)
+        #expect(layout.rowsHeight == 4.5 * DayCardLayout.rowHeight)
         #expect(layout.scrolls(count: 8))
     }
 

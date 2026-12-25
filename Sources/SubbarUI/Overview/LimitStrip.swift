@@ -7,6 +7,7 @@ import SwiftUI
 struct LimitStrip: View {
     private static let rowHeight: CGFloat = 78
     private static let mostPerRow = 5
+    private static let mostRows = 2
 
     let subscriptions: [Subscription]
     let focus: LimitFocus
@@ -14,14 +15,20 @@ struct LimitStrip: View {
 
     var body: some View {
         TimelineView(.everyMinute) { timeline in
-            VStack(spacing: 0) {
-                ForEach(Self.rows(of: subscriptions), id: \.first?.id) { plans in
-                    LimitRow(
-                        plans: plans, openPlan: subscriptions.count == 1 ? subscriptions[0].id : focus.plan,
-                        latestPlan: focus.latest, now: timeline.date, onPointer: focus.pointerMoved, onEdit: onEdit)
-                        .frame(height: Self.rowHeight, alignment: .bottom)
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(Self.rows(of: subscriptions), id: \.first?.id) { plans in
+                        LimitRow(
+                            plans: plans, openPlan: subscriptions.count == 1 ? subscriptions[0].id : focus.plan,
+                            latestPlan: focus.latest, now: timeline.date, onPointer: focus.pointerMoved, onEdit: onEdit)
+                            .frame(height: Self.rowHeight, alignment: .bottom)
+                    }
                 }
             }
+            .scrollIndicators(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDisabled(Self.rowCount(for: subscriptions.count) <= Self.mostRows)
+            .frame(height: Self.height(for: subscriptions.count))
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
             focus.pointerMoved(to: nil)
@@ -29,7 +36,8 @@ struct LimitStrip: View {
     }
 
     static func height(for count: Int) -> CGFloat {
-        CGFloat(rowCount(for: count)) * rowHeight
+        let rows = rowCount(for: count)
+        return rows > mostRows ? (CGFloat(mostRows) + 0.4) * rowHeight : CGFloat(rows) * rowHeight
     }
 
     static func rows<Item>(of items: [Item]) -> [[Item]] {

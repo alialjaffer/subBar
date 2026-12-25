@@ -159,7 +159,7 @@ final class StyleTests: XCTestCase {
         let app = root.appending(path: "Resources/linux/icons/hicolor/scalable/apps/com.subbar.app.svg")
         let appText = try String(contentsOf: app, encoding: .utf8)
         XCTAssertTrue(appText.contains("width=\"1024\""))
-        XCTAssertTrue(appText.contains("#F4ACB7"))
+        XCTAssertTrue(appText.contains("#B11623"))
     }
 
     func testGtkParsesEveryStockThemeInBothAppearances() throws {

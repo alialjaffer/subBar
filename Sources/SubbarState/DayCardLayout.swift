@@ -10,7 +10,7 @@ package struct DayCardLayout: Equatable {
         case curve(CGPoint, CGPoint, CGPoint)
     }
 
-    package static let rowHeight: CGFloat = 40
+    package static let rowHeight: CGFloat = 42
     package static let headerHeight: CGFloat = 42
     package static let dayRadius: CGFloat = 19
     private static let padding: CGFloat = 8

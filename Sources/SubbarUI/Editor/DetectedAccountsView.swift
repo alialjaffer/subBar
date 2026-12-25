@@ -10,19 +10,16 @@ struct DetectedAccountsView: View {
     let onClose: () -> Void
 
     @State private var accounts: DetectedAccounts
+    @Environment(IconLibrary.self) private var icons
     @Environment(\.palette) private var palette
 
     init(
-        store: SubscriptionStore, currency: String, today: CalendarDay,
-        onAdded: @escaping () -> Void, onClose: @escaping () -> Void
+        accounts: DetectedAccounts, today: CalendarDay, onAdded: @escaping () -> Void, onClose: @escaping () -> Void
     ) {
         self.today = today
         self.onAdded = onAdded
         self.onClose = onClose
-        _accounts = State(
-            initialValue: DetectedAccounts(
-                store: store, currency: currency, search: AccountSearch(secrets: KeychainStore()),
-                connect: { try ClaudeCodeInstall(location: $0).connect(bundledHelper: ClaudeHelper.bundled) }))
+        _accounts = State(initialValue: accounts)
     }
 
     var body: some View {
@@ -38,7 +35,10 @@ struct DetectedAccountsView: View {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity, minHeight: 320)
             }
         }
-        .task { await accounts.start() }
+        .task {
+            await accounts.start()
+            _ = await icons.load(Set(accounts.rows?.compactMap { $0.found.provider.profile.appID } ?? []))
+        }
     }
 
     private func list(_ rows: [DetectedAccounts.Row]) -> some View {

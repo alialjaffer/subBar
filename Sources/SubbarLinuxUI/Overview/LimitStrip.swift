@@ -8,6 +8,7 @@ enum LimitStripMetrics {
     static let rowHeight = 78
     static let cardHeight = 70
     static let mostPerRow = 5
+    static let mostRows = 2
     static let dialSize = LimitDialMetrics.defaultSize
     static let width = PanelMetrics.width - 2 * 22
 
@@ -17,7 +18,8 @@ enum LimitStripMetrics {
     }
 
     static func height(for count: Int) -> Int {
-        rowCount(for: count) * rowHeight
+        let rows = rowCount(for: count)
+        return rows > mostRows ? mostRows * rowHeight + rowHeight * 2 / 5 : rows * rowHeight
     }
 
     static func rows<Item>(of items: [Item]) -> [[Item]] {

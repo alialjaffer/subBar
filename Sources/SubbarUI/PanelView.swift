@@ -126,7 +126,7 @@ public struct PanelView: View {
             editor(for: nil, on: day)
         case .detecting(let day):
             DetectedAccountsView(
-                store: store, currency: currency.main, today: panel.overview.today,
+                accounts: detectedAccounts, today: panel.overview.today,
                 onAdded: { panel.screen = .overview }, onClose: { panel.screen = .adding(day) })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         case .editor(let subscription):
@@ -147,6 +147,12 @@ public struct PanelView: View {
                 onClose: { panel.screen = .overview })
                 .transition(.move(edge: .trailing).combined(with: .opacity))
         }
+    }
+
+    private var detectedAccounts: DetectedAccounts {
+        DetectedAccounts(
+            store: store, currency: currency.main, search: AccountSearch(secrets: KeychainStore()),
+            connect: { try ClaudeCodeInstall(location: $0).connect(bundledHelper: ClaudeHelper.bundled) })
     }
 
     private func editor(for subscription: Subscription?, on day: CalendarDay) -> some View {
