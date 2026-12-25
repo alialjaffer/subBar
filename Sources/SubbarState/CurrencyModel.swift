@@ -38,6 +38,7 @@ public final class CurrencyModel {
             if home != detected { detected = home }
             var pause = Self.checkInterval
             if currencies.contains(where: { $0 != main }) {
+                if rates == nil { rates = await cache.saved() }
                 rates = await cache.rates()
                 failures = rates?.isFresh(at: .now) == true ? 0 : failures + 1
                 if failures > 0 { pause = RetryPolicy.background.delay(after: failures) }
