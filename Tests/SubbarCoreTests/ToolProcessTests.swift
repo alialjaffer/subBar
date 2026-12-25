@@ -16,12 +16,22 @@ import Testing
         return try #require(CommandLineTool(at: file.path))
     }
 
+    private func runUntilStopped(_ tool: CommandLineTool) async throws -> TimeInterval {
+        for limit: TimeInterval in [2, 8, 30] {
+            let start = Date.now
+            await #expect(throws: ToolError.timedOut("tool")) { try await tool.run([], timeLimit: limit) }
+            if FileManager.default.fileExists(atPath: folder.appending(path: "ready").path) {
+                return Date.now.timeIntervalSince(start) - limit
+            }
+        }
+        throw CancellationError()
+    }
+
     @Test func aToolThatIgnoresTheStopSignalIsKilled() async throws {
-        let tool = try tool("trap '' TERM\necho $$ > pid\nwhile true; do sleep 0.1; done")
-        let start = Date.now
-        await #expect(throws: ToolError.timedOut("tool")) { try await tool.run([], timeLimit: 4) }
-        #expect(Date.now.timeIntervalSince(start) < 15)
-        let pid = try #require(Int32(String(contentsOf: folder.appending(path: "pid"), encoding: .utf8).trimmingCharacters(in: .newlines)))
+        let tool = try tool("trap '' TERM\necho $$ > ready\nwhile true; do sleep 0.1; done")
+        let overtime = try await runUntilStopped(tool)
+        #expect(overtime < 11)
+        let pid = try #require(Int32(String(contentsOf: folder.appending(path: "ready"), encoding: .utf8).trimmingCharacters(in: .newlines)))
         for _ in 0..<50 where Self.isRunning(pid) { try await Task.sleep(for: .milliseconds(50)) }
         #expect(!Self.isRunning(pid))
     }
@@ -33,8 +43,8 @@ import Testing
     }
 
     @Test func aToolCanCleanUpWhenItIsStopped() async throws {
-        let tool = try tool("trap 'touch stopped; exit' TERM\nwhile true; do sleep 0.1; done")
-        await #expect(throws: ToolError.timedOut("tool")) { try await tool.run([], timeLimit: 4) }
+        let tool = try tool("trap 'touch stopped; exit' TERM\ntouch ready\nwhile true; do sleep 0.1; done")
+        _ = try await runUntilStopped(tool)
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: "stopped").path))
     }
 

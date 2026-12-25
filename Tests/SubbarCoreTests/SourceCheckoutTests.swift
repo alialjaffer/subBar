@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import SubbarCore
 
-@Suite final class SourceCheckoutTests {
+@Suite(.serialized) final class SourceCheckoutTests {
     private let root = FileManager.default.temporaryDirectory.appending(path: "subbar-" + UUID().uuidString)
     private var clone: String { root.path + "/clone" }
 
