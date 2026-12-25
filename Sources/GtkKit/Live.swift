@@ -133,6 +133,14 @@ public final class Live: Widget {
     }
 }
 
+@MainActor
+public final class Untracked: Box {
+    public init(_ build: @escaping @MainActor () -> Widget) {
+        super.init(.vertical)
+        Tracking.whenFree { self.append(build()) }
+    }
+}
+
 private func bindDestroy(_ data: UnsafeMutableRawPointer?) {
     guard let data else { return }
     let state = Unmanaged<BindState>.fromOpaque(data).takeUnretainedValue()

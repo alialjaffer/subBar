@@ -126,8 +126,13 @@ package final class PanelWindow {
     }
 
     private func screenWidget() -> Widget {
+        let screen = panel.screen
+        return Untracked { [weak self] in self?.build(screen) ?? Box() }
+    }
+
+    private func build(_ screen: PanelModel.Screen) -> Widget {
         let route = makeRoute()
-        switch panel.screen {
+        switch screen {
         case .overview:
             return screens.overview?(route) ?? Box()
         case .adding(let day):

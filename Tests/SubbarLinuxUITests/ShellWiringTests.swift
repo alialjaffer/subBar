@@ -27,6 +27,26 @@ private final class RecordingNotifier: Notifier {
 }
 
 final class ShellWiringTests: XCTestCase {
+    func testAChangeNeverRebuildsAnOpenScreen() throws {
+        try MainActor.assumeIsolated {
+            startGtk()
+            let context = try ListsFixture.context()
+            var builds = 0
+            let panel = PanelWindow(
+                context: context,
+                screens: Screens(overview: { route in
+                    builds += 1
+                    return Label("\(route.context.store.subscriptions.count)")
+                }),
+                trayShown: { true }, quit: {})
+            runMainLoop(milliseconds: 50)
+            context.store.addExamples(in: CalendarMonth(year: 2026, month: 1))
+            runMainLoop(milliseconds: 100)
+            XCTAssertEqual(builds, 1)
+            panel.window.destroy()
+        }
+    }
+
     func testNothingCoversThePanel() throws {
         try MainActor.assumeIsolated {
             startGtk()
