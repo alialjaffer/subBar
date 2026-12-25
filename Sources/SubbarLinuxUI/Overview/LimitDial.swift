@@ -207,7 +207,7 @@ private func limitDialIcon(plan: Subscription, size: Int, context: AppContext) -
        let picture = Picture(rgba: masked.rgba, width: masked.width, height: masked.height) {
         return picture.sizeRequest(width: size, height: size)
     }
-    return subscriptionIcon(plan, size: size, context: context, showsBadge: false)
+    return subscriptionIcon(plan, size: size, context: context, isRound: true, showsBadge: false)
 }
 
 private func circleMaskedIcon(_ icon: PixelIcon) -> PixelIcon? {
