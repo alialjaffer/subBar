@@ -131,6 +131,6 @@ public final class ResetReminders {
     }
 
     private func save() {
-        defaults.set(try? JSONEncoder().encode(waiting), forKey: Self.savedKey)
+        defaults.save(try? JSONEncoder().encode(waiting), forKey: Self.savedKey)
     }
 }

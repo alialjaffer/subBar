@@ -21,4 +21,16 @@ import Testing
         }
         #expect(offenders.isEmpty, "Remove the comments at \(offenders.joined(separator: ", "))")
     }
+
+    @Test func settingsAreSavedOnBothSystems() throws {
+        let sources = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Sources").standardizedFileURL
+        let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" && $0.lastPathComponent != "UserDefaults+Save.swift" } ?? []
+        #expect(!files.isEmpty)
+        let offenders = try files.filter {
+            try String(contentsOf: $0, encoding: .utf8).range(of: "[dD]efaults(\\.standard)?\\.set\\(", options: .regularExpression) != nil
+        }
+        #expect(offenders.isEmpty, "Use defaults.save in \(offenders.map(\.lastPathComponent).joined(separator: ", "))")
+    }
 }

@@ -7,7 +7,7 @@ import SubbarCore
 public final class CurrencyModel {
     public private(set) var detected: String
     package var chosen: String? {
-        didSet { defaults.set(chosen, forKey: PreferenceKey.currency) }
+        didSet { defaults.save(chosen, forKey: PreferenceKey.currency) }
     }
     package private(set) var rates: ExchangeRates?
 

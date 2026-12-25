@@ -20,7 +20,7 @@ public final class LowLimitAlerts {
     package private(set) var isAllowed: Bool?
 
     @ObservationIgnored private var sent: [String: String] {
-        didSet { if sent != oldValue { defaults.set(sent, forKey: Self.sentKey) } }
+        didSet { if sent != oldValue { defaults.save(sent, forKey: Self.sentKey) } }
     }
     private let store: SubscriptionStore
     private let usage: UsageMonitor

@@ -15,6 +15,7 @@ What changed for people who use subBar. The newest version is first.
 
 ### Fixed
 
+- Linux: the theme, the currency, the first day of the week, and reminders are kept when subBar closes. Before, every restart lost them.
 - Linux: moving the pointer onto an AI limit no longer fills the log with GTK warnings.
 
 ## v0.2.0

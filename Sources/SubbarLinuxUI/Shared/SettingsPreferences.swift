@@ -1,18 +1,19 @@
 import Foundation
 import Observation
+import SubbarCore
 import SubbarState
 
 @MainActor
 @Observable
 public final class SettingsPreferences {
     package var firstWeekday: Int {
-        didSet { defaults.set(firstWeekday, forKey: PreferenceKey.firstWeekday) }
+        didSet { defaults.save(firstWeekday, forKey: PreferenceKey.firstWeekday) }
     }
     package var showsUpcoming: Bool {
-        didSet { defaults.set(showsUpcoming, forKey: PreferenceKey.showsUpcoming) }
+        didSet { defaults.save(showsUpcoming, forKey: PreferenceKey.showsUpcoming) }
     }
     package var iconsFollowTheme: Bool {
-        didSet { defaults.set(iconsFollowTheme, forKey: PreferenceKey.iconsFollowTheme) }
+        didSet { defaults.save(iconsFollowTheme, forKey: PreferenceKey.iconsFollowTheme) }
     }
 
     @ObservationIgnored private let defaults: UserDefaults

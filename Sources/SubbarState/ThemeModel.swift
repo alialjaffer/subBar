@@ -8,7 +8,7 @@ public final class ThemeModel {
     package private(set) var themes: [Theme]
     package private(set) var errorMessage: String?
     private var selectedID: String {
-        didSet { defaults.set(selectedID, forKey: PreferenceKey.theme) }
+        didSet { defaults.save(selectedID, forKey: PreferenceKey.theme) }
     }
 
     private let library: ThemeLibrary
