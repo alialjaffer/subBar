@@ -104,6 +104,12 @@ public final class Label: Widget {
     }
 
     @discardableResult
+    public func maxCharacters(_ count: Int) -> Self {
+        gtk_label_set_max_width_chars(labelPointer, Int32(count))
+        return self
+    }
+
+    @discardableResult
     public func ellipsize(_ mode: EllipsizeMode) -> Self {
         let value: PangoEllipsizeMode
         switch mode {

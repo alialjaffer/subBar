@@ -10,7 +10,7 @@ func overviewListSlot(context: AppContext, actions: OverviewActions) -> Widget {
         let subscriptions = context.store.subscriptions
         guard !subscriptions.isEmpty else { return emptyLibraryView(actions) }
         var children: [Widget] = []
-        let upcoming = OverviewPreferences.showsUpcoming
+        let upcoming = context.preferences.showsUpcoming
         if upcoming {
             let charges = subscriptions.charges(in: model.month)
             let listed = model.listedCharges(from: charges, using: context.currency.converter)

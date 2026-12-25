@@ -15,7 +15,7 @@ enum ChartText {
         }
         let description = pango_font_description_new()
         family.withCString { pango_font_description_set_family(description, $0) }
-        pango_font_description_set_size(description, Int32(points * Double(PANGO_SCALE)))
+        pango_font_description_set_absolute_size(description, points * Double(PANGO_SCALE))
         pango_font_description_set_weight(description, semibold ? PANGO_WEIGHT_SEMIBOLD : PANGO_WEIGHT_NORMAL)
         pango_layout_set_font_description(layout, description)
         text.withCString { pango_layout_set_text(layout, $0, -1) }

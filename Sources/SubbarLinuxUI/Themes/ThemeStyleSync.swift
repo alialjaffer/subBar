@@ -41,7 +41,7 @@ public final class ThemeStyleSync {
         guard palette != applied else { return }
         applied = palette
         let picture = nextPictureFile(for: palette.picture)
-        Styles.load(css: SharedStyle.css(for: palette, picturePath: picture.path) + "\n" + ThemeControlsCSS.rules)
+        Styles.load(css: SharedStyle.css(for: palette, picturePath: picture.path))
         removeBackdropFile(picture.previous)
     }
 

@@ -42,7 +42,7 @@ private func sortDropdown(_ model: OverviewModel) -> Widget {
         guard orders.indices.contains(choice) else { return }
         model.order = orders[choice]
     }
-    .css("dropdown-button")
+    .css("sort-menu")
     .accessibleLabel("Sort, \(model.order.label)")
     .tooltip("Sort charges")
 }

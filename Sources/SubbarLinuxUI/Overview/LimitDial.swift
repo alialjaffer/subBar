@@ -199,8 +199,7 @@ func limitDial(
 
 @MainActor
 private func limitDialIcon(plan: Subscription, size: Int, context: AppContext) -> Widget {
-    let followsTheme = UserDefaults.standard.bool(forKey: PreferenceKey.iconsFollowTheme)
-    if let image = plan.appID.flatMap({ context.icons.image(for: $0, tint: followsTheme ? context.iconTint : nil) }),
+    if let image = plan.appID.flatMap({ context.icons.image(for: $0, tint: context.iconTint) }),
        let masked = circleMaskedIcon(image),
        let picture = Picture(rgba: masked.rgba, width: masked.width, height: masked.height) {
         return picture.sizeRequest(width: size, height: size)

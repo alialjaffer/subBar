@@ -21,7 +21,8 @@ func dayCell(_ day: CalendarDay, charges: [Charge], context: AppContext, actions
     let badge = dayBadge(day.day, isPaid: isPaid, inverted: isToday || isSelected, good: context.palette?.good.rgba() ?? RGBA(hex: 0x30A46C))
     let content = Overlay(child: stack, overlays: [badge.align(horizontal: .end, vertical: .end)])
         .align(horizontal: .center, vertical: .center)
-    let button = Button(child: content)
+    let zoom = RotatedScaled(content).align(horizontal: .center, vertical: .center)
+    let button = Button(child: zoom)
     let openCard: @MainActor () -> Void = { [weak button] in actions.open(day, charges: charges, from: button) }
     button.onClick {
         if charges.count == 1 {
@@ -44,10 +45,8 @@ func dayCell(_ day: CalendarDay, charges: [Charge], context: AppContext, actions
             openCard()
         }
     }
-    .onHover { [tile] isHovered in
-        tile.setTransform(angleDegrees: -tilt, scale: isHovered || isSelected ? 1.12 : 1)
-    }
-    .draggable(text: ChargeDragPayload.text(for: primary))
+    .onHover { [weak zoom] isHovered in zoom?.zoom(to: isHovered ? 1.12 : 1) }
+    .draggable(text: ChargeDragPayload.text(for: primary)) { chargeDragPreview(primary) }
     return dropping(button, on: day, actions: actions)
 }
 

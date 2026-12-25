@@ -73,7 +73,9 @@ package final class PanelWindow {
     }
 
     private func makeRoot() -> Widget {
-        let side = Live { [weak self] in self?.sideWidget() ?? Box() }
+        let side = KeyedSection(key: { [weak self] in self?.sideContent }) { [weak self] content in
+            content.flatMap { self?.sideWidget($0) }.map { [$0] } ?? []
+        }
         return Box(.horizontal, children: [side, mainColumn()]).vexpand()
     }
 
@@ -114,11 +116,19 @@ package final class PanelWindow {
         return errorBanner(message: message) { store.errorMessage = nil }
     }
 
-    private func sideWidget() -> Widget {
-        let width = SidePanelLayout.width(of: panel.sidePanel, isEditingTheme: context.themes.draft != nil)
-        guard let kind = panel.sidePanel else { return Box().sizeRequest(width: 0) }
+    private struct SideContent: Equatable {
+        let panel: PanelModel.SidePanel
+        let isEditingTheme: Bool
+    }
+
+    private var sideContent: SideContent? {
+        panel.sidePanel.map { SideContent(panel: $0, isEditingTheme: context.themes.draft != nil) }
+    }
+
+    private func sideWidget(_ side: SideContent) -> Widget {
+        let width = SidePanelLayout.width(of: side.panel, isEditingTheme: side.isEditingTheme)
         let route = makeRoute()
-        let content: Widget? = switch kind {
+        let content: Widget? = switch side.panel {
         case .settings: screens.settings?(route)
         case .themes: screens.themes?(route)
         }

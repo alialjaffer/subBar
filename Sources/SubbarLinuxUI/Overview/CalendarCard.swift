@@ -45,12 +45,13 @@ private func monthBar(actions: OverviewActions) -> Widget {
 
 @MainActor
 private func gridBody(context: AppContext, actions: OverviewActions, charges: [Charge]) -> Widget {
-    Box(.vertical, spacing: 0, children: [weekdayRow(), monthGrid(context: context, actions: actions, charges: charges)])
+    Box(.vertical, spacing: 0, children: [
+        weekdayRow(startingOn: context.preferences.firstWeekday), monthGrid(context: context, actions: actions, charges: charges)])
 }
 
 @MainActor
-private func weekdayRow() -> Widget {
-    let labels = WeekdayLabels.short(startingOn: OverviewPreferences.firstWeekday).map { label in
+private func weekdayRow(startingOn firstWeekday: Int) -> Widget {
+    let labels = WeekdayLabels.short(startingOn: firstWeekday).map { label in
         Label(label).css("text-10-5-medium", "muted").align(horizontal: .center).hexpand()
     }
     return Box(.horizontal, spacing: 0, children: labels)

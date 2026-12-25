@@ -47,6 +47,48 @@ final class ShellWiringTests: XCTestCase {
         }
     }
 
+    func testCustomizeOpensTheEditorAndEditsKeepItOpen() throws {
+        try MainActor.assumeIsolated {
+            startGtk()
+            let context = try ListsFixture.context()
+            var shown: [Widget] = []
+            let panel = PanelWindow(
+                context: context,
+                screens: Screens(themes: { route in
+                    let side = themePanel(context: route.context, onClose: route.closeSidePanel)
+                    shown.append(side)
+                    return side
+                }),
+                trayShown: { true }, quit: {})
+            panel.toggleSidePanel(.themes)
+            runMainLoop(milliseconds: 50)
+            XCTAssertTrue(shown.last is ThemeSidebar)
+            context.themes.startEditing(try XCTUnwrap(context.themes.selected), in: .light)
+            runMainLoop(milliseconds: 50)
+            XCTAssertTrue(shown.last is ThemeEditor)
+            context.themes.draft?.content.style.radius = 3
+            runMainLoop(milliseconds: 50)
+            XCTAssertEqual(shown.count, 2)
+            panel.window.destroy()
+        }
+    }
+
+    func testAPreferenceUpdatesWhatIsOnTheScreen() {
+        MainActor.assumeIsolated {
+            startGtk()
+            let preferences = SettingsPreferences(defaults: makeSettingsDefaults("live"))
+            var seen: [Bool] = []
+            let live = Live {
+                seen.append(preferences.showsUpcoming)
+                return Box()
+            }
+            preferences.showsUpcoming.toggle()
+            runMainLoop(milliseconds: 50)
+            XCTAssertEqual(seen, [false, true])
+            _ = live
+        }
+    }
+
     func testNothingCoversThePanel() throws {
         try MainActor.assumeIsolated {
             startGtk()

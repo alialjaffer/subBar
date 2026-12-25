@@ -15,5 +15,5 @@ func chargeRow(_ charge: Charge, context: AppContext, actions: OverviewActions) 
         .accessibleLabel("\(name), \(charge.day.longLabel), \(state)")
         .tooltip("Click to mark as \(isPaid ? "not paid" : "paid"). Right-click to edit.")
         .onRightClick { actions.edit(charge.subscription) }
-        .draggable(text: ChargeDragPayload.text(for: charge))
+        .draggable(text: ChargeDragPayload.text(for: charge)) { chargeDragPreview(charge) }
 }

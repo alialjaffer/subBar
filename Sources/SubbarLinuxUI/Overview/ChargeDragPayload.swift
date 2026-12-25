@@ -1,4 +1,5 @@
 import Foundation
+import GtkKit
 import SubbarCore
 import SubbarState
 
@@ -17,4 +18,9 @@ enum ChargeDragPayload {
         }
         return try? JSONDecoder().decode(ChargeDrag.self, from: data)
     }
+}
+
+@MainActor
+func chargeDragPreview(_ charge: Charge) -> Widget {
+    Label(charge.subscription.name).css("drag-preview", "text-12-semibold")
 }

@@ -104,7 +104,7 @@ private func dropsThemeFiles() throws {
     let sidebar = ThemeSidebar(
         model: harness.model,
         prefersDark: { false },
-        defaults: harness.defaults,
+        preferences: SettingsPreferences(defaults: harness.defaults),
         onClose: {})
     XCTAssertTrue(hasFileDropTarget(on: sidebar))
 

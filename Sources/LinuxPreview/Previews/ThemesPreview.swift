@@ -12,7 +12,7 @@ enum ThemesPreview {
         return ThemeSidebar(
             model: context.themes,
             prefersDark: { context.prefersDark },
-            defaults: previewDefaults,
+            preferences: context.preferences,
             onClose: {})
     }
 
@@ -22,10 +22,6 @@ enum ThemesPreview {
             context.themes.startEditing(theme, in: context.prefersDark ? .dark : .light)
         }
         return ThemeEditor(model: context.themes)
-    }
-
-    private static var previewDefaults: UserDefaults {
-        UserDefaults(suiteName: "com.subbar.linux-preview") ?? .standard
     }
 
     private static func follow(_ context: AppContext) {

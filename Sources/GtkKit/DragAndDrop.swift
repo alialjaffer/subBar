@@ -31,16 +31,20 @@ private func urlsFromFileList(_ list: OpaquePointer?) -> [URL] {
 public extension Widget {
     @discardableResult
     @MainActor
-    func draggable(text: String, preview: Widget? = nil) -> Self {
+    func draggable(text: String, preview: (@MainActor () -> Widget)? = nil) -> Self {
         let source = gtk_drag_source_new()!
         gtk_drag_source_set_actions(source, GDK_ACTION_COPY)
-        if let preview {
-            adopt(preview)
-            let paintable = gtk_widget_paintable_new(preview.pointer)
-            gtk_drag_source_set_icon(source, paintable, 0, 0)
-            g_object_unref(UnsafeMutableRawPointer(paintable))
-        }
         let sourcePointer = UnsafeMutableRawPointer(source)
+        if let preview {
+            inputSignal(sourcePointer, "drag-begin") { params in
+                guard let drag = gtkkit_param_object(params, 1),
+                      let icon = gtk_drag_icon_get_for_drag(OpaquePointer(drag))
+                else { return }
+                let content = preview()
+                adoptChild(content, into: icon)
+                gtk_drag_icon_set_child(OpaquePointer(icon), content.pointer)
+            }
+        }
         inputSignalReturning(sourcePointer, "prepare") { [text] returnValue, _ in
             guard let returnValue, let provider = textContentProvider(text) else { return }
             g_value_take_object(returnValue.assumingMemoryBound(to: GValue.self), provider)

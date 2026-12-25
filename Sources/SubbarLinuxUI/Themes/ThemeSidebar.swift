@@ -10,7 +10,7 @@ public final class ThemeSidebar: Box {
     public init(
         model: ThemeModel,
         prefersDark: @escaping @MainActor () -> Bool,
-        defaults: UserDefaults,
+        preferences: SettingsPreferences,
         onClose: @escaping @MainActor () -> Void
     ) {
         let header = Box(.horizontal, spacing: 0, children: [
@@ -20,9 +20,9 @@ public final class ThemeSidebar: Box {
         let list = ScrollArea(themeList(model: model, prefersDark: prefersDark)).vexpand()
         let icons = ToggleRow(
             label: "Subscription icons follow theme",
-            isOn: defaults.bool(forKey: PreferenceKey.iconsFollowTheme)
+            isOn: preferences.iconsFollowTheme
         ) { isOn in
-            defaults.set(isOn, forKey: PreferenceKey.iconsFollowTheme)
+            preferences.iconsFollowTheme = isOn
         }
         let customize = Button("Customize") {
             guard let theme = model.selected else { return }

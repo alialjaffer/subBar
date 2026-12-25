@@ -457,6 +457,15 @@ enum CSSControls {
                 "dropdown arrow, menubutton arrow, button.dropdown-button arrow, .dropdown-button arrow",
                 ["color: \(CSSValue.hex(palette.secondaryText));", "-gtk-icon-transform: none;"]),
             CSSFonts.block(
+                "dropdown.sort-menu > button, dropdown.sort-menu > button:hover, dropdown.sort-menu > button:active",
+                [
+                    "border: none;",
+                    "border-radius: \(CSSValue.pixels(palette.corner(100)));",
+                    "min-height: 24px;",
+                    "padding: 0 10px;",
+                    "color: \(CSSValue.hex(palette.secondaryText));",
+                ] + textFont(palette, size: 11.5, weight: 500)),
+            CSSFonts.block(
                 "dropdown:disabled, button.dropdown-button:disabled, .dropdown-button:disabled",
                 ["opacity: 0.4;"]),
         ]

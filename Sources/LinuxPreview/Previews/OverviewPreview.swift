@@ -11,7 +11,7 @@ enum OverviewPreview {
     }
 
     static func buildTinted(_ context: AppContext) -> Widget {
-        UserDefaults.standard.set(true, forKey: PreferenceKey.iconsFollowTheme)
+        context.preferences.iconsFollowTheme = true
         return screen(context)
     }
 

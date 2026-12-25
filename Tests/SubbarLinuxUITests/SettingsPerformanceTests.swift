@@ -22,7 +22,6 @@ final class SettingsPerformanceTests: XCTestCase {
                     context: context,
                     transfer: SubscriptionTransfer(store: context.store, currency: context.currency, finder: AppFinder(catalog: SettingsTestCatalog())),
                     version: "1.0.0",
-                    defaults: makeSettingsDefaults("perf-prefs"),
                     launchAtLogin: LaunchAtLogin(autostartFolder: folder),
                     onClose: {},
                     onQuit: {})

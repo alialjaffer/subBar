@@ -71,8 +71,8 @@ public final class DetectedAccountsScreen: Box {
     private func row(_ row: DetectedAccounts.Row) -> Widget {
         let profile = row.found.provider.profile
         let icon = SubscriptionIcon(
-            name: profile.planName, image: profile.appID.flatMap { context.icons.image(for: $0, tint: nil) },
-            badge: row.found.badge, size: 32, themed: false,
+            name: profile.planName, image: profile.appID.flatMap { context.icons.image(for: $0, tint: context.iconTint) },
+            badge: row.found.badge, size: 32, themed: context.preferences.iconsFollowTheme,
             roundness: context.palette?.style.iconRoundness ?? ThemeStyle().iconRoundness)
         var names: [Widget] = [Label(profile.planName).css("text-13-semibold").xalign(0)]
         if let name = row.found.name {

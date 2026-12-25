@@ -83,6 +83,15 @@ enum CSSCalendar {
                     "background-color: \(CSSValue.hex(palette.accent));",
                     "color: \(CSSValue.hex(palette.accentText));",
                 ]),
+            CSSFonts.block("dragicon", ["background: none;", "border: none;", "box-shadow: none;"]),
+            CSSFonts.block(
+                ".drag-preview",
+                [
+                    "background-color: \(CSSValue.hex(palette.accent));",
+                    "color: \(CSSValue.hex(palette.accentText));",
+                    "border-radius: \(CSSValue.pixels(palette.corner(100)));",
+                    "padding: 5px 10px;",
+                ]),
             CSSFonts.block(".day-check, .day-badge .checkmark", ["color: \(CSSValue.hex(palette.good));"]),
         ]
     }
