@@ -99,11 +99,12 @@ private struct Groups: UsageSource {
     @Test(arguments: [(true, 0), (false, 1)])
     func aReminderMissedWhileClosedIsSentOnlyIfNobodyElseDid(deliversWhenClosed: Bool, sent: Int) async throws {
         notifier.deliversWhenClosed = deliversWhenClosed
-        try await read(other: 100, hoursLeft: 0.4 / 3600)
-        await reminders().toggle(try shown()[1], of: gemini)
-        try await Task.sleep(for: .milliseconds(500))
-        reminders().start()
-        try await Task.sleep(for: .milliseconds(60))
+        let missed = ResetReminders.Reminder(
+            plan: gemini.id, group: "3p", title: "Gemini", window: .weekly, date: .now - 60)
+        defaults.set(try JSONEncoder().encode(["id": missed]), forKey: "resetReminders")
+        let reminders = reminders()
+        reminders.start()
+        try await Task.sleep(for: .milliseconds(200))
         #expect(notifier.bodies.count == sent)
     }
 
