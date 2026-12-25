@@ -45,7 +45,7 @@ Required packages:
 Build and install with `make test`, `make app`, `make run`, `make install`, and `make uninstall`. Run headless GTK tests with Xvfb and a D-Bus session:
 
 ```sh
-xvfb-run -a dbus-run-session env GTK_A11Y=none swift test
+xvfb-run -a dbus-run-session env GTK_A11Y=none GDK_BACKEND=x11 swift test
 ```
 
 Use `GTK_A11Y=test` instead when checking accessibility properties.
