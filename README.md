@@ -5,11 +5,21 @@
   </picture>
 </h1>
 
-subBar puts your subscriptions on a calendar and shows what is left of your AI plans from the macOS menu bar or Linux system tray. It runs on macOS 14+ and Linux with GTK 4.14+.
+subBar is a macOS menu bar app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 14 or later.
 
-![The subBar panel in its light and dark themes, with subscriptions on a December calendar](docs/screenshots/calendar.webp)
+![A December calendar with subscriptions, and the card of a day with three charges](docs/screenshots/calendar.webp)
 
-*Screenshots use made-up data.*
+*The pictures use made-up data. There are [more in the gallery](docs/screenshots/README.md).*
+
+## Features
+
+- A calendar of every charge, with what is left to pay this month
+- The remaining limits of nine AI services, with a clock that shows the next reset
+- Statistics, and a forecast for the next 12 months
+- Eight themes and an editor to make your own
+- Desktop widgets
+- Import and export as CSV files
+- A Linux version for the system tray, which needs GTK 4.14 or later and has no widgets
 
 ## Install
 
@@ -72,7 +82,7 @@ Click **+**, choose **AI usage**, and click **Detect AI tools** to add every acc
 
 *Claude, Gemini, and OpenCode Go were checked against real accounts. The other six follow published formats; open an issue if any number looks wrong.*
 
-- Each plan shows its lowest limit with a reset ring (5-hour by default). Hover for every limit, or switch to bars under **Customize**.
+- Each plan shows its lowest limit inside a clock that empties until the reset (the 5-hour limit by default). The tallest notch marks the time left. Hover for every limit, or switch to bars under **Customize**.
 - Empty plans count down the wait. ChatGPT shows remaining credits instead.
 - Set a warning on a plan for a notification when it drops below that level, and set a custom CLI path if yours lives elsewhere.
 
@@ -95,7 +105,7 @@ Connecting Claude adds `statusLine` to Claude Code's `settings.json` after savin
 
 ## Themes
 
-![Six themes: Nord, Gruvbox, Dracula, Solarized, Catppuccin and Paper](docs/screenshots/themes.webp)
+![The calendar in six themes](docs/screenshots/themes.webp)
 
 subBar includes its own theme and a pastel one (both day and night), Paper (a notebook look), and palettes based on [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord), and [Solarized](https://github.com/altercation/solarized).
 
@@ -103,7 +113,7 @@ Hover themes to try them live, or open **Customize** for colors, fonts, shapes, 
 
 ![The theme editor with a color picker open beside the panel](docs/screenshots/customize.webp)
 
-## Desktop widgets (macOS only)
+## Desktop widgets
 
 ![Small, medium and large widgets for charges and AI limits](docs/screenshots/widgets.webp)
 
