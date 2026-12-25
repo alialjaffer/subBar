@@ -27,6 +27,12 @@ private struct FakeCatalog: AppCatalog {
         AppListing(id: 1, title: title, seller: "", artwork: URL(string: "https://example.com")!)
     }
 
+    @Test func regionsWithoutAStorefrontUseTheUSStore() {
+        #expect(AppStoreClient.storefront(for: "SA") == "SA")
+        #expect(AppStoreClient.storefront(for: "001") == "US")
+        #expect(AppStoreClient.storefront(for: nil) == "US")
+    }
+
     @Test func exactMatchIgnoresTheTaglineOnly() {
         #expect(listing("Spotify: Music and Podcasts").isExactMatch(for: "spotify "))
         #expect(listing("Discord - Talk, Play, Hang Out").isExactMatch(for: "Discord"))
