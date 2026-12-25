@@ -2,7 +2,7 @@ set -e
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$1"
 mkdir -p "$out"
-SUBBAR_STYLE_DUMP="$out" swift test --scratch-path "$SCRATCH" --filter testStylesheetHasCompleteClassesAndFonts 2>&1 | grep -E "Executed .* tests|error:" | tail -1
+SUBBAR_STYLE_DUMP="$out" swift test --scratch-path "${SCRATCH:-$root/.build}" --filter testStylesheetHasCompleteClassesAndFonts 2>&1 | grep -E "Executed .* tests|error:" | tail -1
 mkdir -p ~/.local/share/fonts && cp "$root"/Resources/Fonts/*.ttf ~/.local/share/fonts/
 fc-cache -f >/dev/null 2>&1 || true
 Xvfb :9 -screen 0 1280x1000x24 >/tmp/xvfb.log 2>&1 & XPID=$!
