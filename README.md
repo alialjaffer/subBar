@@ -97,7 +97,7 @@ Connecting Claude adds `statusLine` to Claude Code's `settings.json` after savin
 
 ![Six themes: Nord, Gruvbox, Dracula, Solarized, Catppuccin and Paper](docs/screenshots/themes.webp)
 
-subBar includes a pastel theme (day and night), Paper (a notebook look), and palettes based on [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord), and [Solarized](https://github.com/altercation/solarized).
+subBar includes its own theme and a pastel one (both day and night), Paper (a notebook look), and palettes based on [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord), and [Solarized](https://github.com/altercation/solarized).
 
 Hover themes to try them live, or open **Customize** for colors, fonts, shapes, backgrounds, and icon tinting. Themes are JSON files with their background image inside; click **Share…** to save one, or drop a file to import it.
 

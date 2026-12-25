@@ -1,0 +1,64 @@
+{
+  "name": "Pastel",
+  "style": {
+    "fonts": {
+      "titles": "Fraunces",
+      "text": "Karla",
+      "numbers": "Spline Sans Mono"
+    },
+    "radius": 18,
+    "buttons": "pill",
+    "calendar": "notebook",
+    "backdrop": "wash"
+  },
+  "light": {
+    "background": "#FFF9F2",
+    "card": "#FFFDFA",
+    "cardEdge": "#F4EEE8",
+    "border": "#E4E0E1",
+    "control": "#F4EEE8",
+    "badge": "#FFFDFA",
+    "text": "#3B3144",
+    "secondaryText": "#5C5362",
+    "mutedText": "#89818A",
+    "accent": "#3B3144",
+    "accentText": "#FFF9F2",
+    "highlight": "#F4ACB7",
+    "highlightText": "#3B3144",
+    "good": "#7FA88F",
+    "warning": "#D9A05B",
+    "critical": "#B4536A",
+    "washes": [
+      "#FFCAD4",
+      "#FFE5D9",
+      "#D8E2DC",
+      "#F4ACB7"
+    ],
+    "rings": "#3B3144"
+  },
+  "dark": {
+    "background": "#161029",
+    "card": "#262138",
+    "cardEdge": "#1E1830",
+    "border": "#443F53",
+    "control": "#302A44",
+    "badge": "#393055",
+    "text": "#FCF7F6",
+    "secondaryText": "#B0ABB5",
+    "mutedText": "#827C93",
+    "accent": "#E2B7CF",
+    "accentText": "#161029",
+    "highlight": "#C39DC9",
+    "highlightText": "#161029",
+    "good": "#9CC5AE",
+    "warning": "#F2CC8F",
+    "critical": "#F08A9B",
+    "washes": [
+      "#A790C5",
+      "#6B6297",
+      "#E2B7CF",
+      "#C39DC9"
+    ],
+    "rings": "#C39DC9"
+  }
+}
