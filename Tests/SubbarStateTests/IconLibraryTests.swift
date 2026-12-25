@@ -7,6 +7,7 @@ private struct CountingCatalog: AppCatalog {
     let counts = Counts()
     var failures = 0
     var payload = Data([1, 2, 3])
+    var stalled: Set<Int> = []
 
     func search(_ term: String) async throws -> [AppListing] { [] }
 
@@ -19,6 +20,7 @@ private struct CountingCatalog: AppCatalog {
 
     func artwork(at url: URL) async throws -> Data {
         _ = counts.add("artwork")
+        if let id = Int(url.lastPathComponent), stalled.contains(id) { try await Task.sleep(for: .seconds(60)) }
         return payload
     }
 }
@@ -86,6 +88,18 @@ private struct StoredImage: IconImage, Equatable {
         #expect(await !failingIcons.load([2]))
         #expect(failingIcons.images.keys.sorted() == [1])
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: "1.png").path()))
+    }
+
+    @Test func oneStalledIconDoesNotHoldBackTheOthers() async throws {
+        let folder = scratchFolder()
+        let catalog = CountingCatalog(stalled: [1])
+        let icons = IconLibrary<StoredImage>(catalog: catalog, cache: IconCache(folder: folder, catalog: catalog))
+        let sync = Task { await icons.sync(with: [1, 2, 3]) }
+        for _ in 0..<500 where icons.images.count < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(icons.images.keys.sorted() == [2, 3])
+        sync.cancel()
+        #expect(await !sync.value)
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "2.png").path()))
     }
 
     @Test func syncStillPrunesUnrequestedIcons() async throws {
