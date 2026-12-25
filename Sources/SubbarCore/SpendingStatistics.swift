@@ -25,17 +25,20 @@ public struct SpendingStatistics: Equatable, Sendable {
     public let plans: [Plan]
     public let categories: [Category]
     public let unconvertedCount: Int
+    public let rates: ExchangeRates?
 
     public init(_ subscriptions: [Subscription], today: CalendarDay, using converter: CurrencyConverter) {
         var plans: [Plan] = []
         var categories: [SubscriptionCategory: Amounts] = [:]
         var total = Amounts()
         var unconverted = 0
+        var usedRates: ExchangeRates?
         for subscription in subscriptions {
             guard let price = converter.price(of: subscription) else {
                 unconverted += 1
                 continue
             }
+            if usedRates == nil, subscription.currency != converter.main { usedRates = converter.rates }
             let amounts = Amounts(
                 soFar: price * Decimal(subscription.paidChargeCount(today: today)),
                 perYear: YearForecast([subscription], from: today, using: converter).total)
@@ -50,6 +53,7 @@ public struct SpendingStatistics: Equatable, Sendable {
         self.total = total
         firstPayment = subscriptions.map(\.firstCharge).filter { $0 <= today }.min()
         unconvertedCount = unconverted
+        rates = usedRates
     }
 }
 

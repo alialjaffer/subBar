@@ -59,6 +59,47 @@ import Testing
                 == "Worked out from today's prices. 1 left out because the exchange rate is missing.")
     }
 
+    @Test func footnoteShowsStaleRatesDateOnlyWhenUsed() {
+        let fetchedAt = CalendarDay(year: 2025, month: 2, day: 20).date(timeZone: .gmt)
+        let rates = ExchangeRates(fetchedAt: fetchedAt, perDollar: ["EUR": Decimal(string: "0.5")!])
+        let staleConverter = CurrencyConverter(main: "USD", rates: rates)
+        let staleNow = fetchedAt + 86_400
+        let freshNow = fetchedAt + 3600
+        let dateLabel = CalendarDay(year: 2025, month: 2, day: 20).mediumLabel
+        let euro = Subscription(
+            name: "Euro", price: 5, currency: "EUR", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2025, month: 1, day: 1))
+        let dollar = Subscription(
+            name: "Dollar", price: 5, currency: "USD", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2025, month: 1, day: 1))
+        let unknown = Subscription(
+            name: "Unknown", price: 5, currency: "XYZ", cycle: .monthly,
+            firstCharge: CalendarDay(year: 2025, month: 1, day: 1))
+
+        let converted = SpendingStatistics([euro], today: today, using: staleConverter)
+        #expect(
+            StatisticsPresentation.footnote(converted, now: freshNow, timeZone: .gmt)
+                == "Worked out from today's prices.")
+        #expect(
+            StatisticsPresentation.footnote(converted, now: staleNow, timeZone: .gmt)
+                == "Worked out from today's prices. Exchange rates from \(dateLabel).")
+
+        let mainOnly = SpendingStatistics([dollar], today: today, using: staleConverter)
+        #expect(
+            StatisticsPresentation.footnote(mainOnly, now: staleNow, timeZone: .gmt)
+                == "Worked out from today's prices.")
+
+        let missingOnly = SpendingStatistics([unknown], today: today, using: staleConverter)
+        #expect(
+            StatisticsPresentation.footnote(missingOnly, now: staleNow, timeZone: .gmt)
+                == "Worked out from today's prices. 1 left out because the exchange rate is missing.")
+
+        let mixed = SpendingStatistics([euro, unknown], today: today, using: staleConverter)
+        #expect(
+            StatisticsPresentation.footnote(mixed, now: staleNow, timeZone: .gmt)
+                == "Worked out from today's prices. 1 left out because the exchange rate is missing. Exchange rates from \(dateLabel).")
+    }
+
     @Test func accessibilityLabelSkipsMissingDetail() {
         #expect(StatisticsPresentation.accessibilityLabel(title: "Zwift", value: "$9", detail: nil) == "Zwift, $9")
         #expect(StatisticsPresentation.accessibilityLabel(title: "Music", value: "$9", detail: "19%") == "Music, $9, 19%")

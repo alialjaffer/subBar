@@ -40,10 +40,17 @@ package enum StatisticsPresentation {
         return "paid since \(first.mediumLabel)"
     }
 
-    package static func footnote(_ statistics: SpendingStatistics) -> String {
-        let note = "Worked out from today's prices."
-        guard statistics.unconvertedCount > 0 else { return note }
-        return "\(note) \(statistics.unconvertedCount) left out because the exchange rate is missing."
+    package static func footnote(
+        _ statistics: SpendingStatistics, now: Date = .now, timeZone: TimeZone = .current
+    ) -> String {
+        var note = "Worked out from today's prices."
+        if statistics.unconvertedCount > 0 {
+            note += " \(statistics.unconvertedCount) left out because the exchange rate is missing."
+        }
+        if let date = statistics.rates?.staleLabel(at: now, timeZone: timeZone) {
+            note += " Exchange rates from \(date)."
+        }
+        return note
     }
 
     package static func accessibilityLabel(title: String, value: String, detail: String?) -> String {
