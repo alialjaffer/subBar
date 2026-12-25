@@ -64,11 +64,24 @@ import Testing
         #expect(found[0].isTracked(by: tracked(.openCodeGo)))
     }
 
+    @Test func eachGrokFolderIsAnAccount() async throws {
+        try make(".grok/auth.json")
+        try make(".grok-work/auth.json")
+        let found = await search(tools: [.grok]).run()
+        #expect(found.map(\.account.signIn) == [nil, "~/.grok-work"])
+        #expect(found.map(\.badge) == [nil, "WRK"])
+        #expect(found.map { $0.isTracked(by: tracked(.grok, signIn: "~/.grok-work")) } == [false, true])
+        try make("accounts/grok-shop/auth.json")
+        let chosen = await search(tools: [.grok, .chatGPT]).look(in: home.appending(path: "accounts/grok-shop"))
+        #expect(chosen?.provider == .grok)
+    }
+
     @Test func problemsAreExplained() async throws {
+        try make(".grok/auth.json")
         let found = await search(
             tools: [.gemini, .grok, .muse],
             failures: [.gemini: .notSignedIn(.gemini), .grok: .toolOutdated(.grok), .muse: .unavailable]).run()
-        #expect(found.map(\.status) == [.problem("Not signed in"), .problem("Needs an update"), .ready])
+        #expect(found.map(\.status) == [.problem("Needs an update"), .problem("Not signed in"), .ready])
     }
 
     @Test func trackedFoldersAreRecognizedHoweverTheyAreWritten() async throws {

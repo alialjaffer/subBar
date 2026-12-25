@@ -5,8 +5,9 @@ struct GrokUsage: UsageSource {
 
     func report() async throws -> UsageReport {
         let tool = try account.tool()
-        guard try await tool.hasCommand("usage") else { throw UsageError.toolOutdated(account.provider) }
-        let result = try await tool.run(["usage", "--json"])
+        let environment = try account.signInEnvironment()
+        guard try await tool.hasCommand("usage", environment: environment) else { throw UsageError.toolOutdated(account.provider) }
+        let result = try await tool.run(["usage", "--json"], environment: environment)
         guard result.status == 0 else { throw UsageError.notSignedIn(account.provider) }
         return try Self.report(from: result.output, provider: account.provider)
     }

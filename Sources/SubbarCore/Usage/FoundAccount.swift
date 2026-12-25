@@ -24,7 +24,7 @@ public struct FoundAccount: Identifiable, Hashable, Sendable {
         case .claude: "claude " + path(account.location ?? ClaudeCodeInstall.defaultLocation)
         case .chatGPT: "codex " + path(account.signIn ?? AccountFolder.codex.standard)
         case .openCodeGo: "opencode " + (account.signIn ?? "active")
-        case .cursor, .grok: "grok"
+        case .cursor, .grok: "grok " + path(account.signIn ?? AccountFolder.grok.standard)
         case .deepSeek, .gemini, .muse, .openRouter:
             [account.provider.rawValue, account.keyID?.uuidString].compactMap { $0 }.joined(separator: " ")
         }

@@ -30,6 +30,7 @@ extension UsageProvider {
                 appID: 6_767_085_653,
                 searchTerm: "Grok Build",
                 access: .tool("grok"),
+                signIns: .folders(variable: "GROK_HOME", standard: "~/.grok"),
                 note: "Cursor is now part of Grok Build, so this uses the grok command.",
                 source: { account, _ in GrokUsage(account: account) })
         case .deepSeek:
@@ -60,6 +61,7 @@ extension UsageProvider {
                 appID: 6_670_324_846,
                 searchTerm: "Grok",
                 access: .tool("grok"),
+                signIns: .folders(variable: "GROK_HOME", standard: "~/.grok"),
                 note: nil,
                 source: { account, _ in GrokUsage(account: account) })
         case .muse:

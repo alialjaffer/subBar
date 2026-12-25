@@ -27,8 +27,8 @@ public struct AccountSearch: Sendable {
     }
 
     public func run() async -> [FoundAccount] {
-        var found = folders(of: .claude) + folders(of: .codex)
-        for provider in [UsageProvider.gemini, .grok, .muse] where hasTool(Self.account(provider)) {
+        var found = folders(of: .claude) + folders(of: .codex) + folders(of: .grok)
+        for provider in [UsageProvider.gemini, .muse] where hasTool(Self.account(provider)) {
             found.append(single(provider))
         }
         found += await openCodeAccounts()
@@ -36,7 +36,7 @@ public struct AccountSearch: Sendable {
     }
 
     public func look(in folder: URL) async -> FoundAccount? {
-        guard let kind = [AccountFolder.codex, .claude].first(where: { $0.isAccount(folder) }) else { return nil }
+        guard let kind = AccountFolder.kind(of: folder) else { return nil }
         return await checked([account(in: folder, kind: kind)]).first
     }
 
@@ -51,19 +51,19 @@ public struct AccountSearch: Sendable {
     }
 
     private func folders(of kind: AccountFolder) -> [FoundAccount] {
-        if kind.provider == .chatGPT, !hasTool(Self.account(.chatGPT)) { return [] }
+        if kind.isRunByATool, !hasTool(Self.account(kind.provider)) { return [] }
         let folders = kind.all(in: home)
         return folders
-            .filter { kind.provider == .chatGPT || kind.isAccount($0) }
+            .filter { kind.isRunByATool || kind.isAccount($0) }
             .map { account(in: $0, kind: kind) }
     }
 
     private func account(in folder: URL, kind: AccountFolder) -> FoundAccount {
         let isStandard = folder.standardizedFileURL.path == home.appending(path: ".\(kind.name)").standardizedFileURL.path
         let path = shortPath(folder)
-        let account = kind.provider == .claude
-            ? Self.account(.claude, location: isStandard ? nil : path)
-            : Self.account(kind.provider, signIn: isStandard ? nil : path)
+        let account = kind.isRunByATool
+            ? Self.account(kind.provider, signIn: isStandard ? nil : path)
+            : Self.account(kind.provider, location: isStandard ? nil : path)
         return FoundAccount(
             account: account, name: path, badge: isStandard ? nil : FoundAccount.badge(for: kind.label(of: folder)),
             status: kind.isAccount(folder) ? .ready : Self.signedOut,

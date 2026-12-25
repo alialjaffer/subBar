@@ -7,10 +7,20 @@ struct AccountFolder: Sendable {
     static let codex = AccountFolder(
         provider: .chatGPT, name: "codex", standard: "~/.codex", contents: ["auth.json", "config.toml", "sessions"])
 
+    static let grok = AccountFolder(
+        provider: .grok, name: "grok", standard: "~/.grok", contents: ["auth.json", "config.toml", "sessions"])
+
     let provider: UsageProvider
     let name: String
     let standard: String
     let contents: [String]
+
+    static func kind(of folder: URL) -> AccountFolder? {
+        let kinds = [codex, grok, claude].filter { $0.isAccount(folder) }
+        return kinds.first { folder.lastPathComponent.lowercased().contains($0.name) } ?? kinds.first
+    }
+
+    var isRunByATool: Bool { provider != .claude }
 
     func isAccount(_ folder: URL) -> Bool {
         contents.contains { FileManager.default.fileExists(atPath: folder.appending(path: $0).path) }

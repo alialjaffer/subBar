@@ -263,6 +263,23 @@ private struct MemorySecrets: SecretStore {
         }
     }
 
+    @Test(arguments: [UsageProvider.grok, .cursor])
+    func eachGrokFolderIsItsOwnAccount(provider: UsageProvider) async throws {
+        let tool = try account(provider, script: #"""
+            if [ "$1" = --help ]; then echo "  usage  Show usage"; exit; fi
+            echo '{"status":"ok","period":"weekly","usedPercent":'"$(cat "$GROK_HOME/percent")"'}'
+            """#)
+        var percents: [Double] = []
+        for percent in [12, 80] {
+            let home = folder.appending(path: "grok \(percent)")
+            try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+            try data("\(percent)").write(to: home.appending(path: "percent"))
+            let mine = UsageAccount(provider: provider, location: tool.location, signIn: home.path, subscriptionID: UUID())
+            percents += try await mine.source(secrets: MemorySecrets()).report().meters.map(\.percent)
+        }
+        #expect(percents == [12, 80])
+    }
+
     @Test func plansShareAReadingOnlyWithTheSameAccount() {
         func account(_ provider: UsageProvider, _ signIn: String?) -> UsageAccount {
             UsageAccount(provider: provider, signIn: signIn, subscriptionID: UUID())
