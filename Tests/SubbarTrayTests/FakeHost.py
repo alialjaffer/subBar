@@ -16,6 +16,7 @@ def log(text):
 
 dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 bus = dbus.SessionBus()
+main_loop = GLib.MainLoop()
 
 class Watcher(dbus.service.Object):
     def __init__(self):
@@ -164,10 +165,10 @@ class Watcher(dbus.service.Object):
         else:
             log("FAIL layout-updated")
         log("removed" if not has_owner else "FAIL removed")
-        GLib.MainLoop().quit()
+        main_loop.quit()
         return False
 
 watcher = Watcher()
 name = dbus.service.BusName(WATCHER, bus)
 log("watcher-ready")
-GLib.MainLoop().run()
+main_loop.run()
