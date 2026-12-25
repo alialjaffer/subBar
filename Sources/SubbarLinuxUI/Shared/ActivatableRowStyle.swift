@@ -11,6 +11,7 @@ public enum ActivatableRowStyle {
         guard let display = gdk_display_get_default() else { return }
         if let provider {
             gtk_style_context_remove_provider_for_display(display, styleProvider(provider))
+            g_object_unref(UnsafeMutableRawPointer(provider))
         }
         guard let fresh = gtk_css_provider_new() else { return }
         let radius = String(format: "%.2fpx", palette.corner(10))
