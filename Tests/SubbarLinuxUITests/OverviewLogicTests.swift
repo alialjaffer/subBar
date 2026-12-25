@@ -15,11 +15,4 @@ final class OverviewLogicTests: XCTestCase {
             XCTAssertNil(ChargeDragPayload.drag(from: "plain text"))
         }
     }
-
-    func testChargeListHeightCapsAtFourRows() {
-        MainActor.assumeIsolated {
-            XCTAssertEqual(chargeListHeight(for: 0), 40)
-            XCTAssertEqual(chargeListHeight(for: 9), 40 + 4 * 42)
-        }
-    }
 }

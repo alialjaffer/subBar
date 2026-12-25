@@ -89,6 +89,27 @@ final class GtkKitTests: XCTestCase {
         }
     }
 
+    func testAChangeInsideNeverRebuildsTheOutside() {
+        MainActor.assumeIsolated {
+            ensureGtk()
+            let model = Model()
+            var outer = 0
+            var inner = 0
+            let live = Live {
+                outer += 1
+                return Box(children: [Live {
+                    inner += 1
+                    return Label("\(model.count)")
+                }.bind { _ in _ = model.count }])
+            }
+            model.count += 1
+            runLoop()
+            XCTAssertEqual(outer, 1)
+            XCTAssertEqual(inner, 2)
+            _ = live
+        }
+    }
+
     func testLiveStopsWhenDestroyed() {
         MainActor.assumeIsolated {
         ensureGtk()

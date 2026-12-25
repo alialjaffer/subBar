@@ -33,7 +33,7 @@ package final class PanelWindow {
         window = Window(title: "subBar")
             .accessibleLabel("subBar")
             .css("subbar-window")
-            .defaultSize(width: PanelMetrics.width, height: PanelMetrics.height)
+            .defaultSize(width: PanelMetrics.width, height: -1)
             .resizable(false)
         _ = window.content(themedRoot(makeRoot()))
         _ = window.onEscape { [weak self] in self?.escape() ?? false }
@@ -80,7 +80,7 @@ package final class PanelWindow {
     private func mainColumn() -> Widget {
         let banner = Live { [weak self] in self?.bannerWidget() ?? Box() }
         let screen = Live { [weak self] in self?.screenWidget() ?? Box() }
-        let scroll = ScrollArea(screen, maxHeight: maximumHeight()).bind { [weak self] area in
+        let scroll = ScrollArea(screen, maxHeight: maximumHeight()).ignoresContentWidth().bind { [weak self] area in
             guard let self else { return }
             _ = area.maxHeight(self.maximumHeight())
         }
@@ -90,7 +90,9 @@ package final class PanelWindow {
         return Overlay(child: content, overlays: [scrim()])
             .bind { [weak self] widget in
                 guard let self else { return }
-                _ = widget.sizeRequest(width: PanelMetrics.width, height: Int(self.panel.minimumHeight))
+                let isFitted = self.panel.screen == .overview && self.panel.sidePanel == nil
+                let least = isFitted ? 0 : PanelMetrics.height
+                _ = widget.sizeRequest(width: PanelMetrics.width, height: max(Int(self.panel.minimumHeight), least))
             }
     }
 
@@ -103,6 +105,7 @@ package final class PanelWindow {
             guard let self, self.panel.closesOnOutsideClick else { return Box().visible(false) }
             return Box().expand().onClick { [weak self] in self?.panel.closeSidePanel() }
         }
+        .bind { [weak self] widget in widget.visible(self?.panel.closesOnOutsideClick ?? false) }
     }
 
     private func bannerWidget() -> Widget {
@@ -129,6 +132,8 @@ package final class PanelWindow {
             return screens.overview?(route) ?? Box()
         case .adding(let day):
             return screens.editor?(route, nil, day) ?? Box()
+        case .detecting(let day):
+            return screens.detecting?(route, day) ?? Box()
         case .editor(let subscription):
             return screens.editor?(route, subscription, subscription.firstCharge) ?? Box()
         case .all:
@@ -165,6 +170,10 @@ package final class PanelWindow {
     }
 
     private func escape() -> Bool {
+        if panel.overview.selectedDay != nil {
+            panel.overview.clearSelection()
+            return true
+        }
         guard panel.closesOnOutsideClick else { return false }
         panel.closeSidePanel()
         return true

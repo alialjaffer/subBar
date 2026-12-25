@@ -27,6 +27,23 @@ private final class RecordingNotifier: Notifier {
 }
 
 final class ShellWiringTests: XCTestCase {
+    func testNothingCoversThePanel() throws {
+        try MainActor.assumeIsolated {
+            startGtk()
+            let context = try ListsFixture.context()
+            let target = Button("Target").expand()
+            let panel = PanelWindow(
+                context: context, screens: Screens(overview: { _ in target.sizeRequest(height: 300) }),
+                trayShown: { true }, quit: {})
+            panel.present()
+            runMainLoop(milliseconds: 300)
+            let hit = gtk_widget_pick(panel.window.pointer, 180, 150, GTK_PICK_DEFAULT)
+            XCTAssertNotNil(hit)
+            XCTAssertTrue(hit == target.pointer || gtk_widget_is_ancestor(hit, target.pointer) != 0)
+            panel.window.destroy()
+        }
+    }
+
     func testThemeApplierCleansBackdropTempFiles() throws {
         try MainActor.assumeIsolated {
             let harness = try ThemeTestHarness()

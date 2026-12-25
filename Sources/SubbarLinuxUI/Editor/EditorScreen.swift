@@ -22,6 +22,7 @@ public final class EditorScreen: Box {
         onChange: @escaping @MainActor (Bool) -> Void = { _ in },
         onSave: @escaping @MainActor (Subscription, String?) -> Void,
         onDelete: @escaping @MainActor (Subscription.ID) -> Void,
+        onDetect: (@MainActor () -> Void)? = nil,
         onClose: @escaping @MainActor () -> Void
     ) {
         let model = EditorModel(subscription: subscription, day: day, mainCurrency: mainCurrency, context: context)
@@ -40,7 +41,7 @@ public final class EditorScreen: Box {
             let back = iconButton(.chevronLeft, label: "Back") { [weak self] in self?.requestClose() }
             return headerBar(title: self.title(for: self.model.shape.kind), leading: [back], trailing: trailing)
         })
-        append(ScrollArea(EditorForm(model: model, bundledHelper: bundledHelper) { [weak self] in self?.save() }).vexpand())
+        append(ScrollArea(EditorForm(model: model, bundledHelper: bundledHelper, onDetect: onDetect) { [weak self] in self?.save() }).vexpand())
         append(Live { [weak self] () -> Widget in self?.discardPrompt() ?? Box(.vertical) })
         append(saveButton())
         onKey("s", modifiers: .control) { [weak self] in

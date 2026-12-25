@@ -142,6 +142,7 @@ final class LimitStrip: Box {
         let dialButton = Button(child: dial) { [weak self] in
             self?.onEdit(plan)
         }
+        .css("button-plain")
         .accessibleLabel("\(plan.name). \(spoken)")
         .tooltip(spoken)
         .align(horizontal: .start, vertical: .center)
@@ -192,6 +193,7 @@ final class LimitStrip: Box {
         let button = Button(child: column) { [weak self] in
             self?.onEdit(plan)
         }
+        .css("button-plain")
         .accessibleLabel("\(plan.name). \(spoken)")
         .tooltip(spoken)
         .hexpand()

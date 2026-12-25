@@ -250,7 +250,7 @@ func limitCaption(plan: Subscription, report: UsageReport, now: Date, format: Mo
         if let tint = limitBalanceColorClass(balance: balance, plan: plan, report: report) {
             classes.append(tint)
         }
-        return Label(format.string(balance.amount, in: balance.currency))
+        return Label(format.short(balance.amount, in: balance.currency))
             .css(classes: classes)
             .ellipsize(.end)
             .align(horizontal: .center)

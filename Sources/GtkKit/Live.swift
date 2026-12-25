@@ -2,6 +2,30 @@ import CGtk
 import Foundation
 import Observation
 
+@MainActor
+private enum Tracking {
+    private static var depth = 0
+    private static var waiting: [@MainActor () -> Void] = []
+
+    static func whenFree(_ work: @escaping @MainActor () -> Void) {
+        guard depth > 0 else { return work() }
+        waiting.append(work)
+    }
+
+    static func observe(_ work: @MainActor () -> Void, onChange: @escaping @MainActor () -> Void) {
+        depth += 1
+        withObservationTracking(work) {
+            if Thread.isMainThread {
+                MainActor.assumeIsolated(onChange)
+            } else {
+                Task { @MainActor in onChange() }
+            }
+        }
+        depth -= 1
+        while depth == 0, !waiting.isEmpty { waiting.removeFirst()() }
+    }
+}
+
 private func liveIdle(_ data: UnsafeMutableRawPointer?) -> Int32 {
     guard let data else { return 0 }
     let state = Unmanaged<LiveState>.fromOpaque(data).takeUnretainedValue()
@@ -35,7 +59,9 @@ private final class LiveState {
     }
 
     func start() {
-        rebuild()
+        Tracking.whenFree { [self] in
+            if !stopped { rebuild() }
+        }
     }
 
     func schedule() {
@@ -58,18 +84,10 @@ private final class LiveState {
 
     func rebuild() {
         var child: Widget?
-        withObservationTracking {
+        Tracking.observe {
             child = build()
         } onChange: { [weak self] in
-            if Thread.isMainThread {
-                MainActor.assumeIsolated {
-                    self?.schedule()
-                }
-            } else {
-                Task { @MainActor in
-                    self?.schedule()
-                }
-            }
+            self?.schedule()
         }
         guard let child else { return }
         let box = UnsafeMutableRawPointer(container).assumingMemoryBound(to: GtkBox.self)
@@ -136,7 +154,9 @@ private final class BindState {
     }
 
     func start() {
-        run()
+        Tracking.whenFree { [self] in
+            if !stopped { run() }
+        }
     }
 
     func schedule() {
@@ -158,18 +178,10 @@ private final class BindState {
     }
 
     func run() {
-        withObservationTracking {
+        Tracking.observe {
             perform()
         } onChange: { [weak self] in
-            if Thread.isMainThread {
-                MainActor.assumeIsolated {
-                    self?.schedule()
-                }
-            } else {
-                Task { @MainActor in
-                    self?.schedule()
-                }
-            }
+            self?.schedule()
         }
     }
 

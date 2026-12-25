@@ -17,7 +17,8 @@ func monthGrid(context: AppContext, actions: OverviewActions, charges: [Charge])
             } else {
                 cell = Box()
             }
-            grid.attach(cell.sizeRequest(height: 36), column: column, row: row)
+            let slot = Box(.vertical, children: [cell.vexpand()]).sizeRequest(height: 36)
+            grid.attach(slot, column: column, row: row)
         }
     }
     return grid

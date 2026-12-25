@@ -250,6 +250,12 @@ public final class ScrollArea: Widget {
         return self
     }
 
+    @discardableResult
+    public func ignoresContentWidth() -> Self {
+        gtk_scrolled_window_set_policy(scrolledPointer, GTK_POLICY_EXTERNAL, GTK_POLICY_AUTOMATIC)
+        return self
+    }
+
     public func scrollTo(_ target: Widget) {
         guard let content = gtk_scrolled_window_get_child(scrolledPointer) else { return }
         var origin = graphene_point_t(x: 0, y: 0)

@@ -1,8 +1,25 @@
+import CGtk
 import Foundation
+import GtkKit
 import SubbarCore
 import XCTest
 
 @testable import SubbarLinuxUI
+
+@MainActor
+private func tooWide(_ widget: UnsafeMutablePointer<GtkWidget>, path: String) -> [String] {
+    var minimum: Int32 = 0
+    gtk_widget_measure(widget, GTK_ORIENTATION_HORIZONTAL, -1, &minimum, nil, nil, nil)
+    guard minimum > Int32(PanelMetrics.width) else { return [] }
+    let here = path + "/" + String(cString: gtk_widget_get_css_name(widget))
+    var found = ["\(minimum) \(here)"]
+    var child = gtk_widget_get_first_child(widget)
+    while let current = child {
+        found += tooWide(current, path: here)
+        child = gtk_widget_get_next_sibling(current)
+    }
+    return found
+}
 
 final class EditorScreenTests: XCTestCase {
     func testScreenBuildsForNewAndExistingSubscriptions() {
@@ -14,6 +31,17 @@ final class EditorScreenTests: XCTestCase {
                 name: "Cloud", price: 4, currency: "USD", cycle: .monthly, firstCharge: editorTestDay)
             let edited = editorTestScreen(context, existing)
             XCTAssertFalse(added === edited)
+        }
+    }
+
+    func testTheEditorFitsThePanel() throws {
+        try MainActor.assumeIsolated {
+            ensureEditorGtk()
+            let context = makeEditorContext()
+            let screen = editorTestScreen(context)
+            Styles.load(css: SharedStyle.css(for: try ListsFixture.palette(ListsFixture.context())))
+            let wide = tooWide(screen.pointer, path: "")
+            XCTAssertTrue(wide.isEmpty, wide.joined(separator: "\n"))
         }
     }
 

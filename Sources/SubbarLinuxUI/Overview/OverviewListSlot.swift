@@ -11,13 +11,13 @@ func overviewListSlot(context: AppContext, actions: OverviewActions) -> Widget {
         guard !subscriptions.isEmpty else { return emptyLibraryView(actions) }
         var children: [Widget] = []
         let upcoming = OverviewPreferences.showsUpcoming
-        if upcoming || model.selectedDay != nil {
+        if upcoming {
             let charges = subscriptions.charges(in: model.month)
             let listed = model.listedCharges(from: charges, using: context.currency.converter)
             let list = chargeListView(context: context, actions: actions, charges: listed)
             let topMargin = context.store.trackedSubscriptions.isEmpty ? 26 : 12
             children.append(
-                (upcoming ? list.vexpand() : list.sizeRequest(height: chargeListHeight(for: listed.count)))
+                list.vexpand()
                     .margin(top: topMargin, leading: 0, bottom: 0, trailing: 0))
         }
         if context.store.hasExamples {
@@ -28,6 +28,7 @@ func overviewListSlot(context: AppContext, actions: OverviewActions) -> Widget {
                     .align(horizontal: .center))
         }
         return Box(.vertical, spacing: 0, children: children)
+            .margin(top: 0, leading: 0, bottom: upcoming || context.store.hasExamples ? 0 : 24, trailing: 0)
     }
     .vexpand()
 }

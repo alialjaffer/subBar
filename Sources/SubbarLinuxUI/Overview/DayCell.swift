@@ -21,13 +21,16 @@ func dayCell(_ day: CalendarDay, charges: [Charge], context: AppContext, actions
     let badge = dayBadge(day.day, isPaid: isPaid, inverted: isToday || isSelected, good: context.palette?.good.rgba() ?? RGBA(hex: 0x30A46C))
     let content = Overlay(child: stack, overlays: [badge.align(horizontal: .end, vertical: .end)])
         .align(horizontal: .center, vertical: .center)
-    let button = Button(child: content) {
+    let button = Button(child: content)
+    let openCard: @MainActor () -> Void = { [weak button] in actions.open(day, charges: charges, from: button) }
+    button.onClick {
         if charges.count == 1 {
             actions.togglePaid(primary)
         } else {
-            actions.select(day)
+            openCard()
         }
     }
+    .opacity(isSelected && charges.count > 1 ? 0 : 1)
     .css("day-cell")
     .align(horizontal: .center, vertical: .center)
     .accessibleLabel("\(day.longLabel), \(names)\(isPaid ? ", paid" : "")")
@@ -38,7 +41,7 @@ func dayCell(_ day: CalendarDay, charges: [Charge], context: AppContext, actions
         if charges.count == 1 {
             actions.edit(primary.subscription)
         } else {
-            actions.select(day)
+            openCard()
         }
     }
     .onHover { [tile] isHovered in

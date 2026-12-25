@@ -17,6 +17,7 @@ func calendarCard(context: AppContext, actions: OverviewActions) -> Widget {
     let hasRings = style == .notebook && rings != .none
     let inner = Box(.vertical, spacing: 10, children: [monthBar(actions: actions), body])
         .margin(top: hasRings ? 20 : 12, leading: 14, bottom: 12, trailing: 14)
+        .opacity(model.selectedDay == nil ? 1 : 0.4)
     let card = Box(.vertical, children: [inner]).css("card")
     guard style == .notebook else { return card }
     return notebookFrame(card, hasRings: hasRings, palette: palette)

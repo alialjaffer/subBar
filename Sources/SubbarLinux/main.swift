@@ -48,10 +48,16 @@ let screens = Screens(
                 route.setHasUnsavedSubscription(false)
                 route.show(.overview)
             },
+            onDetect: { route.show(.detecting(day)) },
             onClose: {
                 route.setHasUnsavedSubscription(false)
                 route.show(.overview)
             })
+    },
+    detecting: { route, day in
+        DetectedAccountsScreen(
+            context: route.context, search: AccountSearch(secrets: KeyringStore()), bundledHelper: helper,
+            today: route.today, onAdded: { route.show(.overview) }, onClose: { route.show(.adding(day)) })
     },
     all: { route in
         Live {
