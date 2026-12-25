@@ -1,0 +1,23 @@
+# Changelog
+
+What changed for people who use subBar. The newest version is first.
+
+## v0.2.0
+
+### Added
+
+- A plan with separate limits for separate models shows two of them, as two rings around its icon and side by side in the hover card. Gemini shows its own limits next to those for Claude and GPT, and ChatGPT shows its extra limits. Choose which two under **Limits to show**.
+- Click the bell next to an empty limit to get one notification when you can use it again.
+
+### Fixed
+
+- Linux: large app icons no longer cover the ring around them.
+
+## v0.1.0
+
+The first public version, for macOS and Linux.
+
+- A calendar of every charge, what is left to pay this month, statistics, and a forecast for 12 months.
+- The remaining limits of nine AI services, with low limit warnings and account detection.
+- Eight themes, a theme editor, and desktop widgets on macOS.
+- Import and export as CSV files.
