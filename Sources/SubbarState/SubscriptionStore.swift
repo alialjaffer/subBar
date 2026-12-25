@@ -110,7 +110,7 @@ public final class SubscriptionStore {
     }
 
     package var hasExamples: Bool {
-        subscriptions.contains(where: \.isExample)
+        subscriptions.contains { $0.sharesAppWithExample && $0.isExample }
     }
 
     package func removeExamples() {

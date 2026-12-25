@@ -24,21 +24,21 @@ A theme is a JSON file with a `name` and a `light` section, a `dark` section, or
 
 These roles are optional. `highlight` and `highlightText` color the selected option, switches, and icon labels, and `accent` does that work without them. `rings` colors the binding rings. `washes` is a list of up to four colors for the gradient and wash backgrounds.
 
-The optional `style` section changes everything that is not a color. Leave out a key to get the first value. Numbers outside the range move to its nearest end.
+The optional `style` section changes everything that is not a color. Leave out a key to get its default. Numbers outside the range move to its nearest end. Defaults and ranges are in `ThemeStyle`.
 
 | Key | Values |
 | --- | --- |
-| `fonts` | `titles`, `text`, and `numbers`. Each is `System`, `Serif`, `Rounded`, `Monospaced`, `Fraunces`, `Karla`, `Spline Sans Mono`, or the family name of a font on the Mac. A font that is missing becomes `System`. |
-| `textScale` | 1, from 0.85 to 1.15 |
-| `radius` | 18, from 0 to 28 |
+| `fonts` | `titles`, `text`, and `numbers`. Each is one of `ThemeStyle.Fonts.builtIn`, or the family name of a font on the Mac. A font that is missing becomes `System`. |
+| `textScale` | A number that scales the text |
+| `radius` | A number for the corner radius |
 | `buttons` | `rounded`, `pill` |
-| `iconTilt` | 6 degrees, from 0 to 15 |
-| `iconRoundness` | 0.23, from 0 for square icons to 0.5 for circles |
+| `iconTilt` | A number of degrees |
+| `iconRoundness` | A number. 0 gives square icons, and higher values give rounder ones. |
 | `calendar` | `notebook` with stacked pages, `panel` for a flat card, `strip` for one scrolling row of the days that have charges |
 | `rings` | `metal`, `none`. Only the notebook has rings. |
 | `limits` | `strip` for a row of round icons with a clock around each one, `list` with a bar for each AI limit |
 | `backdrop` | `none`, `gradient`, `wash` for soft blurred colors on paper grain, `picture` |
-| `pictureFade` | 0.65, from 0 to 0.95. It covers the picture with `background` so that text stays readable. |
+| `pictureFade` | A number. It covers the picture with `background` so that text stays readable. |
 
 `picture` sits next to `style` and holds a JPEG as Base64 text. A theme file can be up to 4 MB.
 

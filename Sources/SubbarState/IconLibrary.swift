@@ -44,26 +44,34 @@ public final class IconLibrary<Image: IconImage> {
         images = images.filter { ids.contains($0.key) }
         await cache.removeAll(except: ids)
         add(await cache.stored(ids.subtracting(images.keys)))
-        guard let downloaded = try? await cache.download(ids.subtracting(images.keys)) else { return false }
-        add(downloaded)
-        return ids.isSubset(of: images.keys)
+        return await download(ids)
     }
 
     package func load(_ ids: Set<Int>) async -> Bool {
         let missing = ids.subtracting(images.keys)
         guard !missing.isEmpty else { return true }
         add(await cache.stored(missing))
-        let unfetched = ids.subtracting(images.keys)
-        guard !unfetched.isEmpty else { return true }
-        guard let downloaded = try? await cache.download(unfetched) else { return false }
-        add(downloaded)
+        return await download(ids)
+    }
+
+    private func download(_ ids: Set<Int>) async -> Bool {
+        do {
+            try await cache.download(ids.subtracting(images.keys)) { id, data in await self.received(id, data) }
+        } catch {
+            return false
+        }
         return ids.isSubset(of: images.keys)
+    }
+
+    private func received(_ id: Int, _ data: Data) {
+        guard !Task.isCancelled else { return }
+        add([id: data])
     }
 
     private func add(_ icons: [Int: Data]) {
         guard !icons.isEmpty else { return }
-        tinted = TintedIcons<Image>()
         for (id, data) in icons {
+            tinted.forget(id)
             if let image = Image(data: data) { images[id] = image }
         }
     }

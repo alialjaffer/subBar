@@ -40,7 +40,7 @@ package final class ThemeApplier {
             return
         }
         let picture = nextPictureFile(for: palette.picture)
-        Styles.load(css: SharedStyle.css(for: palette, picturePath: picture.path))
+        Styles.load(css: SharedStyle.css(for: palette, picturePath: picture.path) + "\n" + ThemeControlsCSS.rules)
         removeBackdropFile(picture.previous)
         WindowBackdrop.apply(palette.style.backdrop, to: window)
     }

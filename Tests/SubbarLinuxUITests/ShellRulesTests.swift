@@ -14,12 +14,20 @@ struct ShellRulesTests {
         #expect(ThemeAppearance.resolve(forced: nil, prefersDark: false) == .light)
     }
 
-    @Test func panelHeightGrowsWithTrackedRowsUpToThree() {
-        #expect(PanelMetrics.usageHeight(for: 0) == 0)
-        #expect(PanelMetrics.usageHeight(for: 1) == 72)
-        #expect(PanelMetrics.usageHeight(for: 5) == 164)
-        #expect(PanelMetrics.maximumHeight(trackedCount: 0) == 690)
-        #expect(PanelMetrics.maximumHeight(trackedCount: 5) == 854)
+    @Test func listPanelHeightGrowsWithTrackedRowsUpToThree() {
+        #expect(PanelMetrics.usageHeight(for: 0, layout: .list) == 0)
+        #expect(PanelMetrics.usageHeight(for: 1, layout: .list) == 72)
+        #expect(PanelMetrics.usageHeight(for: 5, layout: .list) == 164)
+        #expect(PanelMetrics.maximumHeight(trackedCount: 0, layout: .list) == 690)
+        #expect(PanelMetrics.maximumHeight(trackedCount: 5, layout: .list) == 854)
+    }
+
+    @Test func stripPanelHeightFitsItsRows() {
+        #expect(PanelMetrics.usageHeight(for: 0, layout: .strip) == 0)
+        #expect(PanelMetrics.usageHeight(for: 1, layout: .strip) == 104)
+        #expect(PanelMetrics.usageHeight(for: 5, layout: .strip) == 104)
+        #expect(PanelMetrics.usageHeight(for: 6, layout: .strip) == 182)
+        #expect(PanelMetrics.maximumHeight(trackedCount: 1, layout: .strip) == 794)
     }
 
     @Test func sidePanelWidthFollowsThePanel() {

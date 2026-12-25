@@ -69,6 +69,16 @@ private struct FakeRates: ExchangeRateSource {
         #expect(try FrankfurterClient.rates(from: Data(json.utf8)) == ["SAR": Decimal(string: "3.75")!])
     }
 
+    @Test func staleLabelAppearsOnlyWhenRatesAreNotFresh() {
+        let fetchedAt = CalendarDay(year: 2026, month: 12, day: 20).date(timeZone: .gmt)
+        let rates = ExchangeRates(fetchedAt: fetchedAt, perDollar: ["SAR": Decimal(string: "3.75")!])
+        let expected = CalendarDay(year: 2026, month: 12, day: 20).mediumLabel
+        #expect(rates.staleLabel(at: fetchedAt, timeZone: .gmt) == nil)
+        #expect(rates.staleLabel(at: fetchedAt + 86_399, timeZone: .gmt) == nil)
+        #expect(rates.staleLabel(at: fetchedAt + 86_400, timeZone: .gmt) == expected)
+        #expect(rates.staleLabel(at: fetchedAt - 1, timeZone: .gmt) == expected)
+    }
+
     @Test func timeZoneDecidesTheCurrencyBeforeTheLocale() {
         let table = "#code\tcoordinates\tTZ\nSA\t+2438+04643\tAsia/Riyadh\nGB\t+513030-0000731\tEurope/London\tnote\n"
         func detect(_ zone: String) -> String {

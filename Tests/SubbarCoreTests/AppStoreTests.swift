@@ -56,9 +56,9 @@ private struct FakeCatalog: AppCatalog {
         let ids = Set(1...20)
 
         #expect(await cache.stored(ids).isEmpty)
-        #expect(try await cache.download(ids).count == 20)
+        try await cache.download(ids) { _, _ in }
         #expect(await cache.stored(ids).count == 20)
-        #expect(try await cache.download([]).isEmpty)
+        try await cache.download([]) { _, _ in }
         #expect(await catalog.log.lookups == [ids])
 
         await cache.removeAll(except: [3])

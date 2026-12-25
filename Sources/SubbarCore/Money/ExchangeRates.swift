@@ -15,6 +15,10 @@ public struct ExchangeRates: Codable, Equatable, Sendable {
         (0..<Self.lifetime).contains(now.timeIntervalSince(fetchedAt))
     }
 
+    public func staleLabel(at now: Date, timeZone: TimeZone = .current) -> String? {
+        isFresh(at: now) ? nil : CalendarDay(fetchedAt, timeZone: timeZone).mediumLabel
+    }
+
     func convert(_ amount: Decimal, from source: String, to target: String) -> Decimal? {
         guard let sourceRate = perDollar[source], let targetRate = perDollar[target], sourceRate > 0 else {
             return nil
@@ -25,7 +29,7 @@ public struct ExchangeRates: Codable, Equatable, Sendable {
 
 public struct CurrencyConverter: Sendable {
     public let main: String
-    private let rates: ExchangeRates?
+    public let rates: ExchangeRates?
 
     public init(main: String, rates: ExchangeRates?) {
         self.main = main
@@ -35,6 +39,11 @@ public struct CurrencyConverter: Sendable {
     public func price(of subscription: Subscription) -> Decimal? {
         guard subscription.currency != main else { return subscription.price }
         return rates?.convert(subscription.price, from: subscription.currency, to: main)
+    }
+
+    func ratesUsed(for subscription: Subscription) -> ExchangeRates? {
+        guard subscription.currency != main, price(of: subscription) != nil else { return nil }
+        return rates
     }
 }
 

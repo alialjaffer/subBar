@@ -12,6 +12,13 @@ private struct CountedRates: ExchangeRateSource {
     }
 }
 
+private struct StalledRates: ExchangeRateSource {
+    func ratesPerDollar() async throws -> [String: Decimal] {
+        try await Task.sleep(for: .seconds(60))
+        return [:]
+    }
+}
+
 private struct SlowLimits: UsageSource {
     let counts: Counts
     var delays: [Duration] = [.milliseconds(150)]
@@ -57,6 +64,19 @@ private struct SlowLimits: UsageSource {
             Issue.record("The limits were lost: \(String(describing: usage.readings[account]))")
             return
         }
+    }
+
+    @Test func savedRatesShowWhileNewOnesLoad() async throws {
+        let file = scratchFolder()
+        let old = ExchangeRates(fetchedAt: Date(timeIntervalSince1970: 1_000_000), perDollar: ["SAR": 4])
+        try JSONEncoder().encode(old).write(to: file)
+        let model = CurrencyModel(
+            cache: ExchangeRateCache(file: file, source: StalledRates()), defaults: scratchDefaults(), detected: "SAR")
+        model.chosen = "SAR"
+        let loop = Task { await model.keepFresh(for: ["USD"]) }
+        for _ in 0..<500 where model.rates == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.rates == old)
+        loop.cancel()
     }
 
     @Test func stoppingTheLoopDoesNotSpoilAReadInProgress() async throws {

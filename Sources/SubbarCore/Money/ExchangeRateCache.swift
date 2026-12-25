@@ -51,9 +51,13 @@ public actor ExchangeRateCache {
         self.source = source
     }
 
+    public func saved() -> ExchangeRates? {
+        loaded = loaded ?? readFile()
+        return loaded
+    }
+
     public func rates(now: Date = .now) async -> ExchangeRates? {
-        let saved = loaded ?? readFile()
-        loaded = saved
+        let saved = saved()
         if let saved, saved.isFresh(at: now) { return saved }
         let latest = await latestRates()
         guard !latest.isEmpty else { return saved }

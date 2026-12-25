@@ -99,7 +99,10 @@ package final class PanelWindow {
     }
 
     private func maximumHeight() -> Int {
-        PanelMetrics.maximumHeight(trackedCount: context.store.trackedSubscriptions.count)
+        PanelMetrics.maximumHeight(
+            trackedCount: context.store.trackedSubscriptions.count,
+            layout: context.palette?.style.limits ?? .strip
+        )
     }
 
     private func scrim() -> Widget {

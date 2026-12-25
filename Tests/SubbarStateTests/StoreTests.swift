@@ -20,6 +20,16 @@ import Testing
         #expect(file.items.map(\.name) == ["Mine", "New"])
     }
 
+    @Test func onlyUntouchedExamplesCountAsExamples() {
+        let store = SubscriptionStore(repository: FakeFile([plan("Spotify", appID: 324_684_580)]), secrets: NoSecrets())
+        #expect(!store.hasExamples)
+        store.addExamples(in: testDay.calendarMonth)
+        #expect(store.hasExamples)
+        store.removeExamples()
+        #expect(!store.hasExamples)
+        #expect(store.subscriptions.map(\.name) == ["Spotify"])
+    }
+
     @Test func savingAnOpenEditorKeepsAnIconFoundMeanwhile() {
         let original = plan("Netflix")
         let store = SubscriptionStore(repository: FakeFile([original]), secrets: NoSecrets())

@@ -19,16 +19,22 @@ public actor IconCache {
         }
     }
 
-    public func download(_ ids: Set<Int>) async throws -> [Int: Data] {
-        guard !ids.isEmpty else { return [:] }
+    public func download(_ ids: Set<Int>, onIcon: @Sendable (Int, Data) async -> Void) async throws {
+        guard !ids.isEmpty else { return }
         let listings = try await catalog.listings(for: ids)
-        let icons = await fetchArtwork(for: listings)
         try Task.checkCancellation()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for (id, data) in icons {
-            try data.write(to: file(for: id), options: .atomic)
+        let catalog = catalog
+        let results = listings.results(limit: HTTPClient.connectionsPerHost) { listing in
+            (listing.id, try? await catalog.artwork(at: listing.artwork))
         }
-        return icons
+        for await (id, data) in results {
+            guard let data else { continue }
+            try Task.checkCancellation()
+            try data.write(to: file(for: id), options: .atomic)
+            await onIcon(id, data)
+        }
+        try Task.checkCancellation()
     }
 
     public func removeAll(except ids: Set<Int>) {
@@ -37,16 +43,6 @@ public actor IconCache {
         for file in files where !kept.contains(file.lastPathComponent) {
             try? FileManager.default.removeItem(at: file)
         }
-    }
-
-    private func fetchArtwork(for listings: [AppListing]) async -> [Int: Data] {
-        let catalog = catalog
-        var icons: [Int: Data] = [:]
-        let results = listings.results(limit: HTTPClient.connectionsPerHost) { listing in
-            (listing.id, try? await catalog.artwork(at: listing.artwork))
-        }
-        for await (id, data) in results { icons[id] = data }
-        return icons
     }
 
     private func file(for id: Int) -> URL {

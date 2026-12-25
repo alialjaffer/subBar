@@ -45,4 +45,44 @@ import Testing
         #expect(MonthBalanceCaption.caption(mixed, format: format, currency: "SAR").hasSuffix(
             ", without 1 in other currencies"))
     }
+
+    @Test func staleRatesDateAppearsOnlyWhenAStaleRateWasUsed() {
+        let fetchedAt = CalendarDay(year: 2026, month: 12, day: 20).date(timeZone: .gmt)
+        let rates = ExchangeRates(fetchedAt: fetchedAt, perDollar: ["SAR": Decimal(string: "3.75")!])
+        let converter = CurrencyConverter(main: "SAR", rates: rates)
+        let staleNow = fetchedAt + 86_400
+        let freshNow = fetchedAt + 3600
+        let dateLabel = CalendarDay(year: 2026, month: 12, day: 20).mediumLabel
+
+        let foreign = MonthBalance(
+            [item(5, "USD", 9)].charges(in: december), in: december,
+            today: CalendarDay(year: 2026, month: 12, day: 1), using: converter)
+        #expect(
+            MonthBalanceCaption.caption(foreign, format: format, currency: "SAR", now: freshNow, timeZone: .gmt)
+                == "Due in December")
+        #expect(
+            MonthBalanceCaption.caption(foreign, format: format, currency: "SAR", now: staleNow, timeZone: .gmt)
+                == "Due in December, rates from \(dateLabel)")
+
+        let sameCurrency = MonthBalance(
+            [item(10, "SAR", 5)].charges(in: december), in: december,
+            today: CalendarDay(year: 2026, month: 12, day: 1), using: converter)
+        #expect(
+            MonthBalanceCaption.caption(sameCurrency, format: format, currency: "SAR", now: staleNow, timeZone: .gmt)
+                == "Due in December")
+
+        let missingQuote = MonthBalance(
+            [item(5, "XYZ", 9)].charges(in: december), in: december,
+            today: CalendarDay(year: 2026, month: 12, day: 1), using: converter)
+        #expect(
+            MonthBalanceCaption.caption(missingQuote, format: format, currency: "SAR", now: staleNow, timeZone: .gmt)
+                == "Due in December, without 1 in other currencies")
+
+        let mixed = MonthBalance(
+            [item(5, "USD", 9), item(5, "XYZ", 10)].charges(in: december), in: december,
+            today: CalendarDay(year: 2026, month: 12, day: 1), using: converter)
+        #expect(
+            MonthBalanceCaption.caption(mixed, format: format, currency: "SAR", now: staleNow, timeZone: .gmt)
+                == "Due in December, without 1 in other currencies, rates from \(dateLabel)")
+    }
 }

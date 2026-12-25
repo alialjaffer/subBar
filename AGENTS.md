@@ -43,29 +43,13 @@ Run `make uninstall`. If the user connected Claude Code, tell them to remove the
 
 ## Change the code
 
-| Module | Content |
-| --- | --- |
-| `SubbarCore` | Billing dates, currencies, themes, AI limits, and storage. No UI. |
-| `SubbarState` | Subscriptions, prices, usage, themes, updates, and icons. No UI. |
-| `SubbarDesign` | Colors and views that the app and the widgets share |
-| `SubbarUI` | The panel and its views |
-| `SubbarWidgetUI`, `SubbarWidget` | The widgets, and the extension that contains them |
-| `StatusLineHelper` | The command that Claude Code runs to share its limits |
-| `MakeIcon` | Draws the app icon |
-| `GtkKit`, `CGtk` | Swift layer over GTK 4 (Linux) |
-| `SubbarTray`, `CGio` | StatusNotifierItem tray icon and D-Bus menu (Linux) |
-| `SubbarLinuxStyle` | Themes as GTK CSS and icon names (Linux) |
-| `SubbarLinuxServices` | Install folder, build metadata, and autostart entry (Linux) |
-| `SubbarLinuxUI` | Shared components, window shell, notifications, and screens (Linux) |
-| `SubbarLinux` | The `subbar` executable (Linux) |
-| `LinuxPreview` | Renders individual Linux screens with sample data |
+- Module boundaries are the targets in `Package.swift`. `SubbarCore` and `SubbarState` list no UI module as a dependency, so they cannot import one.
 
 - On macOS, build with `scripts/swiftpm.sh`, not with `swift` directly.
 - `SubbarCore` and `StatusLineHelper` also build on Linux. After you change them, run `scripts/test-linux.sh ubuntu:noble fedora:45`, which needs Docker.
 - On Linux, do not mark `XCTestCase` classes with `@MainActor` (it aborts XCTest on Fedora); use a plain class and wrap test bodies in `MainActor.assumeIsolated`.
 - Linux inherits a blocked signal mask into child processes; use `ProcessSignals` / `withDefaultSignalMask` when spawning helpers in tests.
 - Run headless Linux GTK tests with `xvfb-run -a dbus-run-session env GTK_A11Y=none swift test` (use `GTK_A11Y=test` for accessibility property tests).
-- Do not add code comments.
 - Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarState` go in `SubbarStateTests`.
 - Widgets run in a sandbox and can only read `~/Library/Application Support/Subbar`. The app writes `widget.json` there.
 - Use the skills in `.claude/skills` to add an AI provider or to work with themes.

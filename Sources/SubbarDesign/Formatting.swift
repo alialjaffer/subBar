@@ -3,7 +3,7 @@ import SubbarCore
 extension SubscriptionCategory {
     package var symbol: String {
         switch self {
-        case .ai: "sparkles"
+        case .ai: "cpu"
         case .video: "play.tv"
         case .music: "music.note"
         case .games: "gamecontroller"

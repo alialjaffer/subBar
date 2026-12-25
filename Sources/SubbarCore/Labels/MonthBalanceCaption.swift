@@ -7,17 +7,25 @@ public enum MonthBalanceCaption {
         balance.isFullyPaid ? allPaidTitle : format.string(balance.remaining.amount, in: currency)
     }
 
-    public static func caption(_ balance: MonthBalance, format: MoneyFormat, currency: String) -> String {
+    public static func caption(
+        _ balance: MonthBalance, format: MoneyFormat, currency: String, now: Date = .now,
+        timeZone: TimeZone = .current
+    ) -> String {
         let month = balance.month.name
         let total = format.string(balance.total.amount, in: currency)
-        let text = if balance.isFullyPaid {
+        var text = if balance.isFullyPaid {
             "\(total) paid in \(month)"
         } else if balance.isPartlyPaid {
             "Left of \(total) in \(month)"
         } else {
             "Due in \(month)"
         }
-        guard balance.total.unconvertedCount > 0 else { return text }
-        return "\(text), without \(balance.total.unconvertedCount) in other currencies"
+        if balance.total.unconvertedCount > 0 {
+            text += ", without \(balance.total.unconvertedCount) in other currencies"
+        }
+        if let date = balance.rates?.staleLabel(at: now, timeZone: timeZone) {
+            text += ", rates from \(date)"
+        }
+        return text
     }
 }
