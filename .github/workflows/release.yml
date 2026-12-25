@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag, such as v0.2.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Compare the tag with the version of the app
+        run: git show "$TAG:Resources/Info.plist" | grep -qF "<key>CFBundleShortVersionString</key><string>${TAG#v}</string>"
+      - name: Write the notes
+        run: ./scripts/release-notes.sh "$TAG" | tee notes.md
+      - name: Publish
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "subBar $TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --verify-tag --title "subBar $TAG" --notes-file notes.md
+          fi

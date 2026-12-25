@@ -53,4 +53,5 @@ Run `make uninstall`. If the user connected Claude Code, tell them to remove the
 - Put logic in `SubbarCore` with a test. Keep views free of it. Tests for state in `SubbarState` go in `SubbarStateTests`.
 - Widgets run in a sandbox and can only read `~/Library/Application Support/Subbar`. The app writes `widget.json` there.
 - Use the skills in `.claude/skills` to add an AI provider or to work with themes.
+- When users can notice a change, add a line to `CHANGELOG.md` under `## Unreleased`. `CONTRIBUTING.md` has the release steps.
 - Commit with a one-line message and no AI attribution.

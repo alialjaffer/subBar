@@ -95,6 +95,19 @@ Without arguments, `scripts/test-linux.sh` runs `ubuntu:noble`.
 - Leave `@MainActor` off `XCTestCase` subclasses because it aborts XCTest on Fedora. Use a plain class and wrap test bodies in `MainActor.assumeIsolated`.
 - Child processes on Linux inherit a blocked signal mask. Use `ProcessSignals` / `withDefaultSignalMask` when spawning helpers in tests.
 
+## Changelog and releases
+
+When users can notice a change, add a line to `CHANGELOG.md` under `## Unreleased`. Write what they can do now, not what the code does.
+
+To release a version:
+
+1. Rename `## Unreleased` in `CHANGELOG.md` to the new version, such as `## v0.3.0`.
+2. Set `CFBundleShortVersionString` in `Resources/Info.plist` and `Resources/Widget-Info.plist` to the same number, and add 1 to `CFBundleVersion`.
+3. Run `./scripts/release-notes.sh v0.3.0` to read the notes.
+4. Commit, then push the tag: `git tag -a v0.3.0 -m "subBar v0.3.0" && git push origin main v0.3.0`.
+
+The `Release` workflow tests the tag on macOS, Ubuntu, and Fedora, and then publishes the release. If the changelog has no text for the tag, the notes list the commit titles.
+
 ## Repo skills
 
 - [add-ai-provider](.claude/skills/add-ai-provider/SKILL.md) walks through adding a new AI usage provider.
