@@ -28,7 +28,6 @@ struct SettingsPanel: View {
             .padding([.horizontal, .top], 14)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if updates.isAvailable { UpdateSection() }
                     LabeledContent("Main currency") { currencyField }
                     LabeledContent("Week starts on") {
                         SegmentedChoice(options: [7, 1, 2].map { ($0, WeekdayLabels.abbreviated($0)) }, selection: $firstWeekday)
@@ -44,18 +43,26 @@ struct SettingsPanel: View {
                             Button("Import…", action: transfer.importFile).buttonStyle(SecondaryButtonStyle())
                         }
                     }
-                    if !updates.isAvailable { UpdateSection() }
                 }
                 .labeledContentStyle(StackedFieldStyle())
                 .padding(14)
             }
             .scrollIndicators(.never)
+            .overlay(alignment: .bottom) {
+                if let card = updates.card {
+                    UpdateCard(card: card, onClose: updates.closeCard)
+                        .transition(.scale(scale: 0.96, anchor: .bottom).combined(with: .opacity))
+                }
+            }
+            .zIndex(1)
+            UpdateFooter()
             Button("Quit subBar") { NSApplication.shared.terminate(nil) }
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(14)
         }
         .frame(width: Self.width)
         .animation(Motion.quick, value: showsCurrencies)
+        .animation(Motion.quick, value: updates.card)
     }
 
     private var currencyField: some View {

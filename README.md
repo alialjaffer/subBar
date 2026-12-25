@@ -50,7 +50,7 @@ There is no signed download, so subBar builds from source.
 - Ubuntu / Debian: `sudo apt install -y pkg-config libgtk-4-dev libsecret-1-dev make`, plus [Swift 6](https://www.swift.org/install/linux/).
 - Linux build: `./scripts/linux/check-tools.sh && make test && make install` (installs to `~/.local/lib/subbar`, linked in `~/.local/bin`).
 
-**Keep the cloned folder** so subBar can update itself. Once a day it checks for a new [release](https://github.com/alialjaffer/subBar/releases). Click **Update and restart** in **Settings** to get it and rebuild. Local changes stay untouched, and a failed build keeps your current version.
+**Keep the cloned folder** so subBar can update itself. Once a day it checks for a new [release](https://github.com/alialjaffer/subBar/releases). Click **Update to** in **Settings** to get it and rebuild, or **What's new** to read the changes first. Local changes stay untouched, and a failed build keeps your current version.
 
 Run `make uninstall` to remove the app.
 

@@ -2,6 +2,14 @@
 
 What changed for people who use subBar. The newest version is first.
 
+## Unreleased
+
+### Changed
+
+- The update button stays in one place in Settings, and nothing moves when there is a new version. Click **What's new** to read what changed.
+- A link under the version number opens the changelog.
+- When an update fails, the reason stays on the screen until you close it.
+
 ## v0.3.0
 
 ### Added

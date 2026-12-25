@@ -68,14 +68,12 @@ public final class SettingsScreen: Box {
         let csv = stackedField("Subscriptions as CSV", Box(.horizontal, spacing: 8, children: [export, importButton]))
 
         let content = Box(.vertical, spacing: 18, children: [
-            SettingsUpdateSection(updates: updates, version: version, showsWhenAvailable: true),
             stackedField("Main currency", CurrencyField(context: context, state: state)),
             stackedField("Week starts on", week),
             upcoming,
             login,
             loginError,
             csv,
-            SettingsUpdateSection(updates: updates, version: version, showsWhenAvailable: false),
         ])
         .margin(14)
 
@@ -84,7 +82,8 @@ public final class SettingsScreen: Box {
             .align(horizontal: .center)
             .margin(14)
 
-        super.init(.vertical, children: [header, ScrollArea(content).vexpand(), quit])
+        let body = Overlay(child: ScrollArea(content).vexpand(), overlays: [updateCardSlot(updates)]).vexpand()
+        super.init(.vertical, children: [header, body, updateFooter(updates, version: version), quit])
         css("side-panel").sizeRequest(width: Self.width)
     }
 }

@@ -1,4 +1,3 @@
-import CGtk
 import Foundation
 import GtkKit
 import SubbarCore
@@ -36,8 +35,6 @@ enum ThemeFileActions {
     }
 
     static func showInFileManager(_ file: URL) {
-        let launcher = gtk_uri_launcher_new(file.deletingLastPathComponent().absoluteString)
-        gtk_uri_launcher_launch(launcher, nil, nil, nil, nil)
-        g_object_unref(UnsafeMutableRawPointer(launcher))
+        LinkOpener.open(file.deletingLastPathComponent().absoluteString)
     }
 }

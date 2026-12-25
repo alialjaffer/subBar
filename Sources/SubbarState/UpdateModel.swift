@@ -10,17 +10,19 @@ public final class UpdateModel {
     package private(set) var activity = Activity.none
     package private(set) var version: String?
     package private(set) var changes: [String] = []
-    package private(set) var message: String?
+    package private(set) var problem: String?
+    package private(set) var isConfirmedCurrent = false
+    package private(set) var showsNews = false
 
     private static let checkInterval = Duration.seconds(24 * 60 * 60)
 
-    private let checkout: SourceCheckout?
+    private let source: (any UpdateSource)?
 
-    public init(checkout: SourceCheckout?) {
-        self.checkout = checkout
+    public init(checkout: (any UpdateSource)?) {
+        source = checkout
     }
 
-    package var canUpdate: Bool { checkout != nil }
+    package var canUpdate: Bool { source != nil }
     package var isAvailable: Bool { version != nil }
 
     public func start() {
@@ -37,42 +39,50 @@ public final class UpdateModel {
 
     @discardableResult
     package func check(isQuiet: Bool = false) async -> Bool {
-        guard let checkout, activity == .none else { return true }
+        guard let source, activity == .none else { return true }
         activity = .checking
-        message = nil
+        isConfirmedCurrent = false
+        if !isQuiet { closeCard() }
         defer { activity = .none }
         do {
-            let status = try await checkout.status()
+            let status = try await source.status()
             (version, changes) = if case .available(let version, let changes) = status { (version, changes) } else { (nil, []) }
-            message = isQuiet ? nil : Self.message(for: status)
+            if !isQuiet {
+                isConfirmedCurrent = status == .current
+                if status == .noRemote { problem = Self.noRemote }
+            }
             return true
         } catch {
-            if !isQuiet { message = error.localizedDescription }
+            if !isQuiet { problem = error.localizedDescription }
             return false
         }
     }
 
-    package func dismissMessage() {
-        message = nil
+    package func toggleNews() {
+        problem = nil
+        showsNews.toggle()
+    }
+
+    package func closeCard() {
+        problem = nil
+        showsNews = false
+    }
+
+    package func forgetConfirmation() {
+        isConfirmedCurrent = false
     }
 
     package func install() async {
-        guard let checkout, activity == .none else { return }
+        guard let source, activity == .none else { return }
         activity = .installing
-        message = nil
+        closeCard()
         defer { activity = .none }
         do {
-            try await checkout.install()
+            try await source.install()
         } catch {
-            message = error.localizedDescription
+            problem = error.localizedDescription
         }
     }
 
-    private static func message(for status: SourceCheckout.Status) -> String? {
-        switch status {
-        case .available: nil
-        case .current: "You have the latest version."
-        case .noRemote: "This copy was built from a folder that is not linked to an online repository."
-        }
-    }
+    private static let noRemote = "This copy was built from a folder that is not linked to an online repository."
 }

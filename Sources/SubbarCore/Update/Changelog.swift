@@ -1,6 +1,8 @@
 import Foundation
 
 public enum Changelog {
+    public static let page = "https://github.com/alialjaffer/subBar/blob/main/CHANGELOG.md"
+
     static func changes(in text: String, after installed: String?) -> [String] {
         var changes: [String] = []
         var version: String?

@@ -119,6 +119,7 @@ enum CSSFonts {
         [
             block(".secondary", ["color: \(CSSValue.hex(palette.secondaryText));"]),
             block(".muted", ["color: \(CSSValue.hex(palette.mutedText));"]),
+            block(".link", ["text-decoration: underline;"]),
             block(".on-accent", ["color: \(CSSValue.hex(palette.accentText));"]),
             block(".accent-text", ["color: \(CSSValue.hex(palette.accent));"]),
             block(".highlight-text", ["color: \(CSSValue.hex(palette.highlightText));"]),
