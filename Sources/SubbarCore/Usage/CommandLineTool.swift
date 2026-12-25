@@ -20,7 +20,7 @@ struct CommandLineTool: Sendable {
     static let standardFolders = systemFolders + ["~/.local/bin", "~/.opencode/bin", "~/.grok/bin", "~/.bun/bin"]
     private static let timeLimit: TimeInterval = 45
 
-    private static let knownCommands = Locked<Set<Version>>([])
+    private static let commandResults = Locked<[Version: Bool]>([:])
 
     private struct Version: Hashable {
         let path: String
@@ -67,14 +67,14 @@ struct CommandLineTool: Sendable {
 
     func hasCommand(_ name: String, environment: [String: String] = [:]) async throws -> Bool {
         let version = Version(executable: executable, command: name)
-        if let version, Self.knownCommands.withLock({ $0.contains(version) }) { return true }
+        if let version, let isFound = Self.commandResults.withLock({ $0[version] }) { return isFound }
         let help = try await run(["--help"], environment: environment)
         let isFound = String(decoding: help.output, as: UTF8.self)
             .split(whereSeparator: \.isNewline)
             .contains { line in
                 line.first?.isWhitespace == true && line.split(whereSeparator: \.isWhitespace).first == name[...]
             }
-        if isFound, let version { Self.knownCommands.withLock { _ = $0.insert(version) } }
+        if let version { Self.commandResults.withLock { $0[version] = isFound } }
         return isFound
     }
 
