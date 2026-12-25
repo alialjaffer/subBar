@@ -29,6 +29,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     public var toolLocation: String?
     public var signIn: String?
     public var clock = LimitClock.fiveHour
+    public var limitGroups: [String] = []
     public var hasCharges = true
     public var warnBelow: Decimal?
     public var paymentMarks: [PaymentMark] = []
@@ -78,6 +79,7 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
         toolLocation = try values.decodeIfPresent(String.self, forKey: .toolLocation)
         signIn = try values.decodeIfPresent(String.self, forKey: .signIn)
         clock = try values.decodeIfPresent(LimitClock.self, forKey: .clock) ?? .fiveHour
+        limitGroups = try values.decodeIfPresent([String].self, forKey: .limitGroups) ?? []
         hasCharges = try values.decodeIfPresent(Bool.self, forKey: .hasCharges) ?? true
         warnBelow = try values.decodeIfPresent(Decimal.self, forKey: .warnBelow)
         paymentMarks = try values.decodeIfPresent([PaymentMark].self, forKey: .paymentMarks) ?? []
@@ -95,6 +97,10 @@ public struct Subscription: Identifiable, Hashable, Codable, Sendable {
     public func hasLowBalance(_ report: UsageReport) -> Bool {
         guard let warnBelow, let balance = report.balance else { return false }
         return balance.amount < warnBelow
+    }
+
+    public func limits(in report: UsageReport) -> [ShownLimits] {
+        report.shown(limitGroups)
     }
 
     public func lowMeters(in report: UsageReport) -> [UsageMeter] {

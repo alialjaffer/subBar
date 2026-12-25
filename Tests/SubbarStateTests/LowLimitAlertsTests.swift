@@ -4,7 +4,7 @@ import Testing
 @testable import SubbarState
 
 @MainActor
-private final class FakeNotifier: Notifier {
+final class FakeNotifier: Notifier {
     var isOn: Bool? = true
     private(set) var bodies: [String] = []
 
@@ -20,6 +20,17 @@ private final class FakeNotifier: Notifier {
         bodies.append("\(title): \(body)")
         return true
     }
+
+    var deliversWhenClosed = true
+    private(set) var planned: [String: Date] = [:]
+
+    func schedule(id: String, title: String, body: String, at date: Date) async -> Bool {
+        guard isOn == true else { return false }
+        planned[id] = date
+        return true
+    }
+
+    func cancel(id: String) async { planned[id] = nil }
 }
 
 private struct Balance: UsageSource {

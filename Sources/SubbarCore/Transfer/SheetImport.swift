@@ -171,6 +171,12 @@ private struct SheetRow {
         }) {
             result.clock = clock ?? .fiveHour
         }
+        if let groups = try optional(.limitGroups, expected: "at most \(LimitGroup.mostShown) limit groups", parse: { text in
+            let ids = text.split(separator: " ").map(String.init)
+            return ids.count <= LimitGroup.mostShown ? ids : nil
+        }) {
+            result.limitGroups = groups ?? []
+        }
         if let amount = try optional(.warnBelow, expected: "a number such as 5", parse: { Decimal(sheetText: $0) }) {
             result.warnBelow = amount
         }

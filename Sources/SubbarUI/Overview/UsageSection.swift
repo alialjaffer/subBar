@@ -81,7 +81,9 @@ struct UsageSection: View {
             if let balance = report.balance {
                 BalanceView(balance: balance, format: currency.format)
             }
-            ForEach(report.meters, id: \.self) { MeterView(meter: $0) }
+            ForEach(subscription.listedMeters(in: report, at: .now), id: \.self) {
+                MeterView(title: $0.title, meter: $0.meter)
+            }
             if let credits = report.credits { BalanceView(credits: credits) }
         case .problem(let message):
             Text(message)

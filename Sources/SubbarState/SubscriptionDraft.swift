@@ -21,6 +21,7 @@ package struct SubscriptionDraft {
     package var toolLocation: String
     package var signIn: String
     package var clock: LimitClock
+    package private(set) var limitGroups: [String]
     package var warnBelow: Decimal?
     package var apiKey = ""
     package private(set) var appID: Int?
@@ -49,6 +50,7 @@ package struct SubscriptionDraft {
         toolLocation = subscription?.toolLocation ?? ""
         signIn = subscription?.signIn ?? ""
         clock = subscription?.clock ?? .fiveHour
+        limitGroups = subscription?.limitGroups ?? []
         warnBelow = subscription?.warnBelow
         appID = subscription?.appID
         usage = subscription?.usage
@@ -87,6 +89,7 @@ package struct SubscriptionDraft {
         subscription.paymentMarks = original?.paymentMarks ?? []
         subscription.category = category
         subscription.clock = usageAccount == nil ? .fiveHour : clock
+        subscription.limitGroups = usageAccount == nil ? [] : limitGroups
         subscription.hasCharges = showsCharges
         subscription.warnBelow = usageAccount == nil ? nil : warnBelow.flatMap { $0 > 0 ? $0 : nil }
         return subscription
@@ -128,6 +131,7 @@ package struct SubscriptionDraft {
         toolLocation = ""
         signIn = ""
         clock = .fiveHour
+        limitGroups = []
         warnBelow = nil
         apiKey = ""
         suggestCategory()
@@ -136,6 +140,21 @@ package struct SubscriptionDraft {
     package mutating func setHasCharges(_ value: Bool) {
         hasChosenCharges = true
         hasCharges = value
+    }
+
+    package func shownGroups(of available: [LimitGroup]) -> [String] {
+        UsageReport(groups: available).shown(limitGroups).map(\.id)
+    }
+
+    package mutating func toggleGroup(_ id: String, of available: [LimitGroup]) {
+        var shown = shownGroups(of: available)
+        if let place = shown.firstIndex(of: id) {
+            guard shown.count > 1 else { return }
+            shown.remove(at: place)
+        } else {
+            shown = shown.prefix(LimitGroup.mostShown - 1) + [id]
+        }
+        limitGroups = shown
     }
 
     package mutating func show(_ listing: AppListing) {

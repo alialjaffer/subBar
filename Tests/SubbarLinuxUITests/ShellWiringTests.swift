@@ -24,6 +24,10 @@ private final class RecordingNotifier: Notifier {
         sent.append((id: id, title: title, body: body))
         return true
     }
+
+    let deliversWhenClosed = false
+    func schedule(id: String, title: String, body: String, at date: Date) async -> Bool { allowed ?? false }
+    func cancel(id: String) async {}
 }
 
 final class ShellWiringTests: XCTestCase {

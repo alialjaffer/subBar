@@ -10,31 +10,34 @@ enum LimitDialMetrics {
         size / defaultSize
     }
 
-    static func iconSize(for size: Double) -> Int {
-        Int((36 * scale(for: size)).rounded())
+    static func iconSize(for size: Double, isDouble: Bool = false) -> Int {
+        Int(((isDouble ? 30 : 36) * scale(for: size)).rounded())
     }
 
     static func tickAngle(index: Int) -> Double {
         Double(index) * (2 * .pi / Double(LimitRing.notches))
     }
 
-    static func tickRect(for size: Double, edge: Double = 0) -> (width: Double, height: Double, top: Double, radius: Double) {
+    static func tickRect(
+        for size: Double, shape: LimitRing.Shape = .single, edge: Double = 0
+    ) -> (width: Double, height: Double, top: Double, radius: Double) {
         let factor = scale(for: size)
-        let width = 1.8 * factor
-        let outward = LimitRing.outwardGrowth * edge * factor
-        let inward = LimitRing.inwardGrowth * edge * factor
-        return (width: width, height: 5 * factor + outward + inward, top: -size / 2 - outward, radius: width / 2)
+        let width = shape.width * factor
+        let outward = shape.outwardGrowth * edge * factor
+        let inward = shape.inwardGrowth * edge * factor
+        return (
+            width: width, height: shape.length * factor + outward + inward,
+            top: -shape.radius * factor - outward, radius: width / 2)
     }
 
     static func margin(for size: Double) -> Double {
-        (LimitRing.outwardGrowth * scale(for: size)).rounded(.up)
+        (LimitRing.Shape.single.outwardGrowth * scale(for: size)).rounded(.up)
     }
 
-    static func fallbackRing(for size: Double) -> (radius: Double, lineWidth: Double) {
+    static func fallbackRing(for size: Double, shape: LimitRing.Shape = .single) -> (radius: Double, lineWidth: Double) {
         let factor = scale(for: size)
-        let lineWidth = 1.8 * factor
-        let padding = 4 * factor
-        return (radius: max(size / 2 - padding - lineWidth / 2, 0), lineWidth: lineWidth)
+        let lineWidth = shape.width * factor
+        return (radius: max((shape.radius - 4) * factor - lineWidth / 2, 0), lineWidth: lineWidth)
     }
 }
 
@@ -70,20 +73,13 @@ func limitBalanceColorClass(balance: UsageReport.Balance, plan: Subscription, re
     return plan.hasLowBalance(report) ? "warning-text" : nil
 }
 
-func limitSpokenReading(for reading: UsageMonitor.Reading?, now: Date, format: MoneyFormat) -> String {
+func limitSpokenReading(
+    of plan: Subscription, for reading: UsageMonitor.Reading?, now: Date, format: MoneyFormat
+) -> String {
     switch reading {
-    case .report(let report):
-        let balance = report.balance.map { "Balance \(format.string($0.amount, in: $0.currency))" }
-        let meters = report.meters.map { meter in
-            let reset = meter.timeLeftLabel(at: now).map { ", resets in \($0)" } ?? ""
-            return "\(meter.window.label) \(meter.remainingLabel) remaining\(reset)"
-        }
-        let credits = report.credits.map { "Credits \($0.label)" }
-        return ([balance].compactMap { $0 } + meters + [credits].compactMap { $0 }).joined(separator: ". ")
-    case .problem(let message):
-        return message
-    case nil:
-        return "Loading"
+    case .report(let report): plan.spokenLimits(in: report, at: now, format: format)
+    case .problem(let message): message
+    case nil: "Loading"
     }
 }
 
@@ -93,6 +89,7 @@ func drawLimitDialRing(
     width: Double,
     height: Double,
     diameter: Double? = nil,
+    shape: LimitRing.Shape = .single,
     timeLeft: Double?,
     isBlocked: Bool,
     isLowBalance: Bool,
@@ -112,7 +109,7 @@ func drawLimitDialRing(
             : (palette?.accent.rgba() ?? RGBA(hex: 0x0A84FF))
         for index in 0..<LimitRing.notches {
             let edge = isBlocked ? 0 : ring.edge(at: index)
-            let rect = LimitDialMetrics.tickRect(for: size, edge: edge)
+            let rect = LimitDialMetrics.tickRect(for: size, shape: shape, edge: edge)
             cr.save()
             cr.translate(x: centerX, y: centerY)
             cr.rotate(LimitDialMetrics.tickAngle(index: index) + 2 * .pi * turns)
@@ -128,7 +125,7 @@ func drawLimitDialRing(
             cr.restore()
         }
     } else {
-        let ring = LimitDialMetrics.fallbackRing(for: size)
+        let ring = LimitDialMetrics.fallbackRing(for: size, shape: shape)
         let tint = isLowBalance ? (palette?.warning.rgba() ?? RGBA(hex: 0xF76B15)) : track
         cr.newPath()
         cr.arc(centerX: centerX, centerY: centerY, radius: ring.radius, startAngle: 0, endAngle: .pi * 2)
@@ -147,30 +144,35 @@ func limitDial(
     turns: Double = 0
 ) -> Widget {
     let pixelSize = Int(size.rounded())
-    let iconPixels = LimitDialMetrics.iconSize(for: size)
-    let wait = report?.blockingMeter(at: now)?.timeLeftLabel(at: now)
-    let timeLeft = report?.timeLeft(on: plan.clock, at: now)
+    let limits = report.map(plan.limits) ?? []
+    let shapes: [LimitRing.Shape] = limits.count > 1 ? [.outer, .inner] : [.single]
+    let iconPixels = LimitDialMetrics.iconSize(for: size, isDouble: limits.count > 1)
+    let wait = limits.first?.report.blockingMeter(at: now)?.timeLeftLabel(at: now)
     let isLowBalance = report.map(plan.hasLowBalance) ?? false
 
     let ring = Canvas { cr, width, height in
-        drawLimitDialRing(
-            cr,
-            width: width,
-            height: height,
-            diameter: size,
-            timeLeft: timeLeft,
-            isBlocked: wait != nil,
-            isLowBalance: isLowBalance,
-            turns: turns,
-            palette: palette
-        )
+        for (index, shape) in shapes.enumerated() {
+            let shown = index < limits.count ? limits[index].report : nil
+            drawLimitDialRing(
+                cr,
+                width: width,
+                height: height,
+                diameter: size,
+                shape: shape,
+                timeLeft: shown?.timeLeft(on: plan.clock, at: now),
+                isBlocked: shown?.blockingMeter(at: now) != nil,
+                isLowBalance: isLowBalance,
+                turns: turns,
+                palette: palette
+            )
+        }
     }
     .sizeRequest(
         width: pixelSize + 2 * Int(LimitDialMetrics.margin(for: size)),
         height: pixelSize + 2 * Int(LimitDialMetrics.margin(for: size)))
     .align(horizontal: .center, vertical: .center)
 
-    let iconWidget = limitDialIcon(plan: plan, size: iconPixels, context: context)
+    let iconWidget = subscriptionIcon(plan, size: iconPixels, context: context, isRound: true, showsBadge: false)
     var center: Widget
     if let wait {
         let cover = Canvas { cr, width, height in
@@ -200,40 +202,6 @@ func limitDial(
         overlays: [ring, center.align(horizontal: .center, vertical: .center)])
 }
 
-@MainActor
-private func limitDialIcon(plan: Subscription, size: Int, context: AppContext) -> Widget {
-    if let image = plan.appID.flatMap({ context.icons.image(for: $0, tint: context.iconTint) }),
-       let masked = circleMaskedIcon(image),
-       let picture = Picture(rgba: masked.rgba, width: masked.width, height: masked.height) {
-        return picture.sizeRequest(width: size, height: size)
-    }
-    return subscriptionIcon(plan, size: size, context: context, isRound: true, showsBadge: false)
-}
-
-private func circleMaskedIcon(_ icon: PixelIcon) -> PixelIcon? {
-    let width = icon.width
-    let height = icon.height
-    guard width > 0, height > 0 else { return nil }
-    let centerX = Double(width) / 2
-    let centerY = Double(height) / 2
-    let radius = min(centerX, centerY)
-    var pixels = icon.rgba
-    pixels.withUnsafeMutableBytes { raw in
-        let bytes = raw.bindMemory(to: UInt8.self)
-        for y in 0..<height {
-            let dy = Double(y) + 0.5 - centerY
-            for x in 0..<width {
-                let dx = Double(x) + 0.5 - centerX
-                let distance = (dx * dx + dy * dy).squareRoot()
-                let coverage = min(max(radius - distance + 0.5, 0), 1)
-                let offset = (y * width + x) * 4 + 3
-                bytes[offset] = UInt8((Double(bytes[offset]) * coverage).rounded())
-            }
-        }
-    }
-    return PixelIcon(width: width, height: height, rgba: pixels)
-}
-
 private func waitFontClass(for size: Double) -> String {
     let scaled = 13 * LimitDialMetrics.scale(for: size)
     switch scaled {
@@ -247,6 +215,7 @@ private func waitFontClass(for size: Double) -> String {
 
 @MainActor
 func limitCaption(plan: Subscription, report: UsageReport, now: Date, format: MoneyFormat) -> Widget {
+    let main = plan.limits(in: report)[0].report
     if let balance = report.balance {
         var classes = ["figure-11"]
         if let tint = limitBalanceColorClass(balance: balance, plan: plan, report: report) {
@@ -257,13 +226,13 @@ func limitCaption(plan: Subscription, report: UsageReport, now: Date, format: Mo
             .ellipsize(.end)
             .align(horizontal: .center)
     }
-    if let credits = report.creditsInUse(at: now) {
+    if let credits = main.creditsInUse(at: now) {
         return Label("\(credits.label) cr")
             .css("figure-11")
             .ellipsize(.end)
             .align(horizontal: .center)
     }
-    if let meter = report.lowestMeter(at: now) {
+    if let meter = main.lowestMeter(at: now) {
         return Box(.horizontal, spacing: 3, children: [
             Label(meter.window.shortLabel).css("text-10-5", "muted").ellipsize(.end),
             Label(meter.remainingLabel)

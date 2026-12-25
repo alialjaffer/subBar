@@ -44,6 +44,7 @@ private func editorUsageParts(
     }
     if profile.access != .apiKey {
         parts.append(editorClockField(model: model))
+        parts.append(editorLimitGroupField(model: model))
     }
     parts.append(editorWarningField(model: model, isBalance: profile.access == .apiKey, submit: submit))
     parts.append(editorRecurringPaymentField(model: model))
@@ -62,6 +63,24 @@ private func editorClockField(model: EditorModel) -> Widget {
         choice?.select(model.read { $0.clock })
     }
     return stackedField("Clock around the icon", choice)
+}
+
+@MainActor
+private func editorLimitGroupField(model: EditorModel) -> Widget {
+    Live { () -> Widget in
+        guard let account = model.read({ $0.usageAccount }), let groups = model.context.usage.groups(of: account) else {
+            return Box(.vertical)
+        }
+        let shown = model.read { $0.shownGroups(of: groups) }
+        let chips = groups.map { group in
+            editorChip(group.name, isSelected: shown.contains(group.id)) { model.toggleGroup(group.id, of: groups) }
+        }
+        let field = stackedField("Limits to show", editorChipFlow(chips))
+        guard groups.count > LimitGroup.mostShown else { return field }
+        return Box(.vertical, spacing: 4, children: [
+            field, editorFieldNote("Two at most. Add another subscription to see more."),
+        ])
+    }
 }
 
 @MainActor

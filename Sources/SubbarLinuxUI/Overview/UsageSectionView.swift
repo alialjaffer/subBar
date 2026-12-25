@@ -122,7 +122,7 @@ final class UsageSectionView: Box {
 
     private func usageRow(_ subscription: Subscription, palette: LinuxPalette?) -> Widget {
         let reading = subscription.usageAccount.flatMap { context.usage.readings[$0] }
-        let readings = readingWidgets(reading, palette: palette)
+        let readings = readingWidgets(reading, of: subscription, palette: palette)
         let row = Box(.horizontal, spacing: 14, children: [subscriptionIcon(subscription, size: 30, context: context)] + readings)
             .sizeRequest(height: Self.rowHeight)
         return Button(child: row) { [weak self] in self?.onEdit(subscription) }
@@ -130,14 +130,18 @@ final class UsageSectionView: Box {
             .tooltip(subscription.name)
     }
 
-    private func readingWidgets(_ reading: UsageMonitor.Reading?, palette: LinuxPalette?) -> [Widget] {
+    private func readingWidgets(
+        _ reading: UsageMonitor.Reading?, of subscription: Subscription, palette: LinuxPalette?
+    ) -> [Widget] {
         switch reading {
         case .report(let report):
             var widgets: [Widget] = []
             if let balance = report.balance {
                 widgets.append(balanceBox(balance))
             }
-            widgets.append(contentsOf: report.meters.map { meterBox($0, palette: palette) })
+            widgets.append(contentsOf: subscription.listedMeters(in: report, at: nowProvider()).map {
+                meterBox($0.meter, title: $0.title, palette: palette)
+            })
             if let credits = report.credits {
                 widgets.append(creditsBox(credits))
             }

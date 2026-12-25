@@ -66,6 +66,7 @@ private struct LimitRow: View {
     let onEdit: (Subscription) -> Void
 
     @Environment(UsageMonitor.self) private var usage
+    @Environment(ResetReminders.self) private var reminders
     @Environment(CurrencyModel.self) private var currency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
@@ -94,7 +95,7 @@ private struct LimitRow: View {
         return ZStack {
             palette.shape(14).fill(palette.control)
                 .scaleEffect(isSmall ? 0.25 : 1, anchor: UnitPoint(x: slotCenter(slot) / Self.width, y: 0.5))
-            LimitDetails(reading: reading(for: plans[slot]), now: now, isOpen: isOpen)
+            LimitDetails(plan: plans[slot], reading: reading(for: plans[slot]), now: now, isOpen: isOpen)
                 .animation(reduceMotion ? nil : Motion.quick, value: slot)
                 .padding(.leading, Self.dock.x + Self.dialSize / 2 + 12)
                 .padding(.trailing, 14)
@@ -125,6 +126,13 @@ private struct LimitRow: View {
             .accessibilityValue(spokenReading(for: plan))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onEdit(plan) }
+            .accessibilityActions {
+                ForEach(blockedLimits(of: plan)) { limits in
+                    Button("\(limits.name ?? plan.name): \(reminders.hint(for: limits, of: plan))") {
+                        Task { await reminders.toggle(limits, of: plan) }
+                    }
+                }
+            }
         caption(for: plan)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -167,16 +175,13 @@ private struct LimitRow: View {
         return report
     }
 
+    private func blockedLimits(of plan: Subscription) -> [ShownLimits] {
+        (report(for: plan).map(plan.limits) ?? []).filter { $0.report.blockingMeter(at: now) != nil }
+    }
+
     private func spokenReading(for plan: Subscription) -> String {
         switch reading(for: plan) {
-        case .report(let report):
-            let balance = report.balance.map { "Balance \(currency.format.string($0.amount, in: $0.currency))" }
-            let meters = report.meters.map { meter in
-                let reset = meter.timeLeftLabel(at: now).map { ", resets in \($0)" } ?? ""
-                return "\(meter.window.label) \(meter.remainingLabel) remaining\(reset)"
-            }
-            let credits = report.credits.map { "Credits \($0.label)" }
-            return ([balance].compactMap { $0 } + meters + [credits].compactMap { $0 }).joined(separator: ". ")
+        case .report(let report): return plan.spokenLimits(in: report, at: now, format: currency.format)
         case .problem(let message): return message
         case nil: return "Loading"
         }

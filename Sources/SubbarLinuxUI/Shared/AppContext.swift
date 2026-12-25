@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import SubbarCore
 import SubbarLinuxStyle
@@ -13,6 +14,7 @@ public final class AppContext {
     public let themes: ThemeModel
     public let updates: UpdateModel
     public let alerts: LowLimitAlerts
+    public let reminders: ResetReminders
     public let preferences: SettingsPreferences
     public var prefersDark = false
 
@@ -24,6 +26,7 @@ public final class AppContext {
         themes: ThemeModel,
         updates: UpdateModel,
         alerts: LowLimitAlerts? = nil,
+        reminders: ResetReminders? = nil,
         preferences: SettingsPreferences? = nil
     ) {
         self.preferences = preferences ?? SettingsPreferences()
@@ -35,6 +38,7 @@ public final class AppContext {
         self.updates = updates
         self.alerts = alerts ?? LowLimitAlerts(
             store: store, usage: usage, currency: currency, notifier: UnavailableNotifier())
+        self.reminders = reminders ?? ResetReminders(store: store, usage: usage, notifier: UnavailableNotifier())
     }
 
     public var appearance: Theme.Appearance {
@@ -55,4 +59,7 @@ private struct UnavailableNotifier: Notifier {
     func isAllowed() async -> Bool? { nil }
     func requestPermission() async -> Bool { false }
     func send(id: String, title: String, body: String) async -> Bool { false }
+    let deliversWhenClosed = false
+    func schedule(id: String, title: String, body: String, at date: Date) async -> Bool { false }
+    func cancel(id: String) async {}
 }

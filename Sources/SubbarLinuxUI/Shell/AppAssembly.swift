@@ -16,9 +16,8 @@ public func makeAppContext(
     let store = SubscriptionStore(
         repository: JSONFileRepository.standard(fallbackCurrency: currency.main), secrets: secrets)
     let usage = UsageMonitor { $0.source(secrets: secrets) }
-    let alerts = LowLimitAlerts(
-        store: store, usage: usage, currency: currency,
-        notifier: notifier ?? DesktopNotifier(application: application))
+    let notifier = notifier ?? DesktopNotifier(application: application)
+    let alerts = LowLimitAlerts(store: store, usage: usage, currency: currency, notifier: notifier)
     return AppContext(
         store: store,
         icons: IconLibrary(catalog: catalog, cache: .standard(catalog: catalog)),
@@ -26,5 +25,6 @@ public func makeAppContext(
         currency: currency,
         themes: ThemeModel(library: ThemeLibrary(stockFolder: folder.themes)),
         updates: UpdateModel(checkout: BuildInfo(appFolder: folder.url)?.checkout),
-        alerts: alerts)
+        alerts: alerts,
+        reminders: ResetReminders(store: store, usage: usage, notifier: notifier))
 }

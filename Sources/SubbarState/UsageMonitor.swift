@@ -25,6 +25,11 @@ public final class UsageMonitor {
         self.source = source
     }
 
+    package func groups(of account: UsageAccount) -> [LimitGroup]? {
+        guard case .report(let report) = readings[account], report.groups.count > 1 else { return nil }
+        return report.groups
+    }
+
     package func keepFresh(_ accounts: Set<UsageAccount>) async {
         readings = readings.filter { accounts.contains($0.key) }
         newestRequest = newestRequest.filter { accounts.contains($0.key) }

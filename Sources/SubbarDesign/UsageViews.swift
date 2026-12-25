@@ -33,12 +33,14 @@ package struct BalanceView: View {
 }
 
 package struct MeterView: View {
+    private let title: String
     private let meter: UsageMeter
     private let now: Date
 
     @Environment(\.palette) private var palette
 
-    package init(meter: UsageMeter, now: Date = .now) {
+    package init(title: String, meter: UsageMeter, now: Date = .now) {
+        self.title = title
         self.meter = meter
         self.now = now
     }
@@ -46,7 +48,7 @@ package struct MeterView: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 0) {
-                Text(meter.window.label).themedText(size: 10.5).foregroundStyle(palette.secondaryText)
+                Text(title).minimumScaleFactor(0.7).themedText(size: 10.5).foregroundStyle(palette.secondaryText)
                 Spacer(minLength: 2)
                 Text(meter.remainingLabel)
                     .themedFigure(size: 10.5)

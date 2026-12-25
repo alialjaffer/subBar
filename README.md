@@ -76,11 +76,11 @@ Click **+**, choose **AI usage**, and click **Detect AI tools** to add every acc
 
 | Service | What you see | What it needs |
 | --- | --- | --- |
-| ChatGPT | Plan limits and credits | Codex CLI, signed in |
+| ChatGPT | Plan limits, extra limits and credits | Codex CLI, signed in |
 | Claude | 5-hour and weekly limits | Claude Code, connected from the subscription |
 | Cursor | Plan limit | Grok Build CLI, signed in |
 | DeepSeek API | Balance | API key |
-| Gemini | 5-hour and weekly limits, credits | Antigravity CLI, signed in |
+| Gemini | 5-hour and weekly limits for Gemini, and for Claude and GPT. Credits | Antigravity CLI, signed in |
 | Grok | Plan limit | Grok Build CLI, signed in |
 | Muse | 5-hour and weekly limits | Muse CLI 1.4.13 or later, signed in |
 | OpenCode Go | 5-hour, weekly, and monthly limits | OpenCode, signed in |
@@ -89,7 +89,9 @@ Click **+**, choose **AI usage**, and click **Detect AI tools** to add every acc
 *Claude, Gemini, and OpenCode Go were checked against real accounts. The other six follow published formats. Open an issue if any number looks wrong.*
 
 - Each plan shows its lowest limit inside a clock that empties until the reset (the 5-hour limit by default). The tallest notch marks the time left. Hover for every limit, or switch to bars under **Customize**.
+- Some services have separate limits for separate models. subBar shows two of them as two rings, and the hover card shows them side by side. Choose which two under **Limits to show**.
 - Empty plans count down the wait. ChatGPT shows remaining credits instead.
+- Click the bell next to an empty limit to get one notification when you can use it again. On Linux, subBar must be running at that time.
 - Set a warning on a plan for a notification when it drops below that level, and set a custom CLI path if yours lives elsewhere.
 
 <details>

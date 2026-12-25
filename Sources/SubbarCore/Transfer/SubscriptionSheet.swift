@@ -11,6 +11,7 @@ public enum SubscriptionSheet {
         case aiLimits = "ai limits"
         case toolLocation = "tool location"
         case account, clock
+        case limitGroups = "limit groups"
         case warnBelow = "warn below"
         case appID = "app id"
         case paid, unpaid, id
@@ -42,6 +43,7 @@ extension Subscription {
         case .account: signIn ?? ""
         case .warnBelow: warnBelow.map { "\($0)" } ?? ""
         case .clock: clock == .fiveHour ? "" : clock.rawValue
+        case .limitGroups: limitGroups.joined(separator: " ")
         case .appID: appID.map(String.init) ?? ""
         case .paid: markedDays(isPaid: true)
         case .unpaid: markedDays(isPaid: false)

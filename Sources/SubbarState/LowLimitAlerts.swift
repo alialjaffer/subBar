@@ -7,6 +7,9 @@ public protocol Notifier {
     func isAllowed() async -> Bool?
     func requestPermission() async -> Bool
     func send(id: String, title: String, body: String) async -> Bool
+    var deliversWhenClosed: Bool { get }
+    func schedule(id: String, title: String, body: String, at date: Date) async -> Bool
+    func cancel(id: String) async
 }
 
 @MainActor
@@ -83,10 +86,14 @@ public final class LowLimitAlerts {
             let wanted = currency.format.string(limit, in: balance.currency)
             return [Warning(id: "\(plan.id.uuidString)/balance", body: "\(left) left. Your warning is set to \(wanted).")]
         }
-        return plan.lowMeters(in: report).map { meter in
-            let reset = meter.timeLeftLabel(at: .now).map { " It resets in \($0)." } ?? ""
-            return Warning(
-                id: "\(plan.id.uuidString)/\(meter.window)", body: "\(meter.window.label) limit: \(meter.remainingLabel) left.\(reset)")
+        return plan.limits(in: report).flatMap { limits in
+            plan.lowMeters(in: limits.report).map { meter in
+                let reset = meter.timeLeftLabel(at: .now).map { " It resets in \($0)." } ?? ""
+                let group = limits.name.map { "\($0), " } ?? "", key = limits.name == nil ? "" : "\(limits.id)/"
+                return Warning(
+                    id: "\(plan.id.uuidString)/\(key)\(meter.window)",
+                    body: "\(group)\(meter.window.label) limit: \(meter.remainingLabel) left.\(reset)")
+            }
         }
     }
 }

@@ -135,6 +135,10 @@ final class EditorModel {
         edit { $0.clock = clock }
     }
 
+    func toggleGroup(_ id: String, of available: [LimitGroup]) {
+        edit { $0.toggleGroup(id, of: available) }
+    }
+
     func setWarning(_ amount: Decimal?) {
         edit { $0.warnBelow = amount }
     }

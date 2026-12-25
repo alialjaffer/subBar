@@ -286,7 +286,7 @@ private struct MemorySecrets: SecretStore {
         #expect(remaining == [100, 73, 0, 0])
     }
 
-    @Test func antigravityReportsUsedShareOfGeminiLimitsOnly() throws {
+    @Test func antigravityKeepsItsTwoGroupsApart() throws {
         let json = """
             {"command": {"name": "usage", "data": {"groups": [
             {"name": "Gemini Models", "buckets": [
@@ -295,8 +295,24 @@ private struct MemorySecrets: SecretStore {
             {"name": "Claude and GPT models", "buckets": [
             {"id": "3p-weekly", "window": "weekly", "remaining_fraction": 0, "reset_time": "2026-12-26T06:20:39Z"}]}]}}}
             """
-        let meters = try AntigravityUsage.report(from: Data(json.utf8)).meters
-        #expect(meters.map(\.window) == [.weekly])
-        #expect(meters.map(\.percent) == [25])
+        let groups = try AntigravityUsage.groups(from: Data(json.utf8))
+        #expect(groups.map(\.id) == ["gemini", "3p"])
+        #expect(groups.map(\.name) == ["Gemini", "Claude and GPT"])
+        #expect(groups.map { $0.meters.map(\.percent) } == [[25], [100]])
+    }
+
+    @Test func codexNamesItsExtraLimits() throws {
+        let window = #"{"usedPercent": 25, "windowDurationMins": 300, "resetsAt": 1730947200}"#
+        let line = """
+            {"id": 1, "result": {"rateLimits": {"limitId": "codex", "primary": \(window)}, "rateLimitsByLimitId": {
+            "spark": {"limitId": "spark", "limitName": "Spark", "primary": \(window)},
+            "odd": {"limitId": "odd", "primary": {"usedPercent": 1, "windowDurationMins": 7}},
+            "codex": {"limitId": "codex", "primary": \(window)}}}}
+            """
+        #expect(try CodexUsage.report(from: Data(line.utf8)).groups.map(\.name) == ["Codex", "Spark"])
+        let single = #"{"id": 1, "result": {"rateLimits": {"primary": \#(window)}}}"#
+        let report = try CodexUsage.report(from: Data(single.utf8))
+        #expect(report.groups.isEmpty)
+        #expect(report.meters.map(\.percent) == [25])
     }
 }

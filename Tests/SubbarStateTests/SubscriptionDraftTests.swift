@@ -56,4 +56,19 @@ import Testing
         #expect(saved.price == 6)
         #expect(draft.isChanged)
     }
+
+    @Test func twoLimitGroupsAreTheMost() {
+        let groups = ["a", "b", "c"].map { LimitGroup(id: $0, name: $0, meters: []) }
+        var draft = SubscriptionDraft(plan("Gemini", usage: .gemini), day: testDay, mainCurrency: "USD")
+        #expect(draft.shownGroups(of: groups) == ["a", "b"])
+        draft.toggleGroup("c", of: groups)
+        #expect(draft.subscription?.limitGroups == ["a", "c"])
+        draft.toggleGroup("a", of: groups)
+        draft.toggleGroup("c", of: groups)
+        #expect(draft.shownGroups(of: groups) == ["c"])
+        draft.toggleGroup("a", of: groups)
+        #expect(draft.shownGroups(of: groups) == ["c", "a"])
+        draft.choose(UsageProvider.claude)
+        #expect(draft.limitGroups.isEmpty)
+    }
 }

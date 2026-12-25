@@ -32,6 +32,8 @@ public enum IconName: String, CaseIterable, Sendable {
     case grid = "square.grid.2x2"
     case tray = "calendar.badge.clock"
     case calendar
+    case bell
+    case bellFill = "bell.fill"
 
     public static let appIconName = "com.subbar.app"
     public static let appIconFileName = "com.subbar.app.svg"
@@ -75,8 +77,12 @@ public enum IconName: String, CaseIterable, Sendable {
         case .grid: "subbar-grid-symbolic"
         case .tray: "subbar-tray-symbolic"
         case .calendar: "subbar-calendar-symbolic"
+        case .bell: "subbar-bell-symbolic"
+        case .bellFill: "subbar-bell-fill-symbolic"
         }
     }
+
+    public static func bell(isOn: Bool) -> IconName { isOn ? .bellFill : .bell }
 
     public var fileName: String { resourceName + ".svg" }
 }

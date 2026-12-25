@@ -20,6 +20,25 @@ public final class SystemNotifier: NSObject, Notifier, UNUserNotificationCenterD
     }
 
     public nonisolated func send(id: String, title: String, body: String) async -> Bool {
+        await add(id: id, title: title, body: body, trigger: nil)
+    }
+
+    public let deliversWhenClosed = true
+
+    public nonisolated func schedule(id: String, title: String, body: String, at date: Date) async -> Bool {
+        guard date > .now + 1 else { return await send(id: id, title: title, body: body) }
+        let moment = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        return await add(
+            id: id, title: title, body: body, trigger: UNCalendarNotificationTrigger(dateMatching: moment, repeats: false))
+    }
+
+    public nonisolated func cancel(id: String) async {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+    }
+
+    private nonisolated func add(
+        id: String, title: String, body: String, trigger: UNNotificationTrigger?
+    ) async -> Bool {
         guard await isAllowed() == true else { return false }
         let content = UNMutableNotificationContent()
         content.title = title
@@ -27,7 +46,7 @@ public final class SystemNotifier: NSObject, Notifier, UNUserNotificationCenterD
         content.sound = .default
         do {
             try await UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: id, content: content, trigger: nil))
+                UNNotificationRequest(identifier: id, content: content, trigger: trigger))
             return true
         } catch {
             return false

@@ -122,6 +122,7 @@ enum CSSFonts {
             block(".on-accent", ["color: \(CSSValue.hex(palette.accentText));"]),
             block(".accent-text", ["color: \(CSSValue.hex(palette.accent));"]),
             block(".highlight-text", ["color: \(CSSValue.hex(palette.highlightText));"]),
+            block(".highlight-icon", ["color: \(CSSValue.hex(palette.highlight));"]),
             block(".good-text", ["color: \(CSSValue.hex(palette.good));"]),
             block(".warning-text", ["color: \(CSSValue.hex(palette.warning));"]),
             block(".critical-text", ["color: \(CSSValue.hex(palette.critical));"]),

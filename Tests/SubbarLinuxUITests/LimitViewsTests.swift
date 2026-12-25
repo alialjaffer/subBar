@@ -272,6 +272,20 @@ final class LimitViewsTests: XCTestCase {
         }
     }
 
+    func testALargeIconStaysInsideTheRing() throws {
+        try MainActor.assumeIsolated {
+            guard limitHasDisplay() else { throw XCTSkip("needs a display") }
+            let icon = SubscriptionIcon(
+                name: "A", image: PixelIcon(width: 256, height: 256, rgba: Data(repeating: 255, count: 256 * 256 * 4)),
+                badge: nil, size: LimitDialMetrics.iconSize(for: 53), themed: false, isRound: true)
+            var natural: Int32 = 0
+            withExtendedLifetime(icon) {
+                gtk_widget_measure(icon.pointer, GTK_ORIENTATION_HORIZONTAL, -1, nil, &natural, nil, nil)
+            }
+            XCTAssertEqual(natural, 36)
+        }
+    }
+
     func testLimitDialShowsWaitOverlayWhenBlocked() throws {
         try MainActor.assumeIsolated {
             guard limitHasDisplay() else { throw XCTSkip("needs a display") }
@@ -321,6 +335,47 @@ final class LimitViewsTests: XCTestCase {
         }
     }
 
+    func testTwoGroupsHaveTheirOwnColumnsAndBells() throws {
+        try MainActor.assumeIsolated {
+            guard limitHasDisplay() else { throw XCTSkip("needs a display") }
+            let now = Date.now
+            func group(_ id: String, _ name: String, _ used: Double) -> LimitGroup {
+                LimitGroup(id: id, name: name, meters: [
+                    UsageMeter(window: .weekly, percent: used, resetsAt: now.addingTimeInterval(7300)),
+                ])
+            }
+            let plan = makeTrackedPlan(name: "Gemini")
+            let context = overviewFixtureContext(subscriptions: [plan])
+            @MainActor func labels(_ own: Double, _ other: Double) -> [String] {
+                let report = UsageReport(groups: [group("gemini", "Gemini", own), group("3p", "Claude and GPT", other)])
+                let details = limitDetails(plan: plan, reading: .report(report), now: now, context: context)
+                return withExtendedLifetime(details) { collectLabels(in: details.pointer) }
+            }
+            let oneEmpty = labels(20, 100)
+            XCTAssertTrue(oneEmpty.contains("Gemini") && oneEmpty.contains("Claude and GPT"), "labels: \(oneEmpty)")
+            XCTAssertTrue(oneEmpty.contains("80%") && oneEmpty.contains("0%"), "labels: \(oneEmpty)")
+            XCTAssertEqual(oneEmpty.filter { $0 == "2h" }.count, 1)
+            XCTAssertEqual(labels(100, 100).filter { $0 == "2h" }.count, 2)
+            XCTAssertEqual(labels(20, 20).filter { $0 == "2h" }.count, 0)
+        }
+    }
+
+    func testAnEmptySecondGroupNeverCoversTheIcon() throws {
+        try MainActor.assumeIsolated {
+            guard limitHasDisplay() else { throw XCTSkip("needs a display") }
+            let now = Date.now
+            let empty = UsageMeter(window: .weekly, percent: 100, resetsAt: now.addingTimeInterval(7300))
+            let full = UsageMeter(window: .weekly, percent: 10, resetsAt: now.addingTimeInterval(90_000))
+            let plan = makeTrackedPlan(name: "Gemini")
+            let context = overviewFixtureContext(subscriptions: [plan])
+            let report = UsageReport(groups: [
+                LimitGroup(id: "gemini", name: "Gemini", meters: [full]), LimitGroup(id: "3p", name: "Other", meters: [empty]),
+            ])
+            let dial = limitDial(plan: plan, report: report, now: now, palette: context.palette, context: context)
+            withExtendedLifetime(dial) { XCTAssertFalse(collectLabels(in: dial.pointer).contains("2h")) }
+        }
+    }
+
     func testLimitDetailsDisplaysBalanceMetersAndCredits() throws {
         try MainActor.assumeIsolated {
             guard limitHasDisplay() else { throw XCTSkip("needs a display") }
@@ -335,11 +390,7 @@ final class LimitViewsTests: XCTestCase {
             )
             let context = overviewFixtureContext(subscriptions: [])
             let details = limitDetails(
-                reading: .report(report),
-                now: now,
-                currency: context.currency,
-                palette: context.palette
-            )
+                plan: makeTrackedPlan(name: "Claude"), reading: .report(report), now: now, context: context)
             let labels = collectLabels(in: details.pointer)
             XCTAssertTrue(labels.contains("Balance"), "labels: \(labels)")
             XCTAssertTrue(labels.contains("5-hour"), "labels: \(labels)")
@@ -350,19 +401,11 @@ final class LimitViewsTests: XCTestCase {
             XCTAssertTrue(labels.contains("250"), "labels: \(labels)")
 
             let problem = limitDetails(
-                reading: .problem("Could not load"),
-                now: now,
-                currency: context.currency,
-                palette: context.palette
-            )
+                plan: makeTrackedPlan(name: "Claude"), reading: .problem("Could not load"), now: now, context: context)
             XCTAssertEqual(collectLabels(in: problem.pointer), ["Could not load"])
 
             let loading = limitDetails(
-                reading: nil,
-                now: now,
-                currency: context.currency,
-                palette: context.palette
-            )
+                plan: makeTrackedPlan(name: "Claude"), reading: nil, now: now, context: context)
             XCTAssertEqual(countType("GtkSpinner", in: loading.pointer), 1)
         }
     }

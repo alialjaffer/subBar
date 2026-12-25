@@ -34,7 +34,7 @@ package struct LimitsView: View {
                 WidgetIcon(subscription: plan.subscription, entry: entry, size: 24)
                 Text(plan.subscription.name).themedText(size: 12, weight: .semibold).lineLimit(1)
             }
-            readings(plan.report, format)
+            readings(of: plan, format)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -45,7 +45,7 @@ package struct LimitsView: View {
             ForEach(plans.prefix(3), id: \.subscription.id) { item in
                 HStack(spacing: 14) {
                     WidgetIcon(subscription: item.subscription, entry: entry, size: 28)
-                    readings(item.report, format)
+                    readings(of: item, format)
                 }
             }
             Spacer(minLength: 0)
@@ -53,10 +53,12 @@ package struct LimitsView: View {
     }
 
     @ViewBuilder
-    private func readings(_ report: UsageReport, _ format: MoneyFormat) -> some View {
-        if let balance = report.balance { BalanceView(balance: balance, format: format) }
-        ForEach(report.meters, id: \.self) { MeterView(meter: $0, now: entry.date) }
-        if let credits = report.credits { BalanceView(credits: credits) }
+    private func readings(of plan: LimitedPlan, _ format: MoneyFormat) -> some View {
+        if let balance = plan.report.balance { BalanceView(balance: balance, format: format) }
+        ForEach(plan.subscription.listedMeters(in: plan.report, at: entry.date), id: \.self) {
+            MeterView(title: $0.title, meter: $0.meter, now: entry.date)
+        }
+        if let credits = plan.report.credits { BalanceView(credits: credits) }
     }
 }
 

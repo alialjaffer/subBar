@@ -29,6 +29,23 @@ private func waitUntil(timeout: TimeInterval = 8, _ condition: @Sendable () asyn
 }
 
 final class DesktopNotifierTests: XCTestCase {
+    func testAScheduledNotificationArrivesUnlessItIsCancelled() async throws {
+        let service = try FakeNotificationService(clickable: false)
+        defer { service.stop() }
+        let log = service.log
+        let ready = await waitUntil { FakeNotificationService.entries(at: log).contains { $0["ready"] != nil } }
+        XCTAssertTrue(ready)
+        let notifier = await MainActor.run { DesktopNotifier(application: makeApplication("later")) }
+        _ = await notifier.schedule(id: "a", title: "Kept", body: "Ready again.", at: .now + 0.3)
+        _ = await notifier.schedule(id: "b", title: "Dropped", body: "Ready again.", at: .now + 0.3)
+        await notifier.cancel(id: "b")
+        @Sendable func titles() -> [String] { FakeNotificationService.entries(at: log).compactMap { $0["summary"] as? String } }
+        XCTAssertFalse(titles().contains("Kept"))
+        let arrived = await waitUntil { titles().contains("Kept") }
+        XCTAssertTrue(arrived)
+        XCTAssertFalse(titles().contains("Dropped"))
+    }
+
     func testSendsTheNotificationThroughTheDesktopService() async throws {
         let service = try FakeNotificationService(clickable: false)
         defer { service.stop() }

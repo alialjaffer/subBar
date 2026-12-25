@@ -24,6 +24,7 @@ package final class Shell {
             store: context.store, icons: context.icons, usage: context.usage, currency: context.currency)
         refresh.start()
         context.alerts.start()
+        context.reminders.start()
         context.updates.start()
         ClaudeHelperLocation(appFolder: folder.url).updateInstalledCopy()
     }

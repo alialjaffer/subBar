@@ -20,9 +20,22 @@ struct CodexUsage: UsageSource {
     }
 
     static func report(from line: Data) throws -> UsageReport {
-        guard let limits = try JSONDecoder().decode(Response.self, from: line).result?.rateLimits else {
+        guard let result = try JSONDecoder().decode(Response.self, from: line).result else {
             throw UsageError.notSignedIn(.chatGPT)
         }
+        let main = result.rateLimits, mainID = main.limitId ?? "codex"
+        let others = (result.rateLimitsByLimitId ?? [:]).filter { $0.key != mainID }.sorted { $0.key < $1.key }
+        let groups = ([(mainID, main)] + others.map { ($0.key, $0.value) }).map { id, limits in
+            LimitGroup(id: id, name: limits.limitName ?? (id == mainID ? "Codex" : id), meters: meters(of: limits))
+        }
+        let credits = main.credits?.remaining
+        guard groups.contains(where: { !$0.meters.isEmpty }) || credits != nil else {
+            throw UsageError.noAllowance(.chatGPT)
+        }
+        return UsageReport(groups: groups.filter { !$0.meters.isEmpty }, credits: credits)
+    }
+
+    private static func meters(of limits: Response.Limits) -> [UsageMeter] {
         var meters = [limits.primary, limits.secondary].compactMap { limit -> UsageMeter? in
             guard let limit, let window = limit.windowDurationMins.flatMap(UsageMeter.Window.init(minutes:)) else {
                 return nil
@@ -35,9 +48,7 @@ struct CodexUsage: UsageSource {
                 UsageMeter(
                     window: .monthly, percent: 100 - monthly.remainingPercent, resetsAt: date(monthly.resetsAt)))
         }
-        let credits = limits.credits?.remaining
-        guard !meters.isEmpty || credits != nil else { throw UsageError.noAllowance(.chatGPT) }
-        return UsageReport(meters: meters, credits: credits)
+        return meters
     }
 
     private static let initializeID = 0
@@ -80,12 +91,17 @@ struct CodexUsage: UsageSource {
             }
         }
         struct Limits: Decodable {
+            let limitId: String?
+            let limitName: String?
             let primary: Limit?
             let secondary: Limit?
             let individualLimit: Spending?
             let credits: Credits?
         }
-        struct Result: Decodable { let rateLimits: Limits }
+        struct Result: Decodable {
+            let rateLimits: Limits
+            let rateLimitsByLimitId: [String: Limits]?
+        }
         let result: Result?
     }
 }

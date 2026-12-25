@@ -10,6 +10,7 @@ public struct PanelView: View {
     private let currency: CurrencyModel
     private let updates: UpdateModel
     private let alerts: LowLimitAlerts
+    private let reminders: ResetReminders
 
     public init(
         store: SubscriptionStore,
@@ -19,6 +20,7 @@ public struct PanelView: View {
         themes: ThemeModel,
         updates: UpdateModel,
         alerts: LowLimitAlerts,
+        reminders: ResetReminders,
         today: CalendarDay = CalendarDay(.now)
     ) {
         self.store = store
@@ -27,6 +29,7 @@ public struct PanelView: View {
         self.currency = currency
         self.updates = updates
         self.alerts = alerts
+        self.reminders = reminders
         _panel = State(initialValue: PanelModel(overview: OverviewModel(today: today), themes: themes))
     }
 
@@ -61,6 +64,7 @@ public struct PanelView: View {
         .environment(currency)
         .environment(updates)
         .environment(alerts)
+        .environment(reminders)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             Task { await usage.refresh(store.usageAccounts) }
         }

@@ -61,11 +61,21 @@ public struct UsageReport: Equatable, Codable, Sendable {
     }
 
     public let meters: [UsageMeter]
+    public let groups: [LimitGroup]
     public let balance: Balance?
     public let credits: Credits?
 
+    public init(groups: [LimitGroup], credits: Credits? = nil) {
+        self.init(meters: groups.first?.meters ?? [], groups: groups, credits: credits)
+    }
+
     public init(meters: [UsageMeter], balance: Balance? = nil, credits: Credits? = nil) {
+        self.init(meters: meters, groups: [], balance: balance, credits: credits)
+    }
+
+    init(meters: [UsageMeter], groups: [LimitGroup], balance: Balance? = nil, credits: Credits? = nil) {
         self.meters = meters.sorted { $0.window.rawValue < $1.window.rawValue }
+        self.groups = groups.count > 1 ? groups : []
         self.balance = balance
         self.credits = credits
     }

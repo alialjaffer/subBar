@@ -52,6 +52,7 @@ Rules:
 
 - Keep `report()` for input and output. Put parsing in a static `report(from:)` function so that tests need no network.
 - `UsageMeter.percent` is the percent **used**, from 0 to 100. The UI shows what remains.
+- If the service has separate limits for separate models, return `UsageReport(groups:)` with the main group first. Never put two groups in one `meters` list, because an empty group would then block the whole plan.
 - Map window lengths with `UsageMeter.Window(minutes:)` or `Window(period:)`. Drop a window that you cannot name. Never invent a limit or a reset time.
 - Return `UsageReport.Balance` for prepaid credit, in its own currency.
 - Return `UsageReport.Credits` for top-up credits next to a plan, and only when there are any. Set `coversLimits` only if the documentation says that the service continues on credits without a setting.

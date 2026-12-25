@@ -51,6 +51,31 @@ private struct WarningField: View {
     }
 }
 
+private struct LimitGroupField: View {
+    let account: UsageAccount
+    @Binding var draft: SubscriptionDraft
+
+    @Environment(UsageMonitor.self) private var usage
+
+    var body: some View {
+        if let groups = usage.groups(of: account) {
+            let shown = draft.shownGroups(of: groups)
+            LabeledContent("Limits to show") {
+                ChipFlow {
+                    ForEach(groups) { group in
+                        Chip(label: group.name, isSelected: shown.contains(group.id)) {
+                            draft.toggleGroup(group.id, of: groups)
+                        }
+                    }
+                }
+            }
+            if groups.count > LimitGroup.mostShown {
+                FieldNote("Two at most. Add another subscription to see more.")
+            }
+        }
+    }
+}
+
 struct UsageFields: View {
     @Binding var draft: SubscriptionDraft
     let savedProvider: UsageProvider?
@@ -65,6 +90,7 @@ struct UsageFields: View {
                     SegmentedChoice(options: LimitClock.allCases.map { ($0, $0.label) }, selection: $draft.clock)
                 }
             }
+            LimitGroupField(account: account, draft: $draft)
             WarningField(isBalance: account.provider.profile.access == .apiKey, amount: $draft.warnBelow)
             VStack(alignment: .leading, spacing: 4) {
                 ToggleRow(

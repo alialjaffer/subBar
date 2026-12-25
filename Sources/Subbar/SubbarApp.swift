@@ -15,6 +15,7 @@ struct SubbarApp: App {
     private let widgets: WidgetPublisher
     private let updates: UpdateModel
     private let alerts: LowLimitAlerts
+    private let reminders: ResetReminders
 
     init() {
         let secrets = KeychainStore()
@@ -28,19 +29,22 @@ struct SubbarApp: App {
         refresh = BackgroundRefresh(store: store, icons: icons, usage: usage, currency: currency)
         widgets = WidgetPublisher(store: store, usage: usage, currency: currency, themes: themes)
         updates = UpdateModel(checkout: SourceCheckout(info: Bundle.main.infoDictionary ?? [:]))
-        alerts = LowLimitAlerts(store: store, usage: usage, currency: currency, notifier: SystemNotifier())
+        let notifier = SystemNotifier()
+        alerts = LowLimitAlerts(store: store, usage: usage, currency: currency, notifier: notifier)
+        reminders = ResetReminders(store: store, usage: usage, notifier: notifier)
         ClaudeHelper.updateInstalledCopy()
         refresh.start()
         widgets.start()
         updates.start()
         alerts.start()
+        reminders.start()
     }
 
     var body: some Scene {
         MenuBarExtra {
             PanelView(
                 store: store, icons: icons, usage: usage, currency: currency, themes: themes, updates: updates,
-                alerts: alerts)
+                alerts: alerts, reminders: reminders)
         } label: {
             Image(nsImage: MenuBarIcon.periscope)
         }

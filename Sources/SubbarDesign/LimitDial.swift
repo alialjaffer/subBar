@@ -24,13 +24,20 @@ package struct LimitDial<Icon: View>: View {
     }
 
     package var body: some View {
-        let wait = report?.blockingMeter(at: now)?.timeLeftLabel(at: now)
-        let iconSize = 36 * scale
-        icon(iconSize)
+        let limits = report.map(plan.limits) ?? []
+        let isDouble = limits.count > 1
+        let wait = limits.first?.report.blockingMeter(at: now)?.timeLeftLabel(at: now)
+        icon((isDouble ? 30 : 36) * scale)
             .overlay { if let wait { cover(wait) } }
             .overlay(alignment: .bottom) { label }
             .frame(width: size, height: size)
-            .background { ring(isBlocked: wait != nil).rotationEffect(.degrees(360 * turns)) }
+            .background {
+                ZStack {
+                    ring(for: limits.first?.report, shape: isDouble ? .outer : .single)
+                    if isDouble { ring(for: limits[1].report, shape: .inner) }
+                }
+                .rotationEffect(.degrees(360 * turns))
+            }
     }
 
     private var scale: CGFloat { size / 53 }
@@ -65,26 +72,27 @@ package struct LimitDial<Icon: View>: View {
     }
 
     @ViewBuilder
-    private func ring(isBlocked: Bool) -> some View {
+    private func ring(for report: UsageReport?, shape: LimitRing.Shape) -> some View {
         if let timeLeft = report?.timeLeft(on: plan.clock, at: now) {
             let ring = LimitRing(timeLeft: timeLeft)
+            let isBlocked = report?.blockingMeter(at: now) != nil
             let tint = isBlocked ? palette.critical : palette.accent
             ForEach(0..<LimitRing.notches, id: \.self) { notch in
                 let edge = isBlocked ? 0 : ring.edge(at: notch)
-                let outward = LimitRing.outwardGrowth * edge
-                let inward = LimitRing.inwardGrowth * edge
+                let outward = shape.outwardGrowth * edge
+                let inward = shape.inwardGrowth * edge
                 Capsule()
                     .fill(ring.isLit(notch) ? tint : palette.softTrack)
                     .overlay { Capsule().fill(palette.highlight).opacity(edge) }
-                    .frame(width: 1.8 * scale, height: (5 + outward + inward) * scale)
-                    .offset(y: (5 + inward - outward) / 2 * scale - size / 2)
+                    .frame(width: shape.width * scale, height: (shape.length + outward + inward) * scale)
+                    .offset(y: ((shape.length + inward - outward) / 2 - shape.radius) * scale)
                     .rotationEffect(.degrees(Double(notch) * 360 / Double(LimitRing.notches)))
             }
         } else {
             let isLow = report.map(plan.hasLowBalance) ?? false
             Circle()
-                .strokeBorder(isLow ? palette.warning : palette.softTrack, lineWidth: 1.8 * scale)
-                .padding(4 * scale)
+                .strokeBorder(isLow ? palette.warning : palette.softTrack, lineWidth: shape.width * scale)
+                .frame(width: 2 * (shape.radius - 4) * scale)
         }
     }
 }
@@ -109,9 +117,9 @@ package struct LimitCaption: View {
             Text(format.short(balance.amount, in: balance.currency))
                 .themedFigure(size: 11)
                 .foregroundStyle(tint(for: balance))
-        } else if let credits = report.creditsInUse(at: now) {
+        } else if let credits = main.creditsInUse(at: now) {
             Text("\(credits.label) cr").themedFigure(size: 11).foregroundStyle(palette.text)
-        } else if let meter = report.lowestMeter(at: now) {
+        } else if let meter = main.lowestMeter(at: now) {
             HStack(spacing: 3) {
                 Text(meter.window.shortLabel).themedText(size: 10.5).foregroundStyle(palette.mutedText)
                 Text(meter.remainingLabel)
@@ -120,6 +128,8 @@ package struct LimitCaption: View {
             }
         }
     }
+
+    private var main: UsageReport { plan.limits(in: report)[0].report }
 
     private func tint(for balance: UsageReport.Balance) -> Color {
         if balance.amount <= 0 { return palette.criticalText }

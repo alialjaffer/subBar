@@ -122,7 +122,7 @@ final class LimitStrip: Box {
     private func buildOpenCard(for plan: Subscription) -> Widget {
         let reading = reading(for: plan)
         let report = report(for: reading)
-        let spoken = limitSpokenReading(for: reading, now: now, format: context.currency.format)
+        let spoken = limitSpokenReading(of: plan, for: reading, now: now, format: context.currency.format)
         let radius = palette?.corner(14) ?? 14
         let fill = palette?.control.rgba() ?? RGBA(hex: 0x2C2C2E)
         let background = Canvas { cr, width, height in
@@ -149,12 +149,7 @@ final class LimitStrip: Box {
         .tooltip(spoken)
         .align(horizontal: .start, vertical: .center)
 
-        let details = limitDetails(
-            reading: reading,
-            now: now,
-            currency: context.currency,
-            palette: palette
-        )
+        let details = limitDetails(plan: plan, reading: reading, now: now, context: context)
 
         let content = Box(.horizontal, spacing: 12, children: [dialButton, details])
             .margin(top: 0, leading: 10, bottom: 0, trailing: 14)
@@ -177,7 +172,7 @@ final class LimitStrip: Box {
     private func buildDialItem(_ plan: Subscription) -> Widget {
         let reading = reading(for: plan)
         let report = report(for: reading)
-        let spoken = limitSpokenReading(for: reading, now: now, format: context.currency.format)
+        let spoken = limitSpokenReading(of: plan, for: reading, now: now, format: context.currency.format)
         let dial = limitDial(
             plan: plan,
             report: report,
