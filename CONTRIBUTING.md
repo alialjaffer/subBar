@@ -15,7 +15,9 @@ make run
 make install
 ```
 
-Use `./scripts/swiftpm.sh` instead of calling `swift` directly. Command Line Tools updates can leave behind a duplicate `SwiftBridging` modulemap and mismatched `.private.swiftinterface` files under `ManifestAPI`. The wrapper hides both inside `.build/toolchain-fix` using a VFS overlay and `SWIFTPM_CUSTOM_LIBS_DIR`. It does not touch `/Library/Developer`.
+Use `./scripts/swiftpm.sh` instead of calling `swift` directly. Command Line Tools updates can leave behind a duplicate `SwiftBridging` modulemap and mismatched `.private.swiftinterface` files under `ManifestAPI`.
+
+The wrapper hides both inside `.build/toolchain-fix` using a VFS overlay and `SWIFTPM_CUSTOM_LIBS_DIR`. It does not touch `/Library/Developer`.
 
 Other macOS targets:
 
@@ -91,7 +93,7 @@ Without arguments, `scripts/test-linux.sh` runs `ubuntu:noble`.
 ### Linux test gotchas
 
 - Leave `@MainActor` off `XCTestCase` subclasses because it aborts XCTest on Fedora. Use a plain class and wrap test bodies in `MainActor.assumeIsolated`.
-- Child processes on Linux inherit a blocked signal mask; use `ProcessSignals` / `withDefaultSignalMask` when spawning helpers in tests.
+- Child processes on Linux inherit a blocked signal mask. Use `ProcessSignals` / `withDefaultSignalMask` when spawning helpers in tests.
 
 ## Repo skills
 

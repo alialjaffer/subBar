@@ -50,7 +50,9 @@ There is no signed download, so subBar builds from source.
 - Ubuntu / Debian: `sudo apt install -y pkg-config libgtk-4-dev libsecret-1-dev make`, plus [Swift 6](https://www.swift.org/install/linux/).
 - Linux build: `./scripts/linux/check-tools.sh && make test && make install` (installs to `~/.local/lib/subbar`, linked in `~/.local/bin`).
 
-**Keep the cloned folder** so subBar can update itself. Once a day it checks for new commits; click **Update and restart** in **Settings** to pull and rebuild. Local changes stay untouched, and a failed build keeps your current version. Run `make uninstall` to remove the app.
+**Keep the cloned folder** so subBar can update itself. Once a day it checks for new commits. Click **Update and restart** in **Settings** to pull and rebuild. Local changes stay untouched, and a failed build keeps your current version.
+
+Run `make uninstall` to remove the app.
 
 </details>
 
@@ -58,7 +60,11 @@ There is no signed download, so subBar builds from source.
 
 Add a subscription with **+** and subBar pulls its icon from the App Store. Past charges tick themselves while the header counts down what is left this month, converted to the currency of your system time zone.
 
-Click icons to mark them paid, right-click to edit, or drag them to move a billing date. A day with several subscriptions opens a card with its total and each one. The list view forecasts 12 months, and statistics show totals by plan and category. *Paid totals use each plan's current price back to its start date.*
+Click icons to mark them paid, right-click to edit, or drag them to move a billing date. A day with several subscriptions opens a card with each charge and the day's total.
+
+The list view forecasts 12 months, and statistics show totals by plan and category.
+
+*Paid totals use each plan's current price back to its start date.*
 
 ![The statistics page next to the list of all plans](docs/screenshots/statistics.webp)
 
@@ -66,7 +72,7 @@ Click icons to mark them paid, right-click to edit, or drag them to move a billi
 
 ![AI limits under the full calendar and under the minimal calendar, and the limits of one plan](docs/screenshots/ai-limits.webp)
 
-Click **+**, choose **AI usage**, and click **Detect AI tools** to add every account that you are signed in to, or pick a service. Turn on **Recurring payment** to show it on the calendar too.
+Click **+**, choose **AI usage**, and click **Detect AI tools** to add every account you are signed in to, or pick a service. Turn on **Recurring payment** to show it on the calendar too.
 
 | Service | What you see | What it needs |
 | --- | --- | --- |
@@ -80,7 +86,7 @@ Click **+**, choose **AI usage**, and click **Detect AI tools** to add every acc
 | OpenCode Go | 5-hour, weekly, and monthly limits | OpenCode, signed in |
 | OpenRouter | Balance and key limit | Management or admin API key |
 
-*Claude, Gemini, and OpenCode Go were checked against real accounts. The other six follow published formats; open an issue if any number looks wrong.*
+*Claude, Gemini, and OpenCode Go were checked against real accounts. The other six follow published formats. Open an issue if any number looks wrong.*
 
 - Each plan shows its lowest limit inside a clock that empties until the reset (the 5-hour limit by default). The tallest notch marks the time left. Hover for every limit, or switch to bars under **Customize**.
 - Empty plans count down the wait. ChatGPT shows remaining credits instead.
@@ -107,9 +113,11 @@ Connecting Claude adds `statusLine` to Claude Code's `settings.json` after savin
 
 ![The calendar in six themes](docs/screenshots/themes.webp)
 
-subBar includes its own theme and a pastel one (both day and night), Paper (a notebook look), and palettes based on [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord), and [Solarized](https://github.com/altercation/solarized).
+subBar comes with its own theme and a pastel one (both day and night), plus Paper (a notebook look). Five more are based on [Catppuccin](https://github.com/catppuccin/palette), [Dracula](https://github.com/dracula/dracula-theme), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord), and [Solarized](https://github.com/altercation/solarized).
 
-Hover themes to try them live, or open **Customize** for colors, fonts, shapes, backgrounds, and icon tinting. Themes are JSON files with their background image inside; click **Share…** to save one, or drop a file to import it.
+Hover themes to try them live, or open **Customize** for colors, fonts, shapes, backgrounds, and icon tinting.
+
+Themes are JSON files with their background image inside. Click **Share…** to save one, or drop a file to import it.
 
 ![The theme editor with a color picker open beside the panel](docs/screenshots/customize.webp)
 
@@ -147,4 +155,4 @@ subBar has no account and no analytics.
 
 ## Contributing & License
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for builds, tests, and module layout. Code is [MIT No Attribution](LICENSE); app icons belong to their owners, and Fraunces, Karla, and Spline Sans Mono use the SIL Open Font License in `Resources/Fonts`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for builds, tests, and module layout. Code is [MIT No Attribution](LICENSE). App icons belong to their owners, and Fraunces, Karla, and Spline Sans Mono use the SIL Open Font License in `Resources/Fonts`.
