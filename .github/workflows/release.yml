@@ -10,26 +10,28 @@ on:
         required: true
 
 permissions:
-  contents: read
+  actions: read
+  contents: write
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
 
 jobs:
-  test:
-    uses: ./.github/workflows/test.yml
-
   publish:
-    needs: test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Check that the commit passed its tests
+        run: |
+          commit="$(git rev-parse "$TAG^{commit}")"
+          passed="$(gh run list --workflow test.yml --commit "$commit" --status success --json databaseId --jq length)"
+          if [[ "$passed" == 0 ]]; then
+            echo "::error::The Test workflow has not passed for $commit. When it has, run this workflow again."
+            exit 1
+          fi
       - name: Compare the tag with the version of the app
         run: git show "$TAG:Resources/Info.plist" | grep -qF "<key>CFBundleShortVersionString</key><string>${TAG#v}</string>"
       - name: Write the notes
