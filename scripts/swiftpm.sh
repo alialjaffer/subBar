@@ -26,6 +26,23 @@ YAML
     flags+=(-Xswiftc -Xcc -Xswiftc -ivfsoverlay -Xswiftc -Xcc -Xswiftc "$fix/overlay.yaml")
 fi
 
+state_is_macro() {
+    grep -qs 'type: "StateMacro"' "$1"/System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/*.swiftinterface
+}
+
+if [[ -z "${SDKROOT:-}" && ! -d "$developer_dir/Platforms" && ! -f "$developer_dir/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib" ]] \
+    && state_is_macro "$developer_dir/SDKs/MacOSX.sdk"; then
+    while read -r sdk; do
+        state_is_macro "$sdk" && continue
+        export SDKROOT="$sdk"
+        break
+    done < <(find "$developer_dir/SDKs" -maxdepth 1 -type d -name 'MacOSX*.sdk' | sort -rV)
+    if [[ -z "${SDKROOT:-}" ]]; then
+        echo "These Command Line Tools cannot build SwiftUI apps. Install Xcode, open it once, and run: sudo xcode-select -s /Applications/Xcode.app" >&2
+        exit 1
+    fi
+fi
+
 manifest_libs="$developer_dir/usr/lib/swift/pm"
 if compgen -G "$manifest_libs/ManifestAPI/PackageDescription.swiftmodule/*.private.swiftinterface" > /dev/null; then
     mkdir -p .build/toolchain-fix

@@ -91,7 +91,7 @@ private struct FakeRates: ExchangeRateSource {
 
     @Test func symbolsReplaceCodesAndStayDistinct() {
         let riyal = MoneyFormat(main: "SAR", locale: english)
-        #expect(riyal.string(12, in: "SAR") == "SR\u{A0}12.00")
+        #expect(["SR\u{A0}12.00", "\u{200E}\u{20C1}\u{A0}12.00"].contains(riyal.string(12, in: "SAR")))
         #expect(riyal.string(12, in: "USD") == "$12.00")
         #expect(riyal.symbol(for: "EUR") == "€")
         let canadian = MoneyFormat(main: "CAD", locale: english)

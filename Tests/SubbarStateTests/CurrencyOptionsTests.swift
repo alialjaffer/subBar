@@ -32,5 +32,5 @@ import Testing
 @Test func menuLabelShowsSymbolAndCode() {
     let format = MoneyFormat(main: "USD", locale: Locale(identifier: "en_US"))
     #expect(format.menuLabel(for: "USD") == "$ USD")
-    #expect(format.menuLabel(for: "SAR") == "SR SAR")
+    #expect(["SR SAR", "\u{20C1} SAR"].contains(format.menuLabel(for: "SAR")))
 }
