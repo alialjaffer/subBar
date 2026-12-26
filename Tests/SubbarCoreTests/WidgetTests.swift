@@ -27,7 +27,7 @@ import Testing
         #expect(try self.snapshot([]).nextCharges(from: day(2026, 12, 24), limit: 3).isEmpty)
     }
 
-    @Test func limitsThatHaveResetAreHidden() throws {
+    @Test func limitsThatHaveResetAreFullAgain() throws {
         let subscription = item("A", on: day(2026, 12, 5))
         let report = UsageReport(meters: [
             UsageMeter(window: .fiveHour, percent: 90, resetsAt: Date(timeIntervalSince1970: 100)),
@@ -35,7 +35,7 @@ import Testing
         ])
         let snapshot = try snapshot([subscription], usage: [.init(subscriptionID: subscription.id, report: report)])
         #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 50))[0].report.meters.count == 2)
-        #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 500))[0].report.meters.map(\.window) == [.weekly])
+        #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 500))[0].report.meters.map(\.percent) == [0, 10])
         #expect(snapshot.currentUsage(at: Date(timeIntervalSince1970: 1000)).isEmpty)
     }
 

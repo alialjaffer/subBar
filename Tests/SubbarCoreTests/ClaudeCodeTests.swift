@@ -76,7 +76,7 @@ import Testing
         #expect(output == helperPath + "|" + folder.standardizedFileURL.path + "|")
     }
 
-    @Test func recordsLimitsPerFolderAndDropsExpiredWindows() async throws {
+    @Test func recordsLimitsPerFolderAndRefillsFinishedWindows() async throws {
         let summary = try install.record(input("""
             {"model": {"id": "x"}, "rate_limits": {
             "five_hour": {"used_percentage": 23.5, "resets_at": 1000},
@@ -89,8 +89,16 @@ import Testing
             try await ClaudeCodeUsage(install: install, now: { Date(timeIntervalSince1970: time) }).report().meters
         }
         #expect(try await meters(at: 500).map(\.percent) == [23.5, 41])
-        #expect(try await meters(at: 2000).map(\.window) == [.weekly])
+        #expect(try await meters(at: 2000) == [
+            UsageMeter(window: .fiveHour, percent: 0, resetsAt: nil),
+            UsageMeter(window: .weekly, percent: 41, resetsAt: Date(timeIntervalSince1970: 5000)),
+        ])
         await #expect(throws: UsageError.noRecentData) { try await meters(at: 9000) }
+
+        let weekOnly = #"{"rate_limits": {"seven_day": {"used_percentage": 50, "resets_at": 5000}}}"#
+        #expect(try install.record(input(weekOnly)) == "week 50% left")
+        #expect(try await meters(at: 500).map(\.percent) == [23.5, 50])
+        #expect(try await meters(at: 2000).map(\.percent) == [0, 50])
 
         let other = ClaudeCodeInstall(location: root.path, support: root.appending(path: "support"))
         await #expect(throws: UsageError.notConnected) { try await ClaudeCodeUsage(install: other).report() }

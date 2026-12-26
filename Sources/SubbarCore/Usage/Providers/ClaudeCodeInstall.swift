@@ -64,7 +64,7 @@ public struct ClaudeCodeInstall: Sendable {
               limits.five_hour != nil || limits.seven_day != nil
         else { return "" }
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        try JSONEncoder().encode(limits).write(to: usageFile, options: .atomic)
+        try JSONEncoder().encode(limits.filled(from: self.limits())).write(to: usageFile, options: .atomic)
         return limits.summary
     }
 
@@ -176,6 +176,11 @@ struct ClaudeLimits: Codable {
                     resetsAt: Date(timeIntervalSince1970: $0.resets_at))
             }
         }
+    }
+
+    func filled(from earlier: ClaudeLimits?) -> ClaudeLimits {
+        ClaudeLimits(
+            five_hour: five_hour ?? earlier?.five_hour, seven_day: seven_day ?? earlier?.seven_day)
     }
 
     var summary: String {

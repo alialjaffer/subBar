@@ -303,6 +303,22 @@ private struct MemorySecrets: SecretStore {
         #expect(remaining == [100, 73, 0, 0])
     }
 
+    @Test func antigravityShowsUnusedLimitsWithoutAResetTime() throws {
+        let json = """
+            {"command": {"data": {"groups": [
+            {"name": "Gemini Models", "buckets": [
+            {"id": "gemini-5h", "window": "5h", "remaining_fraction": 1, "reset_time": "2026-12-26T14:51:10Z"}]},
+            {"name": "Claude and GPT models", "buckets": [
+            {"id": "3p-weekly", "window": "weekly", "remaining_fraction": 1},
+            {"id": "3p-5h", "window": "5h", "remaining_fraction": 1}]}]}}}
+            """
+        let groups = try AntigravityUsage.groups(from: Data(json.utf8))
+        #expect(groups.map(\.id) == ["gemini", "3p"])
+        #expect(groups[1].meters == [
+            UsageMeter(window: .fiveHour, percent: 0, resetsAt: nil), UsageMeter(window: .weekly, percent: 0, resetsAt: nil),
+        ])
+    }
+
     @Test func antigravityKeepsItsTwoGroupsApart() throws {
         let json = """
             {"command": {"name": "usage", "data": {"groups": [

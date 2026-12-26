@@ -30,13 +30,13 @@ extension UsageReport {
     }
 
     public func current(at date: Date) -> UsageReport? {
-        func live(_ meters: [UsageMeter]) -> [UsageMeter] {
-            meters.filter { ($0.resetsAt ?? .distantFuture) > date }
-        }
-        let left = live(meters)
-        let leftGroups = groups.map { LimitGroup(id: $0.id, name: $0.name, meters: live($0.meters)) }
-        guard !left.isEmpty || leftGroups.contains(where: { !$0.meters.isEmpty }) || balance != nil || credits != nil
-        else { return nil }
-        return UsageReport(meters: left, groups: leftGroups, balance: balance, credits: credits)
+        let known = meters + groups.flatMap(\.meters)
+        guard known.contains(where: { $0.isRunning(at: date) }) || balance != nil || credits != nil else { return nil }
+        return UsageReport(
+            meters: meters.map { $0.current(at: date) },
+            groups: groups.map { group in
+                LimitGroup(id: group.id, name: group.name, meters: group.meters.map { $0.current(at: date) })
+            },
+            balance: balance, credits: credits)
     }
 }

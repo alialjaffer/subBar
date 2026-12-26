@@ -50,11 +50,11 @@ struct AntigravityUsage: UsageSource {
 
             var meter: UsageMeter? {
                 get throws {
-                    guard disabled != true, let remaining = remaining_fraction, let reset = reset_time,
+                    guard disabled != true, let remaining = remaining_fraction,
                           let window = window == "5h" ? .fiveHour : UsageMeter.Window(period: window)
                     else { return nil }
                     return UsageMeter(
-                        window: window, percent: (1 - remaining) * 100, resetsAt: try Date(isoTimestamp: reset))
+                        window: window, percent: (1 - remaining) * 100, resetsAt: try reset_time.map(Date.init(isoTimestamp:)))
                 }
             }
         }

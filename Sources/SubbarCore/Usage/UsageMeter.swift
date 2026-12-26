@@ -37,6 +37,14 @@ public struct UsageMeter: Hashable, Codable, Sendable {
         self.percent = percent
         self.resetsAt = resetsAt
     }
+
+    func isRunning(at date: Date) -> Bool {
+        (resetsAt ?? .distantFuture) > date
+    }
+
+    func current(at date: Date) -> UsageMeter {
+        isRunning(at: date) ? self : UsageMeter(window: window, percent: 0, resetsAt: nil)
+    }
 }
 
 public struct UsageReport: Equatable, Codable, Sendable {

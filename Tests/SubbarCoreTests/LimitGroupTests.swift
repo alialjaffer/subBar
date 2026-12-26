@@ -35,9 +35,11 @@ import Testing
         #expect(shown[0].report.meters.map(\.percent) == [10])
     }
 
-    @Test func aGroupThatHasResetKeepsItsPlace() throws {
+    @Test func aGroupThatHasResetIsFullAgain() throws {
         let later = try #require(report.current(at: now + 2 * 3600))
-        #expect(later.shown([]).map { $0.report.meters.count } == [1, 0])
+        #expect(later.shown([]).map { $0.report.meters.count } == [1, 1])
+        #expect(later.groups[1].meters.map(\.percent) == [0])
+        #expect(later.groups[1].meters.map(\.resetsAt) == [nil])
         #expect(report.current(at: now + 11 * 3600) == nil)
     }
 

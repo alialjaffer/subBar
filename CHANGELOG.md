@@ -2,6 +2,15 @@
 
 What changed for people who use subBar. The newest version is first.
 
+## Unreleased
+
+### Fixed
+
+- macOS 27: subBar builds and updates again with the Command Line Tools for macOS 27.
+- macOS 27: no empty frame stays around the panel after you close Settings or Themes.
+- The 5-hour limit of Claude stays visible after it resets, as 100% left. Before, only the weekly limit was shown.
+- Gemini shows the limits for Claude and GPT also when you have not used them.
+
 ## v0.4.0
 
 ### Changed
