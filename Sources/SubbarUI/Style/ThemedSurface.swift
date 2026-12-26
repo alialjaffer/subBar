@@ -14,6 +14,7 @@ struct ThemedSurface: ViewModifier {
             .themedText(size: 13)
             .tint(palette.accent)
             .background(Paper())
+            .background { palette.background.padding(-Metrics.panelSize.width) }
             .background(WindowAppearance(appearance: appearance ?? theme?.onlyAppearance))
             .environment(\.palette, palette)
     }
