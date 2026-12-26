@@ -9,6 +9,8 @@ struct PinnedWindow: NSViewRepresentable {
     func updateNSView(_ view: PinView, context: Context) {}
 
     final class PinView: NSView {
+        private static let settlingTime: TimeInterval = 0.05
+
         private let restingWidth: CGFloat
         private var rightEdge: CGFloat?
 
@@ -30,8 +32,32 @@ struct PinnedWindow: NSViewRepresentable {
             windowChanged()
         }
 
+        override func setFrameSize(_ newSize: NSSize) {
+            super.setFrameSize(newSize)
+            fitWhenSettled()
+        }
+
+        private func fitWhenSettled() {
+            NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(fitWindow), object: nil)
+            guard window != nil else { return }
+            perform(#selector(fitWindow), with: nil, afterDelay: Self.settlingTime, inModes: [.common])
+        }
+
+        @objc private func fitWindow() {
+            guard let window, let content = window.contentView, bounds.width >= restingWidth, bounds.height > 0,
+                  content.frame.width - bounds.width > 1 || content.frame.height - bounds.height > 1
+            else { return }
+            let old = window.frame
+            let size = window.frameRect(forContentRect: NSRect(origin: .zero, size: bounds.size)).size
+            let right = rightEdge ?? old.maxX
+            window.setFrame(
+                NSRect(x: right - size.width, y: old.maxY - size.height, width: size.width, height: size.height),
+                display: true)
+        }
+
         @objc private func windowChanged() {
             guard let window else { return }
+            fitWhenSettled()
             if window.frame.width <= restingWidth + 1 {
                 rightEdge = window.frame.maxX
                 return
