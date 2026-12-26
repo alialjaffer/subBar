@@ -128,13 +128,17 @@ struct CommandLineTool: Sendable {
         process.executableURL = URL(filePath: executable)
         process.arguments = arguments
         process.currentDirectoryURL = FileManager.default.temporaryDirectory
-        process.environment = ProcessInfo.processInfo.environment
+        process.environment = Self.desktopEnvironment(from: ProcessInfo.processInfo.environment)
             .merging(["PATH": searchPath]) { $1 }
             .merging(environment) { $1 }
         process.standardInput = input
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
         return process
+    }
+
+    static func desktopEnvironment(from inherited: [String: String]) -> [String: String] {
+        inherited.filter { !["SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"].contains($0.key) }
     }
 
     private var searchPath: String {

@@ -4,7 +4,7 @@ import SubbarState
 
 @MainActor
 func updateFooter(_ updates: UpdateModel, version: String) -> Widget {
-    let button = Live { updateButton(updates) }.sizeRequest(height: 32)
+    let button = Live { updateButton(updates) }.sizeRequest(height: 32).vexpand(false)
     let caption = Live { updateCaption(updates, version: version) }.sizeRequest(height: 16)
     let changelog = linkButton("Changelog") { LinkOpener.open(Changelog.page) }
         .align(horizontal: .center)

@@ -2,6 +2,14 @@
 
 What changed for people who use subBar. The newest version is first.
 
+## Unreleased
+
+### Fixed
+
+- Linux: the update button and the AI limits keep their size when Settings is open.
+- OpenCode Go shows its limits also with OpenCode 1. Before, subBar asked you to check your sign-in.
+- Linux: Gemini shows its limits also when subBar was installed or started over SSH.
+
 ## v0.4.2
 
 ### Changed

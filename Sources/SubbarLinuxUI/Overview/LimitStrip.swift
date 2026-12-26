@@ -71,6 +71,7 @@ final class LimitStrip: Box {
         for plans in LimitStripMetrics.rows(of: subscriptions) {
             let container = Box(.vertical, spacing: 0)
                 .sizeRequest(width: LimitStripMetrics.width, height: LimitStripMetrics.rowHeight)
+                .vexpand(false)
             let active = plans.first { $0.id == effectiveOpen }
             container.append(buildRowContent(plans: plans, active: active))
             if subscriptions.count > 1 {

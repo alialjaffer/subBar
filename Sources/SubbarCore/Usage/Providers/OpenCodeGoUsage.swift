@@ -4,19 +4,36 @@ struct OpenCodeGoUsage: UsageSource {
     private static let endpoint = URL(string: "https://opencode.ai/inference/go/v1/usage")!
 
     let account: UsageAccount
+    var firstVersionFile = Self.standardFirstVersionFile
+
+    private static var standardFirstVersionFile: URL {
+        let folder = ProcessInfo.processInfo.environment["XDG_DATA_HOME"].flatMap { $0.isEmpty ? nil : $0 }
+        let path = NSString(string: folder ?? "~/.local/share").expandingTildeInPath
+        return URL(filePath: path).appending(path: "opencode/auth.json")
+    }
 
     func report() async throws -> UsageReport {
-        try await firstAccepted(of: Self.keys(from: export(), signIn: account.signIn))
+        try await firstAccepted(of: Self.keys(from: credentials(), signIn: account.signIn))
     }
 
     func signIns() async throws -> [SignIn] {
-        try await Self.signIns(from: export())
+        try await Self.signIns(from: credentials())
     }
 
-    private func export() async throws -> Data {
+    func credentials() async throws -> [Credential] {
         let export = try await account.tool().run(["auth", "export", "opencode-go"])
-        guard export.status == 0 else { throw UsageError.notSignedIn(.openCodeGo) }
-        return export.output
+        if export.status == 0 { return try Self.credentials(fromExport: export.output) }
+        guard let file = try? Data(contentsOf: firstVersionFile) else { throw UsageError.notSignedIn(.openCodeGo) }
+        return try Self.credentials(fromFirstVersion: file)
+    }
+
+    static func credentials(fromExport data: Data) throws -> [Credential] {
+        try JSONDecoder().decode([Credential].self, from: data)
+    }
+
+    static func credentials(fromFirstVersion data: Data) throws -> [Credential] {
+        guard let value = try JSONDecoder().decode(FirstVersion.self, from: data).openCodeGo else { return [] }
+        return [Credential(id: "opencode-go", label: "OpenCode Go", active: true, value: value)]
     }
 
     func firstAccepted(of keys: [String]) async throws -> UsageReport {
@@ -32,16 +49,14 @@ struct OpenCodeGoUsage: UsageSource {
         throw rejection
     }
 
-    static func signIns(from export: Data) throws -> [SignIn] {
-        let credentials = try JSONDecoder().decode([Credential].self, from: export)
-        return SignIn.numbered(credentials.compactMap { credential in
+    static func signIns(from credentials: [Credential]) -> [SignIn] {
+        SignIn.numbered(credentials.compactMap { credential in
             guard let id = credential.id, credential.value.key != nil else { return nil }
             return SignIn(id: id, label: credential.label ?? "Account", isActive: credential.active == true)
         })
     }
 
-    static func keys(from export: Data, signIn: String? = nil) throws -> [String] {
-        let credentials = try JSONDecoder().decode([Credential].self, from: export)
+    static func keys(from credentials: [Credential], signIn: String? = nil) throws -> [String] {
         if let signIn {
             guard let key = credentials.first(where: { $0.id == signIn })?.value.key else {
                 throw UsageError.accountMissing(.openCodeGo)
@@ -66,12 +81,18 @@ struct OpenCodeGoUsage: UsageSource {
         return UsageReport(meters: meters)
     }
 
-    private struct Credential: Decodable {
+    struct Credential: Decodable {
         struct Value: Decodable { let key: String? }
         let id: String?
         let label: String?
         let active: Bool?
         let value: Value
+    }
+
+    private struct FirstVersion: Decodable {
+        let openCodeGo: Credential.Value?
+
+        enum CodingKeys: String, CodingKey { case openCodeGo = "opencode-go" }
     }
 
     private struct Response: Decodable {

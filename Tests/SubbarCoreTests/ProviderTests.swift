@@ -217,7 +217,7 @@ private struct MemorySecrets: SecretStore {
             {"active": true, "value": {"type": "key", "key": "main"}},
             {"value": {"type": "oauth"}}]
             """
-        #expect(try OpenCodeGoUsage.keys(from: Data(json.utf8)) == ["main", "spare"])
+        #expect(try OpenCodeGoUsage.keys(from: OpenCodeGoUsage.credentials(fromExport: Data(json.utf8))) == ["main", "spare"])
     }
 
     private static let twoAccounts = """
@@ -233,7 +233,7 @@ private struct MemorySecrets: SecretStore {
     }
 
     @Test func aChosenOpenCodeAccountNeverFallsBackToAnother() throws {
-        let export = data(Self.twoAccounts)
+        let export = try OpenCodeGoUsage.credentials(fromExport: data(Self.twoAccounts))
         #expect(try OpenCodeGoUsage.keys(from: export, signIn: "b") == ["spare"])
         #expect(throws: UsageError.accountMissing(.openCodeGo)) {
             try OpenCodeGoUsage.keys(from: export, signIn: "gone")
@@ -288,6 +288,24 @@ private struct MemorySecrets: SecretStore {
         #expect(account(.openCodeGo, "a") != account(.openCodeGo, "b"))
         #expect(account(.openCodeGo, "a") != account(.openCodeGo, nil))
         #expect(account(.gemini, "a") == account(.gemini, nil))
+    }
+
+    @Test func theFirstVersionOfOpenCodeIsReadFromItsFile() async throws {
+        let file = folder.appending(path: "auth.json")
+        let old = OpenCodeGoUsage(account: try account(.openCodeGo, script: "exit 1"), firstVersionFile: file)
+        await #expect(throws: UsageError.notSignedIn(.openCodeGo)) { try await old.credentials() }
+        try data(#"{"other": {"type": "oauth", "access": "x"}, "opencode-go": {"type": "api", "key": "main"}}"#).write(to: file)
+        #expect(try await OpenCodeGoUsage.keys(from: old.credentials()) == ["main"])
+        #expect(try await old.signIns().map(\.label) == ["OpenCode Go"])
+        try data(#"{"other": {"type": "api", "key": "x"}}"#).write(to: file)
+        #expect(try await old.signIns().isEmpty)
+        let new = OpenCodeGoUsage(account: try account(.openCodeGo, script: "echo '[]'"), firstVersionFile: file)
+        #expect(try await new.credentials().isEmpty)
+    }
+
+    @Test func toolsNeverThinkTheyRunOverSSH() {
+        let inherited = ["SSH_CLIENT": "a", "SSH_CONNECTION": "b", "SSH_TTY": "c", "SSH_AUTH_SOCK": "d", "HOME": "e"]
+        #expect(CommandLineTool.desktopEnvironment(from: inherited) == ["SSH_AUTH_SOCK": "d", "HOME": "e"])
     }
 
     @Test func openCodeWithoutKeysAsksForSignIn() async throws {

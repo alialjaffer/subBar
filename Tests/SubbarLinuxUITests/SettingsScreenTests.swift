@@ -94,6 +94,23 @@ final class SettingsScreenTests: XCTestCase {
         }
     }
 
+    func testNothingInATallWindowIsStretched() throws {
+        try MainActor.assumeIsolated {
+            let context = try ListsFixture.context()
+            let updates = UpdateModel(checkout: FakeUpdateSource(found: .available(version: "v9.9.9", changes: [])))
+            let footer = updateFooter(updates, version: "1.0.0")
+            Task { await updates.check() }
+            runMainLoop(milliseconds: 200)
+            XCTAssertTrue(updates.isAvailable)
+            let strip = LimitStrip(
+                subscriptions: ListsFixture.subscriptions(count: 3), context: context, now: .now,
+                palette: context.palette, openPlan: nil, onSelect: { _ in }, onEdit: { _ in })
+            for widget in [footer, strip] {
+                XCTAssertEqual(gtk_widget_compute_expand(widget.pointer, GTK_ORIENTATION_VERTICAL), 0)
+            }
+        }
+    }
+
     func testCurrencyListRowsFollowTheSearch() {
         MainActor.assumeIsolated {
             let context = makeSettingsContext(subscriptions: 0, defaults: makeSettingsDefaults("rows"))
