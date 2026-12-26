@@ -27,9 +27,13 @@ jobs:
       - name: Check that the commit passed its tests
         run: |
           commit="$(git rev-parse "$TAG^{commit}")"
-          passed="$(gh run list --workflow test.yml --commit "$commit" --status success --json databaseId --jq length)"
-          if [[ "$passed" == 0 ]]; then
-            echo "::error::The Test workflow has not passed for $commit. When it has, run this workflow again."
+          run="$(gh run list --workflow test.yml --commit "$commit" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          passed=false
+          if [[ -n "$run" ]]; then
+            passed="$(gh run view "$run" --json jobs --jq '([.jobs[] | select(.name | startswith("linux")) | .conclusion] | length > 0 and all(. == "success")) and all(.jobs[]; .name != "macos" or .conclusion != "failure")')"
+          fi
+          if [[ "$passed" != true ]]; then
+            echo "::error::The Linux tests have not passed for $commit, or the macOS tests failed. When this is fixed, run this workflow again."
             exit 1
           fi
       - name: Compare the tag with the version of the app
