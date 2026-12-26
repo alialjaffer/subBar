@@ -55,6 +55,9 @@ if [[ "$command" == test && -d "$frameworks/Testing.framework" ]]; then
     flags+=(-Xswiftc -F -Xswiftc "$frameworks")
     flags+=(-Xlinker -F -Xlinker "$frameworks" -Xlinker -rpath -Xlinker "$frameworks")
     flags+=(-Xlinker -rpath -Xlinker "$developer_dir/Library/Developer/usr/lib")
+    if ! compgen -G "$frameworks/_Testing_Foundation.framework/Versions/A/Modules/*.swiftmodule" > /dev/null; then
+        flags+=(-Xswiftc -Xfrontend -Xswiftc -disable-cross-import-overlays)
+    fi
 fi
 
 exec swift "$command" ${flags[@]+"${flags[@]}"} "$@"

@@ -63,6 +63,7 @@ Run `make uninstall` to remove the app.
 | macOS 27.3 | MacBook Pro, M2 Pro | Daily use |
 | macOS 15.6 | The same MacBook Pro | Daily use, up to v0.4.0 |
 | Fedora 45, GNOME 51 | Desktop PC, Ryzen 7 7800X3D | Daily use |
+| macOS 26.2 | Mac with M4 | Build, tests, and the window |
 | macOS 26 | GitHub runner, Apple silicon | Automated tests for each change |
 | Ubuntu 24.04 and Fedora 45 | Containers | Automated tests for each change |
 
