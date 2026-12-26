@@ -2,7 +2,7 @@
 
 What changed for people who use subBar. The newest version is first.
 
-## Unreleased
+## v0.4.3
 
 ### Fixed
 
