@@ -56,6 +56,18 @@ Run `make uninstall` to remove the app.
 
 </details>
 
+### Tested on
+
+| System | Machine | How |
+| --- | --- | --- |
+| macOS 27.3 | MacBook Pro, M2 Pro | Daily use |
+| macOS 15.6 | The same MacBook Pro | Daily use, up to v0.4.0 |
+| Fedora 45, GNOME 51 | Desktop PC, Ryzen 7 7800X3D | Daily use |
+| macOS 26 | GitHub runner, Apple silicon | Automated tests for each change |
+| Ubuntu 24.04 and Fedora 45 | Containers | Automated tests for each change |
+
+Nobody has tried subBar on an Ubuntu desktop or on KDE yet. If you do, [tell us how it went](https://github.com/alialjaffer/subBar/issues).
+
 ## Calendar and totals
 
 Add a subscription with **+** and subBar pulls its icon from the App Store. Past charges tick themselves while the header counts down what is left this month, converted to the currency of your system time zone.
