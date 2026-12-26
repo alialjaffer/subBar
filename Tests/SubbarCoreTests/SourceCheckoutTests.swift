@@ -48,6 +48,30 @@ import Testing
             """)
     }
 
+    @Test func anSSHRemoteOnGitHubIsReadWithoutSigningIn() {
+        func rewrite(_ remote: String) -> String? { SourceCheckout.anonymousOptions(for: remote)?[1] }
+        #expect(rewrite("git@github.com:me/app.git") == "url.https://github.com/.insteadOf=git@github.com:")
+        #expect(rewrite("git@GitHub.com:me/app.git") == "url.https://github.com/.insteadOf=git@GitHub.com:")
+        #expect(rewrite("ssh://git@github.com/me/app") == "url.https://github.com/.insteadOf=ssh://git@github.com/")
+        for other in ["https://github.com/me/app", "git@gitlab.com:me/app.git", "/tmp/app.git"] {
+            #expect(rewrite(other) == nil)
+        }
+    }
+
+    @Test func aPrivateRepositoryIsStillReadOverSSH() async throws {
+        let checkout = try await prepare(build: "true")
+        try await publish()
+        try await shell("""
+            printf '#!/bin/bash\\necho used >> "%s/ssh-log"\\nexec git upload-pack "%s/remote.git"\\n' "$PWD" "$PWD" > ssh
+            chmod +x ssh
+            git -C clone remote set-url origin git@github.com:me/private.git
+            git -C clone config core.sshCommand "'$PWD/ssh'"
+            git -C clone config http.proxy http://127.0.0.1:1
+            """)
+        #expect(try await checkout.status() == .available(version: "v0.2.0", changes: ["Two things."]))
+        #expect(try await shell("sort -u ssh-log") == "used")
+    }
+
     @Test func workThatIsNotReleasedIsNotOffered() async throws {
         let checkout = try await prepare(build: "cp version built")
         try await publish(release: false)

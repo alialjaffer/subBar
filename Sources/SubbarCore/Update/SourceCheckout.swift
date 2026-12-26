@@ -30,7 +30,7 @@ public struct SourceCheckout: Sendable {
     public func status() async throws -> Status {
         guard FileManager.default.fileExists(atPath: folder + "/.git") else { throw UpdateError.sourceMissing(folder) }
         guard try await git("rev-parse", "--abbrev-ref", "@{upstream}").status == 0 else { return .noRemote }
-        guard try await git("fetch", "--quiet", "--tags", "--force").status == 0 else { throw UpdateError.checkFailed }
+        guard try await fetch() else { throw UpdateError.checkFailed }
         guard let release = try await release(before: "@{upstream}") else { return .current }
         switch try await git("merge-base", "--is-ancestor", release, builtCommit).status {
         case 0: return .current
@@ -48,6 +48,24 @@ public struct SourceCheckout: Sendable {
         guard build.status == 0 else { throw UpdateError.buildFailed(folder) }
         let swap = try await tool("/bin/bash").run([folder + "/scripts/install-app.sh"])
         guard swap.status == 0 else { throw UpdateError.installFailed(folder) }
+    }
+
+    private func fetch() async throws -> Bool {
+        let fetch = ["fetch", "--quiet", "--tags", "--force"]
+        if let remote = try await lines(of: "remote", "get-url", "origin").first,
+           let options = Self.anonymousOptions(for: remote),
+           try await git(options + fetch).status == 0 {
+            return true
+        }
+        return try await git(fetch).status == 0
+    }
+
+    static func anonymousOptions(for remote: String) -> [String]? {
+        ["git@github.com:", "ssh://git@github.com/"]
+            .first { remote.lowercased().hasPrefix($0) }
+            .map { prefix in
+                ["-c", "url.https://github.com/.insteadOf=\(remote.prefix(prefix.count))", "-c", "credential.helper="]
+            }
     }
 
     private func release(before commit: String) async throws -> String? {

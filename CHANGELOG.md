@@ -2,6 +2,12 @@
 
 What changed for people who use subBar. The newest version is first.
 
+## Unreleased
+
+### Changed
+
+- The update check is faster in a folder that you cloned over SSH.
+
 ## v0.4.1
 
 ### Fixed
