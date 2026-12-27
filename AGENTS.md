@@ -4,7 +4,7 @@ subBar is a macOS menu bar and Linux GTK 4 app written in Swift. People install 
 
 ## Install it for a user
 
-1. Check that the Mac runs macOS 14 or later: `sw_vers -productVersion`.
+1. Check that the Mac runs macOS 26 or later: `sw_vers -productVersion`.
 2. Check for the build tools: `xcode-select -p`. If that fails, ask the user to run `xcode-select --install` and to finish the installer.
 3. Read `Makefile` and the files in `scripts` before you run them, and tell the user what they do.
 4. Run `make test`. Stop if a test fails, and show the user the output.

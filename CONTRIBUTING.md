@@ -1,6 +1,6 @@
 # Contributing
 
-subBar builds from source in Swift 6 for macOS 14+ and Linux (GTK 4.14+ and libsecret). See [AGENTS.md](AGENTS.md) if you are automating setup or editing with a coding agent.
+subBar builds from source in Swift 6 for macOS 26+ and Linux (GTK 4.14+ and libsecret). See [AGENTS.md](AGENTS.md) if you are automating setup or editing with a coding agent.
 
 ## Build and test
 

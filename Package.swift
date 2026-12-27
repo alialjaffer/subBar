@@ -69,7 +69,7 @@ let platformTargets: [Target] = [
 
 let package = Package(
     name: "Subbar",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS("26.0")],
     products: products,
     targets: platformTargets + [
         .target(name: "SubbarCore", dependencies: coreDependencies),

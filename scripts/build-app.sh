@@ -2,6 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Stops an update on an older Mac before it replaces the app that works there.
+if (( $(sw_vers -productVersion | cut -d. -f1) < 26 )); then
+    echo "subBar requires macOS 26 or later." >&2
+    exit 1
+fi
+
 read -ra archs <<< "${ARCHS:-$(uname -m)}"
 identity="${SIGN_IDENTITY:--}"
 app=build/subBar.app
@@ -12,7 +18,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers" "$app/Contents/Resources"
 
 folders=()
 for arch in "${archs[@]}"; do
-    target=(--configuration release --triple "$arch-apple-macosx14.0")
+    target=(--configuration release --triple "$arch-apple-macosx26.0")
     for product in Subbar SubbarWidget subbar-statusline; do
         ./scripts/swiftpm.sh build "${target[@]}" --product "$product"
     done
