@@ -47,3 +47,12 @@ jobs:
           else
             gh release create "$TAG" --verify-tag --title "subBar $TAG" --notes-file notes.md
           fi
+
+  tap:
+    needs: publish
+    uses: alialjaffer/homebrew-tap/.github/workflows/update-formula.yml@main
+    with:
+      formula: subbar
+      tag: ${{ inputs.tag || github.ref_name }}
+    secrets:
+      HOMELAB_APP_KEY: ${{ secrets.HOMELAB_APP_KEY }}
