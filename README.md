@@ -23,6 +23,18 @@ subBar is a macOS menu bar app that puts your subscriptions on a calendar and sh
 
 ## Install
 
+On macOS, with [Homebrew](https://brew.sh):
+
+```sh
+brew install alialjaffer/tap/subbar
+ln -sfn "$(brew --prefix)/opt/subbar/subBar.app" /Applications/subBar.app
+open /Applications/subBar.app
+```
+
+Homebrew builds subBar from source, so it takes a minute or two. To update, run `brew upgrade subbar`, then quit and reopen subBar.
+
+Or use the install script, which also works on Linux:
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alialjaffer/subBar/main/install.sh | bash
 ```
@@ -53,6 +65,8 @@ There is no signed download, so subBar builds from source.
 **Keep the cloned folder** so subBar can update itself. Once a day it checks for a new [release](https://github.com/alialjaffer/subBar/releases). Click **Update to** in **Settings** to get it and rebuild, or **What's new** to read the changes first. Local changes stay untouched, and a failed build keeps your current version.
 
 Run `make uninstall` to remove the app.
+
+If you used Homebrew, run `brew uninstall subbar && rm /Applications/subBar.app` instead.
 
 </details>
 

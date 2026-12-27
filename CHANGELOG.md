@@ -2,6 +2,12 @@
 
 What changed for people who use subBar. The newest version is first.
 
+## Unreleased
+
+### Added
+
+- You can install subBar on a Mac with Homebrew: `brew install alialjaffer/tap/subbar`.
+
 ## v0.4.3
 
 ### Fixed

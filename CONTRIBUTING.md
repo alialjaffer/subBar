@@ -107,6 +107,7 @@ To release a version:
 4. Commit, and run `make test` and `make app` on a Mac. Stop if one fails.
 5. Run `git push origin main`. Wait until both Linux jobs of the `Test` workflow pass, because subBar offers a version as soon as its tag exists. You do not need to wait for the macOS job, because GitHub can take long to supply a Mac.
 6. Push the tag: `git tag -a v0.3.0 -m "subBar v0.3.0" && git push origin v0.3.0`.
+7. Set the new `url` and `sha256` in `Formula/subbar.rb` of [homebrew-tap](https://github.com/alialjaffer/homebrew-tap).
 
 The `Release` workflow checks that the Linux jobs passed and that the macOS job did not fail, and then publishes the release. If the changelog has no text for the tag, the notes list the commit titles.
 
