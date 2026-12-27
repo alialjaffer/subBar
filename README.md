@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-subBar is a macOS menu bar app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 14 or later.
+subBar is a macOS menu bar app that puts your subscriptions on a calendar and shows what is left of your AI plans. It needs macOS 26 or later.
 
 ![A December calendar with subscriptions, and the card of a day with three charges](docs/screenshots/calendar.webp)
 
@@ -57,7 +57,7 @@ bash install.sh
 
 There is no signed download, so subBar builds from source.
 
-- macOS 14+: run `xcode-select --install`, clone the repo, and run `make install` (installs to `/Applications/subBar.app`).
+- macOS 26+: run `xcode-select --install`, clone the repo, and run `make install` (installs to `/Applications/subBar.app`).
 - Fedora: `sudo dnf install -y swift-lang pkgconf-pkg-config gtk4-devel libsecret-devel make` (runtime needs `swift-lang-runtime`).
 - Ubuntu / Debian: `sudo apt install -y pkg-config libgtk-4-dev libsecret-1-dev make`, plus [Swift 6](https://www.swift.org/install/linux/).
 - Linux build: `./scripts/linux/check-tools.sh && make test && make install` (installs to `~/.local/lib/subbar`, linked in `~/.local/bin`).
@@ -75,7 +75,6 @@ If you used Homebrew, run `brew uninstall subbar && rm /Applications/subBar.app`
 | System | Machine | How |
 | --- | --- | --- |
 | macOS 27.3 | MacBook Pro, M2 Pro | Daily use |
-| macOS 15.6 | The same MacBook Pro | Daily use, up to v0.4.0 |
 | Fedora 45, GNOME 51 | Desktop PC, Ryzen 7 7800X3D | Daily use |
 | macOS 26.2 | Mac with M4 | Build, tests, and the window |
 | macOS 26 | GitHub runner, Apple silicon | Automated tests for each change |

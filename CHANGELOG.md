@@ -8,6 +8,10 @@ What changed for people who use subBar. The newest version is first.
 
 - You can install subBar on a Mac with Homebrew: `brew install alialjaffer/tap/subbar`.
 
+### Changed
+
+- On a Mac, subBar needs macOS 26 or later. v0.4.3 is the last version for macOS 14 and 15.
+
 ## v0.4.3
 
 ### Fixed
